@@ -37,11 +37,11 @@ export const STATUS = {
 /* Tek renkli (büyüklük) grafikler için açıktan koyuya tek hue — Aurora moru */
 export const SEQUENTIAL = ['#E8F0ED', '#D4E4DE', '#B9D2C9', '#94B8AD', '#719B8F', '#4F7C72']
 
-export const CHART_INK = '#6B6B85'
-export const CHART_GRID = '#E7E7F2'
-export const CHART_SURFACE = '#FFFFFF'
-export const BRAND = '#7667A8'
-export const HIGHLIGHT = '#C97868'
+export const CHART_INK = 'var(--panel-chart-ink, #6B6B85)'
+export const CHART_GRID = 'var(--panel-chart-grid, #E7E7F2)'
+export const CHART_SURFACE = 'var(--panel-chart-surface, #FFFFFF)'
+export const BRAND = 'var(--panel-chart-brand, #7667A8)'
+export const HIGHLIGHT = 'var(--panel-chart-selection, #C97868)'
 
 /** i. seriye sabit renk atar (döngü yok — 6'dan sonrası nötr griye düşer). */
 export function seriesColor(index) {

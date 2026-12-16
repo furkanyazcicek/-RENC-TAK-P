@@ -603,3 +603,16 @@ Nokta işaretlerinin görünen dairesi 30 px, dokunma hedefi 44 px'tir; aynı
 bölgeler adlandırılmış düğmelerle de seçilir. İnce katman lejantı ve bağlamsal
 açıklama sahneye eşlik eder. Dar ekranda hücre açıklaması ve havza kontrolleri
 sahnenin altına geçer; değişkenler ve sonuçlar aynı sırada okunur.
+
+## 22) Öğrenci paneli
+
+Öğrenci çalışma alanı `src/styles/student-panel.css` kapsamındaki
+`student-theme` ile görünümünü alır. Soğuk nötr zemin, beyaz içerik
+yüzeyi ve ölçülü mavi vurgu ortak gezinme, formlar, tablolar ve grafikler
+boyunca aynı rolleri taşır. Sayfa başlığı zemine oturur. Öğrencinin
+üzerinde çalışacağı içerik, başlığın hemen ardından gelir.
+
+`AppShell` giriş yapan öğrencinin temasını kullanır. Sayfa dışına taşınan
+diyalog ve çekmeceler de aynı temayı devralır. Anasayfanın grafik düzeni
+`student-workspace.css` kapsamında kalır. Defter ve stüdyo ortak renkleri
+kullanır, kâğıt ve tahta kendi araç düzenleriyle çalışır.

@@ -1,5 +1,6 @@
 import { cn } from '../../lib/cn'
 import Logo from './Logo'
+import { useStudentTheme } from './studentTheme'
 
 /** Küçük, her yerde kullanılabilen yükleniyor göstergesi. */
 export default function Spinner({ className, label = 'Yükleniyor' }) {
@@ -22,6 +23,15 @@ export default function Spinner({ className, label = 'Yükleniyor' }) {
  * kalır; sayfanın tamamı yanıp sönmez.
  */
 export function PageLoader({ label = 'Yükleniyor…' }) {
+  const studentTheme = useStudentTheme()
+  if (studentTheme) {
+    return (
+      <div className="student-theme student-loader" role="status" aria-live="polite">
+        <Logo variant="panel" size="md" />
+        <div><Spinner label="" /><span>{label}</span></div>
+      </div>
+    )
+  }
   return (
     <div className="page-loader" role="status" aria-live="polite" aria-label={label}>
       <span className="page-loader__glow page-loader__glow--sage" aria-hidden="true" />

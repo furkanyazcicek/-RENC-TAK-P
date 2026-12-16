@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown, ChevronRight, LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { groupNavItems, navForRole, PROFILE_PATH, ROLE_LABELS, ROLE_TONES } from '../../lib/navigation'
+import { activeNavPath, groupNavItems, navForRole, PROFILE_PATH, ROLE_LABELS, ROLE_TONES } from '../../lib/navigation'
 import { cn } from '../../lib/cn'
 import Avatar from './Avatar'
 import Badge from './Badge'
@@ -11,6 +11,7 @@ import Logo from './Logo'
 import SoftIcon from './SoftIcon'
 import UnreadBadge from './UnreadBadge'
 import { captureStudentProfile, isProductCapture } from '../../lib/productCapture'
+import { useStudentTheme } from './studentTheme'
 
 /**
  * MobileNav — mobil/tablette alt gezinme çubuğu + tam liste çekmecesi.
@@ -33,6 +34,7 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
 
   const role = visibleProfile?.role ?? 'student'
   const items = navForRole(role)
+  const activePath = role === 'student' ? activeNavPath(items, pathname) : pathname
   const primary = items.filter((i) => i.primary).slice(0, 4)
   const hasMore = items.length > primary.length
 
@@ -60,17 +62,17 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
     <>
       <nav
         aria-label="Ana gezinme"
-        className="fixed inset-x-0 bottom-0 z-sticky border-t border-line glass pb-safe-bottom lg:hidden"
+        className="panel-bottom-nav fixed inset-x-0 bottom-0 z-sticky border-t border-line glass pb-safe-bottom lg:hidden"
       >
         <ul className="flex items-stretch justify-around px-1.5 pt-1.5 pb-1.5">
           {primary.map(({ to, short, label, Icon, mark, tone }) => {
-            const active = pathname === to
+            const active = activePath === to
             const showsUnread = to === '/mesajlar' && unreadMessageCount > 0
             return (
               <li key={to} className="flex-1">
                 <Link
                   to={to}
-                  aria-current={active ? 'page' : undefined}
+                  aria-current={active ? (pathname === to ? 'page' : 'location') : undefined}
                   className="focus-ring flex flex-col items-center gap-1 rounded-btn px-1 py-1.5"
                 >
                   <span className="relative">
@@ -114,6 +116,7 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
         <NavDrawer
           items={items}
           pathname={pathname}
+          activePath={activePath}
           onClose={() => setDrawerOpen(false)}
           profile={visibleProfile}
           role={role}
@@ -125,21 +128,47 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
   )
 }
 
-function NavDrawer({ items, pathname, onClose, profile, role, onSignOut, unreadMessageCount }) {
+function NavDrawer({ items, pathname, activePath, onClose, profile, role, onSignOut, unreadMessageCount }) {
+  const studentTheme = useStudentTheme()
+  const dialogRef = useRef(null)
+  const closeRef = useRef(null)
   const groups = groupNavItems(items, role)
   const [openGroups, setOpenGroups] = useState(() => ({
-    languages: ['/ingilizce', '/almanca', '/fransizca', '/ispanyolca'].includes(pathname),
+    languages: items.some(({ to, navGroup }) => to === activePath && navGroup === 'languages'),
   }))
+
+  useEffect(() => {
+    const trigger = document.activeElement
+    closeRef.current?.focus()
+    return () => trigger?.focus?.()
+  }, [])
+
+  function keepFocus(event) {
+    if (event.key !== 'Tab') return
+    const controls = dialogRef.current?.querySelectorAll('a[href], button:not([disabled])')
+    if (!controls?.length) return
+    const first = controls[0]
+    const last = controls[controls.length - 1]
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
 
   return createPortal(
     <div
-      className="app-soft-panel-theme fixed inset-0 z-modal bg-[#111b29]/55 backdrop-blur-md animate-fade-in lg:hidden"
+      className={cn('fixed inset-0 z-modal bg-[#111b29]/55 backdrop-blur-md animate-fade-in lg:hidden', studentTheme ? 'student-theme student-layer' : 'app-soft-panel-theme')}
       onClick={onClose}
       role="presentation"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        onKeyDown={keepFocus}
         aria-label="Gezinme menüsü"
         onClick={(e) => e.stopPropagation()}
         className="panel-mobile-drawer absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto overscroll-contain
@@ -159,6 +188,7 @@ function NavDrawer({ items, pathname, onClose, profile, role, onSignOut, unreadM
           <button
             type="button"
             onClick={onClose}
+            ref={closeRef}
             aria-label="Kapat"
             className="focus-ring grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.06]
                        text-ink/60 transition-colors hover:bg-ink/[0.05] hover:text-ink"
@@ -205,7 +235,7 @@ function NavDrawer({ items, pathname, onClose, profile, role, onSignOut, unreadM
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {group.items.map(({ id, to, label, Icon, mark, tone, children }) => {
                   if (children) {
-                    const childActive = children.some((child) => pathname === child.to)
+                    const childActive = children.some((child) => activePath === child.to)
                     const isOpen = Boolean(openGroups[id])
 
                     return (
@@ -237,13 +267,13 @@ function NavDrawer({ items, pathname, onClose, profile, role, onSignOut, unreadM
                         {isOpen && (
                           <ul id={`${id}-mobile-nav`} className="mt-2 grid grid-cols-2 gap-2">
                             {children.map((child) => {
-                              const active = pathname === child.to
+                              const active = activePath === child.to
                               return (
                                 <li key={child.to}>
                                   <Link
                                     to={child.to}
                                     onClick={onClose}
-                                    aria-current={active ? 'page' : undefined}
+                                    aria-current={active ? (pathname === child.to ? 'page' : 'location') : undefined}
                                     data-tone={child.tone}
                                     className={cn(
                                       'panel-mobile-language-link focus-ring flex min-h-12 items-center gap-2 rounded-xl border border-line bg-white px-2.5 py-2 text-[12px]',
@@ -262,13 +292,13 @@ function NavDrawer({ items, pathname, onClose, profile, role, onSignOut, unreadM
                     )
                   }
 
-                  const active = pathname === to
+                  const active = activePath === to
                   const showsUnread = to === '/mesajlar' && unreadMessageCount > 0
                   return (
                     <li key={to}>
                       <Link
                         to={to}
-                        aria-current={active ? 'page' : undefined}
+                        aria-current={active ? (pathname === to ? 'page' : 'location') : undefined}
                         data-tone={tone}
                         className={cn(
                           'panel-mobile-nav-card focus-ring flex min-h-[4.65rem] items-center gap-2.5 rounded-2xl p-2.5',

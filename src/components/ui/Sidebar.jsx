@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { groupNavItems, navForRole, ROLE_LABELS, ROLE_TONES } from '../../lib/navigation'
+import { activeNavPath, groupNavItems, navForRole, ROLE_LABELS, ROLE_TONES } from '../../lib/navigation'
 import { cn } from '../../lib/cn'
 import Avatar from './Avatar'
 import Badge from './Badge'
@@ -27,10 +27,11 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
 
   const role = visibleProfile?.role ?? 'student'
   const items = navForRole(role)
+  const activePath = role === 'student' ? activeNavPath(items, pathname) : pathname
   const homePath = items[0]?.to ?? '/'
   const groups = groupNavItems(items, role)
   const [openGroups, setOpenGroups] = useState(() => ({
-    languages: ['/ingilizce', '/almanca', '/fransizca', '/ispanyolca'].includes(pathname),
+    languages: items.some(({ to, navGroup }) => to === activePath && navGroup === 'languages'),
   }))
 
   function toggleGroup(groupId) {
@@ -90,7 +91,7 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
             <ul className="flex flex-col gap-0.5">
               {group.items.map(({ id, to, label, Icon, mark, tone, children }) => {
                 if (children) {
-                  const childActive = children.some((child) => pathname === child.to)
+                  const childActive = children.some((child) => activePath === child.to)
                   const isOpen = Boolean(openGroups[id])
 
                   return (
@@ -124,12 +125,12 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
                       {!collapsed && isOpen && (
                         <ul id={`${id}-desktop-nav`} className="panel-language-list ml-[1.82rem] mt-1 space-y-0.5 border-l border-line pl-3">
                           {children.map((child) => {
-                            const active = pathname === child.to
+                            const active = activePath === child.to
                             return (
                               <li key={child.to}>
                                 <Link
                                   to={child.to}
-                                  aria-current={active ? 'page' : undefined}
+                                  aria-current={active ? (pathname === child.to ? 'page' : 'location') : undefined}
                                   data-tone={child.tone}
                                   className={cn(
                                     'focus-ring panel-language-link flex min-h-10 items-center gap-2.5 rounded-btn px-2 py-1.5 text-[13px]',
@@ -148,13 +149,13 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
                   )
                 }
 
-                const active = pathname === to
+                const active = activePath === to
                 const showsUnread = to === '/mesajlar' && unreadMessageCount > 0
                 return (
                   <li key={to}>
                     <Link
                       to={to}
-                      aria-current={active ? 'page' : undefined}
+                      aria-current={active ? (pathname === to ? 'page' : 'location') : undefined}
                       title={collapsed ? label : undefined}
                       data-tone={tone}
                       className={cn(

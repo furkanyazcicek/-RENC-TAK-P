@@ -1,3 +1,4 @@
+import { useStudentTheme } from '../../components/ui/studentTheme'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -97,6 +98,7 @@ import '../../styles/canli-ders.css'
 const DRAWERS = { NONE: null, MATERIALS: 'materials', CONTEXT: 'context', CHAT: 'chat', DEVICES: 'devices', NOTE: 'note' }
 
 export default function LessonStudio() {
+  const studentTheme = useStudentTheme()
   const { sessionId } = useParams()
   const { user, profile, role } = useLessonAuth()
   const navigate = useNavigate()
@@ -709,7 +711,7 @@ export default function LessonStudio() {
   /* ---------------- Erken çıkışlar ---------------- */
   if (schemaMissing || accessError) {
     return (
-      <div className="grid min-h-screen place-items-center bg-paper p-6">
+      <div className={cn("grid min-h-screen place-items-center bg-paper p-6", studentTheme && "student-theme")}>
         <EmptyState
           icon={ShieldAlert}
           title={schemaMissing ? 'Canlı ders altyapısı kurulmadı' : 'Bu derse erişemiyorsun'}
@@ -730,7 +732,7 @@ export default function LessonStudio() {
 
   if (loading || !session) {
     return (
-      <div className="grid min-h-screen place-items-center bg-ink text-white">
+      <div className={cn("grid min-h-screen place-items-center bg-ink text-white", studentTheme && "student-theme")}>
         <p className="flex items-center gap-2 text-sm">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           Ders stüdyosu hazırlanıyor…
@@ -741,7 +743,7 @@ export default function LessonStudio() {
 
   if (!canJoin(session, role)) {
     return (
-      <div className="grid min-h-screen place-items-center bg-paper p-6">
+      <div className={cn("grid min-h-screen place-items-center bg-paper p-6", studentTheme && "student-theme")}>
         <EmptyState
           icon={ShieldAlert}
           title="Ders sona erdi"
@@ -846,7 +848,7 @@ export default function LessonStudio() {
     ) : null
 
   return (
-    <div className={cn('ders-studyo', tahtaOdak && 'is-odak')}>
+    <div className={cn('ders-studyo', studentTheme && 'student-theme', tahtaOdak && 'is-odak')}>
       {/* Üst şerit — ders kimliği solda, teknik durumlar sağda.
           Tahta odak modunda tek satırlık kompakt ders durum şeridine iner;
           süre, bağlantı ve çıkış yolu KAYBOLMAZ. */}

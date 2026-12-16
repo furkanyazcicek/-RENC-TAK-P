@@ -56,10 +56,10 @@ export default function StudyTimeChart({ logs, range = 'week', onBarClick, selec
   return (
     <>
       <ResponsiveContainer width="100%" height={260}>
-        <BarChart data={buckets} margin={chartMargin}>
+        <BarChart data={buckets} margin={{ ...chartMargin, left: 0 }}>
           <CartesianGrid {...gridProps} />
           <XAxis dataKey="label" {...xAxisProps} interval={xInterval} />
-          <YAxis {...yAxisProps} width={32} />
+          <YAxis {...yAxisProps} width={38} />
           <Tooltip {...tooltipProps} formatter={(value) => [`${value} dk`, 'Çalışma']} />
           <Bar
             {...barProps}

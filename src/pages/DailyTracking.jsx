@@ -179,7 +179,7 @@ export default function DailyTracking() {
       <DashboardHero
         asPageHeader
         eyebrow="Günlük Çalışma"
-        title={firstName ? `${firstName}, bu haftaki temposu` : 'Bu haftaki tempon'}
+        title={firstName ? `${firstName}, çalışma kayıtların` : 'Çalışma kayıtların'}
         subtitle={
           dailyLogs.length
             ? `${dailyLogs.length} çalışma kaydı üzerinden hesaplandı`
@@ -199,6 +199,11 @@ export default function DailyTracking() {
             : []
         }
       />
+
+      <div className="student-record-grid grid items-start gap-5">
+        <DailyLogForm onSubmitted={load} existingTopics={topicOptions} />
+        <DailyLogsList logs={dailyLogs} />
+      </div>
 
       <InsightBar insights={insights} title="Çalışmanda öne çıkanlar" />
 
@@ -280,10 +285,6 @@ export default function DailyTracking() {
         )}
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <DailyLogForm onSubmitted={load} existingTopics={topicOptions} />
-        <DailyLogsList logs={dailyLogs} />
-      </div>
     </AppShell>
   )
 }

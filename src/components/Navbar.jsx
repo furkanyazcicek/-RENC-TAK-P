@@ -59,7 +59,7 @@ export default function Navbar({ title, action, compact = false }) {
 
   return (
     <header className="panel-topbar sticky top-0 z-sticky pt-safe-top">
-      <div className="flex min-h-[5.75rem] items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="panel-topbar-row flex min-h-[5.75rem] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <div className="panel-title flex min-w-0 items-center gap-3 lg:hidden">
           <Logo size="sm" markOnly variant="panel" />
           <span className="hidden max-w-[8rem] truncate text-sm font-extrabold text-ink min-[480px]:inline sm:max-w-none">
@@ -103,9 +103,10 @@ export default function Navbar({ title, action, compact = false }) {
           )}
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        {compact && action && <div className="student-top-action">{action}</div>}
+        <div className="panel-account-actions ml-auto flex shrink-0 items-center gap-2">
           {compact && (
-            <button ref={searchButtonRef} type="button" className="study-open-search lg:hidden" aria-expanded={mobileSearch}
+            <button ref={searchButtonRef} type="button" className="student-search-toggle lg:hidden" aria-expanded={mobileSearch}
               aria-controls="student-workspace-search" aria-label={mobileSearch ? 'Aramayı kapat' : 'Panelde ara'}
               onClick={mobileSearch ? closeMobileSearch : () => setMobileSearch(true)}>
               <Search aria-hidden="true" />
@@ -134,7 +135,7 @@ export default function Navbar({ title, action, compact = false }) {
             <CalendarDays className="h-4 w-4 text-[#e88b36]" strokeWidth={2.2} aria-hidden="true" />
             <span className="capitalize">{today}</span>
           </div>
-          {action}
+          {!compact && action}
           {['teacher', 'student'].includes(visibleProfile?.role) && <AccountNotificationCenter />}
           <ProfileMenu />
         </div>

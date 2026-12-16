@@ -55,7 +55,7 @@ export const STUDENT_NAV = [
   // AI Koç, Analiz) günlük kullanımda daha sık. Yaklaşan veya devam eden
   // ders olduğunda katılım düğmesi Anasayfa'nın en üstünde görünür, yani
   // öğrenci dersi menüde aramak zorunda kalmaz.
-  { to: '/canli-dersler', label: 'Canlı Derslerim', short: 'Canlı Ders', Icon: RadioTower, tone: 'rose' },
+  { to: '/canli-dersler', sectionPaths: ['/canli-ders'], label: 'Canlı Derslerim', short: 'Canlı Ders', Icon: RadioTower, tone: 'rose' },
   { to: '/denemeler', label: 'Denemeler', short: 'Deneme', Icon: Crosshair, tone: 'orange' },
   { to: '/odevler', label: 'Ödevler', short: 'Ödev', Icon: ClipboardCheck, tone: 'mint' },
   { to: '/kutuphane', label: 'Ders Kütüphanesi', short: 'Kütüphane', Icon: BookOpenText, tone: 'indigo' },
@@ -97,6 +97,18 @@ const BY_ROLE = {
 
 export function navForRole(role) {
   return BY_ROLE[role] ?? STUDENT_NAV
+}
+
+export function activeNavPath(items, pathname) {
+  let best = { path: null, length: 0 }
+  for (const { to, sectionPaths = [] } of items) {
+    for (const path of [to, ...sectionPaths]) {
+      if (path.length > best.length && (pathname === path || pathname.startsWith(`${path}/`))) {
+        best = { path: to, length: path.length }
+      }
+    }
+  }
+  return best.path
 }
 
 /** Menüleri masaüstü sidebar ve mobil çekmecede aynı bölümlere ayırır. */

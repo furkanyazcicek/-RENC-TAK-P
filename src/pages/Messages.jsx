@@ -88,7 +88,7 @@ export default function Messages() {
               anket hatırlatması. Gönderme işini öğretmen başlatır. */}
           {isTeacher && <ExamSurveyDialog students={contacts} />}
 
-          <div className="grid gap-5 lg:grid-cols-[16rem_1fr]">
+          <div className="student-message-layout grid gap-5 lg:grid-cols-[16rem_1fr]">
           <aside className="card flex h-fit flex-col overflow-hidden">
             <div className="border-b border-line px-3 py-3">
               <p className="mb-2 px-1 text-2xs font-bold uppercase tracking-wider text-ink/55">

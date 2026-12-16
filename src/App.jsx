@@ -29,6 +29,7 @@ import LessonReader from './components/lessons/LessonReader'
 import LessonPreview from './pages/LessonPreview'
 
 import { PageLoader } from './components/ui'
+import { StudentTheme } from './components/ui/studentTheme'
 
 /**
  * Padişah Geçiş Gösterisi ayrı bir pakete alındı: 36 padişahın verisi,
@@ -143,14 +144,15 @@ function ProtectedRoute({ children, allow }) {
   const { session, role, loading } = useAuth()
   // Geliştirici önizlemeleri (yalnız `npm run dev`) rota korumasını atlar;
   // üretim paketinde her ikisi de sabit `false` olur.
-  if (isProductCapture() || isLessonPreview()) return children
-  if (loading) return <FullPageLoader />
-  if (!session) return <Navigate to="/login" replace />
-  if (allow && !(Array.isArray(allow) ? allow.includes(role) : role === allow)) {
-    // Rolün açılış sayfası tek kaynaktan gelir (src/lib/navigation.js)
-    return <Navigate to={homePathForRole(role)} replace />
+  const preview = isProductCapture() || isLessonPreview()
+  if (!preview) {
+    if (loading) return <FullPageLoader />
+    if (!session) return <Navigate to="/login" replace />
+    if (allow && !(Array.isArray(allow) ? allow.includes(role) : role === allow)) {
+      return <Navigate to={homePathForRole(role)} replace />
+    }
   }
-  return children
+  return <StudentTheme.Provider value={role === 'student'}>{children}</StudentTheme.Provider>
 }
 
 // Eski paylaşılmış bağlantılar not/test içeriğini kaybetmeden yeni, ayrışmış

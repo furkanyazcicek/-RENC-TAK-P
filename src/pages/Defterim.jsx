@@ -1,3 +1,4 @@
+import { useStudentTheme } from '../components/ui/studentTheme'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { X } from 'lucide-react'
@@ -32,6 +33,7 @@ export default function Defterim({ preview = false }) {
  * beklemez; bağlantı yokken de yazmaya devam edilir.
  */
 function NotebookWorkspace({ owner, preview, homePath }) {
+  const studentTheme = useStudentTheme()
   const { defterId } = useParams(), navigate = useNavigate()
   const root = preview ? '/defterim-onizleme' : '/defterim'
   const [docs, setDocs] = useState([]), [folders, setFolders] = useState([])
@@ -189,7 +191,7 @@ function NotebookWorkspace({ owner, preview, homePath }) {
   if (loading) return <PageLoader label="Notların açılıyor…"/>
   if (defterId && !doc && firstSync && remote) return <PageLoader label="Not hesabından getiriliyor…"/>
   if (defterId && doc) {
-    return <div className="defter-root defter-edit-root">{banners}
+    return <div className={studentTheme ? 'student-theme defter-root defter-edit-root' : 'defter-root defter-edit-root'}>{banners}
       <NotebookEditor key={doc.id} doc={doc} folders={folders} onSave={save} root={root} status={status} cloud={Boolean(remote)} preview={preview}
         cloudIssue={cloudInfo.issues.get(doc.id)} cloudUnavailable={cloudInfo.unavailable} onExport={exportDoc}/>
     </div>

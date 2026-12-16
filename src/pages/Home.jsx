@@ -175,7 +175,6 @@ export default function Home() {
   return (
     <AppShell
       title="Çalışma alanı"
-      workspace
       loading={!snapshot}
       loadingLabel="Öğrenci panelin hazırlanıyor…"
       showPageIntro={false}

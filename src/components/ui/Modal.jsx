@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { IconButton } from './Button'
+import { useStudentTheme } from './studentTheme'
 
 /**
  * Modal — Escape ile kapanan, odak tuzağı olan, mobilde alttan açılan diyalog.
@@ -37,6 +38,7 @@ export default function Modal({
 }) {
   const panelRef = useRef(null)
   const previouslyFocused = useRef(null)
+  const studentTheme = useStudentTheme()
 
   useEffect(() => {
     if (!open) return
@@ -90,7 +92,7 @@ export default function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-modal overflow-y-auto overscroll-contain bg-ink/40 backdrop-blur-md animate-fade-in"
+      className={cn('fixed inset-0 z-modal overflow-y-auto overscroll-contain bg-ink/40 backdrop-blur-md animate-fade-in', studentTheme && 'student-theme student-layer')}
       onClick={closeOnBackdrop ? onClose : undefined}
       role="presentation"
     >

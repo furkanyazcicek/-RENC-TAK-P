@@ -54,7 +54,7 @@ export default function DashboardHero({
     >
       <div
         className={cn(
-          'relative z-10 grid',
+          'student-dashboard-heading relative z-10 grid',
           compact ? 'gap-4 pr-[4.75rem] sm:pr-24' : 'gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center'
         )}
       >
@@ -78,7 +78,7 @@ export default function DashboardHero({
               {badge && (
                 <span
                   className={cn(
-                    'rounded-full px-2.5 py-0.5 text-2xs font-extrabold',
+                    'student-dashboard-badge rounded-full px-2.5 py-0.5 text-2xs font-extrabold',
                     BADGE_TONES[badge.tone] ?? BADGE_TONES.glass
                   )}
                 >
@@ -88,14 +88,14 @@ export default function DashboardHero({
             </div>
 
             <Heading className={cn(
-              'font-display text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl lg:text-[2rem]',
+              'student-dashboard-title font-display text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl lg:text-[2rem]',
               compact ? 'mt-3' : 'mt-4'
             )}>
               {title}
             </Heading>
-            {subtitle && <p className="mt-1.5 max-w-2xl text-sm font-medium leading-relaxed text-ink/62">{subtitle}</p>}
+            {subtitle && <p className="student-dashboard-subtitle mt-1.5 max-w-2xl text-sm font-medium leading-relaxed text-ink/62">{subtitle}</p>}
 
-            <div className={cn('flex flex-wrap items-center gap-2', compact ? 'mt-4' : 'mt-5')}>
+            <div className={cn('student-dashboard-actions flex flex-wrap items-center gap-2', compact ? 'mt-4' : 'mt-5')}>
               {action}
               {highlights.slice(1).map((h, index) => (
                 <div key={h.label} className="panel-focus-mini" data-stat-tone={['sage', 'sky'][index % 2]}>

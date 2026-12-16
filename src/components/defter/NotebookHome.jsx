@@ -5,6 +5,7 @@ import {
   NotebookPen, PanelLeft, Pencil, Plus, Search, Smartphone, Star, Trash2, Upload, Mic,
 } from 'lucide-react'
 import { Button, Drawer, IconButton } from '../ui'
+import { useStudentTheme } from '../ui/studentTheme'
 import { clone, pageText, uid } from '../../lib/defter/model'
 import {
   descendantIds, folderDepth, folderPath, folderTree, liveFolders, MAX_DEPTH, newFolder,
@@ -37,6 +38,7 @@ export default function NotebookHome({
   docs, folders, root, homePath, preview, cloud, status, cloudInfo, firstSync, banners, missing,
   onCreateNote, onImportFile, onImportBackup, onSaveDoc, onSaveFolders, onDeleteFolder, onExport,
 }) {
+  const studentTheme = useStudentTheme()
   const [params, setParams] = useSearchParams()
   const folderId = params.get('klasor') || null
   const tab = params.get('sekme') || 'tum'
@@ -196,7 +198,7 @@ export default function NotebookHome({
     : current ? ['Bu klasör henüz boş.', 'Yeni bir not aç ya da başka bir notu menüsünden bu klasöre taşı.']
     : ['İlk notun seni bekliyor.', 'Bir ders, bir soru, aklına gelen bir fikir. Yazmaya başlamak için yeni bir not aç.']
 
-  return <div className="defter-root defter-home">
+  return <div className={studentTheme ? 'student-theme defter-root defter-home' : 'defter-root defter-home'}>
     <aside className="defter-side" aria-label="Klasörler">{sidebar}</aside>
     <Drawer open={drawer} onClose={() => setDrawer(false)} title="Defterim" side="left" className="defter-root">{sidebar}</Drawer>
 

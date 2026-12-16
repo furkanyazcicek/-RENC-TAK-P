@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { IconButton } from './Button'
+import { useStudentTheme } from './studentTheme'
 
 /**
  * Drawer — bağlamsal çalışma paneli.
@@ -38,6 +39,7 @@ export default function Drawer({
 }) {
   const panelRef = useRef(null)
   const previouslyFocused = useRef(null)
+  const studentTheme = useStudentTheme()
 
   useEffect(() => {
     if (!open) return undefined
@@ -95,7 +97,7 @@ export default function Drawer({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-modal bg-ink/40 backdrop-blur-md animate-fade-in"
+      className={cn('fixed inset-0 z-modal bg-ink/40 backdrop-blur-md animate-fade-in', studentTheme && 'student-theme student-layer')}
       onClick={onClose}
       role="presentation"
     >

@@ -395,7 +395,7 @@ export default function Analytics() {
       width="default"
       showPageIntro={false}
       headerAction={
-        <Button as={Link} to="/anasayfa" variant="ghost" size="sm" icon={Home}>
+        <Button as={Link} to="/anasayfa" variant="ghost" size="sm" icon={Home} aria-label="Anasayfaya dön">
           <span className="hidden sm:inline">Anasayfa</span>
         </Button>
       }

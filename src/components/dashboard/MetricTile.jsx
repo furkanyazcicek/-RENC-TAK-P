@@ -122,7 +122,7 @@ export default function MetricTile({
           </div>
 
           {trend && trend.length > 1 && (
-            <Sparkline data={trend} width={64} height={28} color={t.line} className="shrink-0 opacity-75" />
+            <Sparkline data={trend} width={64} height={28} color={`var(--panel-chart-brand, ${t.line})`} className="shrink-0 opacity-75" />
           )}
         </div>
       )}

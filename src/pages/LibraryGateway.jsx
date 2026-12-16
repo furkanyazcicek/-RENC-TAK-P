@@ -101,20 +101,20 @@ export default function LibraryGateway() {
         title="Nasıl çalışmak istersin?"
         subtitle="Konu anlatımları ve soru setleri ayrı alanlarda, aynı konu hiyerarşisiyle düzenlenir."
       />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="student-library-choices grid gap-5 lg:grid-cols-2">
         {libraries.map(({ title, description, to, action, Icon, tone }) => (
           <Panel
             key={to}
-            className={tone === 'brand' ? 'relative overflow-hidden ring-1 ring-inset ring-brand-500/10' : 'relative overflow-hidden ring-1 ring-inset ring-accent/15'}
+            className={tone === 'brand' ? 'student-library-choice relative overflow-hidden ring-1 ring-inset ring-brand-500/10' : 'student-library-choice relative overflow-hidden ring-1 ring-inset ring-accent/15'}
             padding={false}
           >
-            <div className="flex h-full min-h-64 min-w-0 flex-col items-start p-6 sm:p-8">
+            <div className="student-library-choice-body flex h-full min-h-64 min-w-0 flex-col items-start p-6 sm:p-8">
               <div className={tone === 'brand' ? 'grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600' : 'grid h-14 w-14 place-items-center rounded-2xl bg-accent/10 text-accent'}>
                 <Icon className="h-7 w-7" aria-hidden="true" />
               </div>
-              <h2 className="mt-6 font-display text-2xl font-bold leading-8 text-ink">{title}</h2>
-              <p className="mt-2 max-w-md text-sm leading-6 text-ink/60">{description}</p>
-              <div className="mt-auto w-full pt-8 sm:w-auto">
+              <h2 className="student-library-choice-title mt-6 font-display text-2xl font-bold leading-8 text-ink">{title}</h2>
+              <p className="student-library-choice-description mt-2 max-w-md text-sm leading-6 text-ink/60">{description}</p>
+              <div className="student-library-choice-action mt-auto w-full pt-8 sm:w-auto">
                 <Button
                   as={Link}
                   to={to}
@@ -130,7 +130,7 @@ export default function LibraryGateway() {
         ))}
       </div>
 
-      <section className="mt-6">
+      <section className="student-library-section mt-6">
         <h2 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-ink/55">
           Dil öğrenme
         </h2>
@@ -139,7 +139,7 @@ export default function LibraryGateway() {
             <Link
               key={to}
               to={to}
-              className="focus-ring group flex items-start gap-4 rounded-card border border-line bg-surface p-5 shadow-card transition hover:border-brand-500/30 hover:shadow-card-hover sm:p-6"
+              className="student-library-link focus-ring group flex items-start gap-4 rounded-card border border-line bg-surface p-5 shadow-card transition hover:border-brand-500/30 hover:shadow-card-hover sm:p-6"
             >
               <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-aurora-gradient text-white shadow-aurora">
                 <Icon className="h-6 w-6" aria-hidden="true" />
@@ -149,7 +149,7 @@ export default function LibraryGateway() {
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-display text-lg font-bold text-ink">{title}</span>
                   {yeni && (
-                    <span className="rounded-full bg-accent/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-accent ring-1 ring-inset ring-accent/20">
+                    <span className="student-library-badge rounded-full bg-accent/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-accent ring-1 ring-inset ring-accent/20">
                       Yeni
                     </span>
                   )}
@@ -163,7 +163,7 @@ export default function LibraryGateway() {
         </div>
       </section>
 
-      <section className="mt-6">
+      <section className="student-library-section mt-6">
         <h2 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-ink/55">
           Etkileşimli deneyimler
         </h2>
@@ -172,7 +172,7 @@ export default function LibraryGateway() {
             <Link
               key={to}
               to={to}
-              className="focus-ring group flex items-start gap-4 rounded-card border border-line bg-surface p-5 shadow-card transition hover:border-brand-500/30 hover:shadow-card-hover"
+              className="student-library-link focus-ring group flex items-start gap-4 rounded-card border border-line bg-surface p-5 shadow-card transition hover:border-brand-500/30 hover:shadow-card-hover"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-600 ring-1 ring-inset ring-brand-500/15">
                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -181,7 +181,7 @@ export default function LibraryGateway() {
                 <span className="flex items-center gap-2">
                   <span className="font-display text-base font-semibold text-ink">{title}</span>
                   {badge && (
-                    <span className="rounded-full bg-accent/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-accent ring-1 ring-inset ring-accent/20">
+                    <span className="student-library-badge rounded-full bg-accent/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-accent ring-1 ring-inset ring-accent/20">
                       {badge}
                     </span>
                   )}
