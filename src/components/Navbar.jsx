@@ -11,7 +11,7 @@ import { captureStudentProfile, isProductCapture } from '../lib/productCapture'
 import { resolveExamCountdown } from '../lib/examProfile'
 
 /** Panel üst çubuğu. Arama, kullanıcının rolüne açık sayfalarda gezinir. */
-export default function Navbar({ title, action }) {
+export default function Navbar({ title, action, compact = false }) {
   const { profile } = useAuth()
   const visibleProfile = isProductCapture()
     ? { ...(profile ?? {}), ...captureStudentProfile() }
@@ -20,7 +20,9 @@ export default function Navbar({ title, action }) {
   const examCountdown = resolveExamCountdown(visibleProfile)
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
+  const [mobileSearch, setMobileSearch] = useState(false)
   const inputRef = useRef(null)
+  const searchButtonRef = useRef(null)
 
   const today = new Intl.DateTimeFormat('tr-TR', {
     day: 'numeric',
@@ -37,24 +39,38 @@ export default function Navbar({ title, action }) {
     function handleShortcut(event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        inputRef.current?.focus()
+        if (compact && searchButtonRef.current?.getClientRects().length) setMobileSearch(true)
+        else inputRef.current?.focus()
       }
     }
     document.addEventListener('keydown', handleShortcut)
     return () => document.removeEventListener('keydown', handleShortcut)
-  }, [])
+  }, [compact])
+
+  useEffect(() => {
+    if (mobileSearch) inputRef.current?.focus()
+  }, [mobileSearch])
+
+  function closeMobileSearch() {
+    setMobileSearch(false)
+    setFocused(false)
+    searchButtonRef.current?.focus()
+  }
 
   return (
     <header className="panel-topbar sticky top-0 z-sticky pt-safe-top">
       <div className="flex min-h-[5.75rem] items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-3 lg:hidden">
+        <div className="panel-title flex min-w-0 items-center gap-3 lg:hidden">
           <Logo size="sm" markOnly variant="panel" />
           <span className="hidden max-w-[8rem] truncate text-sm font-extrabold text-ink min-[480px]:inline sm:max-w-none">
             {title}
           </span>
         </div>
 
-        <div className="panel-search-wrap relative hidden w-full max-w-[49rem] lg:block">
+        <div className="panel-search-wrap relative hidden w-full max-w-[49rem] lg:block" id={compact ? 'student-workspace-search' : undefined}
+          data-mobile-open={compact ? mobileSearch : undefined}
+          onBlur={compact ? (event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) } : undefined}
+          onKeyDown={(event) => { if (mobileSearch && event.key === 'Escape') closeMobileSearch() }}>
           <label className="panel-search flex items-center gap-3 rounded-[1.35rem] px-3 py-2.5">
             <SoftIcon icon={Search} tone="mint" size="md" />
             <span className="min-w-0 flex-1">
@@ -64,7 +80,7 @@ export default function Navbar({ title, action }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onFocus={() => setFocused(true)}
-                onBlur={() => window.setTimeout(() => setFocused(false), 120)}
+                onBlur={compact ? undefined : () => window.setTimeout(() => setFocused(false), 120)}
                 className="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-ink outline-none placeholder:text-ink/38"
                 placeholder="Ders, araç veya işlem…"
                 aria-label="Panelde ara"
@@ -77,7 +93,8 @@ export default function Navbar({ title, action }) {
           {focused && results.length > 0 && (
             <div className="panel-search-results absolute inset-x-0 top-[calc(100%+0.5rem)] overflow-hidden rounded-2xl p-2">
               {results.map(({ to, label, Icon, tone }) => (
-                <Link key={to} to={to} className="flex items-center gap-3 rounded-xl p-2.5 text-sm font-bold text-ink/72 hover:bg-[#f4f6f2] hover:text-ink">
+                <Link key={to} to={to} onClick={compact ? () => { setMobileSearch(false); setFocused(false); setQuery('') } : undefined}
+                  className="flex items-center gap-3 rounded-xl p-2.5 text-sm font-bold text-ink/72 hover:bg-[#f4f6f2] hover:text-ink">
                   <SoftIcon icon={Icon} tone={tone} size="xs" />
                   {label}
                 </Link>
@@ -87,6 +104,13 @@ export default function Navbar({ title, action }) {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          {compact && (
+            <button ref={searchButtonRef} type="button" className="study-open-search lg:hidden" aria-expanded={mobileSearch}
+              aria-controls="student-workspace-search" aria-label={mobileSearch ? 'Aramayı kapat' : 'Panelde ara'}
+              onClick={mobileSearch ? closeMobileSearch : () => setMobileSearch(true)}>
+              <Search aria-hidden="true" />
+            </button>
+          )}
           {examCountdown && !examCountdown.passed && (
             <Link
               to="/profil"

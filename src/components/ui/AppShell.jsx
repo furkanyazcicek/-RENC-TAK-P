@@ -42,6 +42,7 @@ export default function AppShell({
   loadingLabel,
   width = 'default',
   showPageIntro = true,
+  workspace = false,
   className,
   children,
 }) {
@@ -67,7 +68,7 @@ export default function AppShell({
   if (loading) return <PageLoader label={loadingLabel} />
 
   return (
-    <div className="app-soft-panel-theme panel-workspace-bg relative min-h-screen">
+    <div className={cn('app-soft-panel-theme panel-workspace-bg relative min-h-screen', workspace && 'study-shell')}>
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggle={toggleSidebar}
@@ -76,9 +77,10 @@ export default function AppShell({
 
       <div className={cn(
         'relative transition-[padding-left] duration-200 ease-out motion-reduce:transition-none',
+        workspace && 'study-shell-content',
         sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-[16.875rem]'
-      )}>
-        <Navbar title={title} subtitle={subtitle} action={headerAction} />
+      )} data-sidebar-collapsed={workspace ? sidebarCollapsed : undefined}>
+        <Navbar title={title} subtitle={subtitle} action={headerAction} compact={workspace} />
 
         <main
           className={cn(
