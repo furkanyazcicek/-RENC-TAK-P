@@ -1,4 +1,5 @@
 import { supabase } from '../../supabaseClient'
+import { resolveProtectedQuestionMedia, signQuestionMediaPath } from '../../protectedQuestionMedia'
 
 export const ACADEMIC_QUESTION_BUCKET = 'academic-question-images'
 
@@ -22,16 +23,15 @@ export async function stageAndUploadAcademicQuestionMedia({ studentId, actorId, 
   return { mediaActionId: actionId, path }
 }
 
-async function signed(path) {
-  if (!path) return null
-  const { data, error } = await supabase.storage.from(ACADEMIC_QUESTION_BUCKET).createSignedUrl(path, 900)
-  return error ? null : data?.signedUrl ?? null
-}
-
 export async function hydrateAcademicQuestionMedia(rows = []) {
   return Promise.all(rows.map(async (row) => ({
     ...row,
-    image_url: row.image_path ? await signed(row.image_path) : row.image_url,
-    teacher_reply_image_url: row.teacher_reply_image_path ? await signed(row.teacher_reply_image_path) : row.teacher_reply_image_url,
+    teacher_reply_media_reference: row.teacher_reply_image_url,
+    image_url: row.image_path
+      ? await signQuestionMediaPath(ACADEMIC_QUESTION_BUCKET, row.image_path)
+      : await resolveProtectedQuestionMedia(row.image_url),
+    teacher_reply_image_url: row.teacher_reply_image_path
+      ? await signQuestionMediaPath(ACADEMIC_QUESTION_BUCKET, row.teacher_reply_image_path)
+      : await resolveProtectedQuestionMedia(row.teacher_reply_image_url),
   })))
 }

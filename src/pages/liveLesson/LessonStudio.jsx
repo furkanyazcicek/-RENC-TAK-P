@@ -54,6 +54,8 @@ import { CONNECTION_LABELS } from '../../lib/liveLesson/rtc/provider'
 import { canJoin } from '../../lib/liveLesson/status'
 import { formatClock } from '../../lib/liveLesson/time'
 import { formatFileSize, MAX_UPLOAD_MB, uploadLessonFile } from '../../lib/liveLesson/materialSources'
+import { clearBoardImageCache } from '../../lib/liveLesson/board/model'
+import { clearPdfCache } from '../../lib/liveLesson/board/pdfBackground'
 import '../../styles/canli-ders.css'
 
 /**
@@ -103,6 +105,10 @@ export default function LessonStudio() {
   const { user, profile, role } = useLessonAuth()
   const navigate = useNavigate()
   const toast = useToast()
+  useEffect(() => () => {
+    clearBoardImageCache()
+    clearPdfCache()
+  }, [sessionId, user?.id])
 
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -572,6 +578,28 @@ export default function LessonStudio() {
     async (item) => {
       const url = item.meta?.imageUrl ?? item.url
       if (!url) return { ok: false }
+      const isPdf = item.kind === 'pdf' || /\.pdf($|\?)/i.test(url)
+
+      // Öğrencinin imzalı okuma yetkisi tahta eşitlemesinden önce oluşmalı.
+      try {
+        const existing = materials.find((m) => (m.meta?.imageUrl ?? m.url) === url)
+        if (!existing) {
+          await addMaterial(sessionId, user.id, {
+            kind: isPdf ? 'pdf' : 'image',
+            title: item.title,
+            url,
+            visible_to_student: true,
+            order_index: materials.length,
+          })
+          await reloadMaterials()
+        } else if (!existing.visible_to_student) {
+          await updateMaterial(existing.id, { visible_to_student: true })
+          await reloadMaterials()
+        }
+      } catch {
+        toast.error('Materyal öğrenciyle paylaşılamadı. Tekrar deneyebilirsin.')
+        return { ok: false }
+      }
 
       /**
        * ÖNCE TAHTAYA DÖN.
@@ -588,7 +616,6 @@ export default function LessonStudio() {
       await new Promise((resolve) => window.setTimeout(resolve, 80))
       if (!boardApiRef.current) return { ok: false }
 
-      const isPdf = item.kind === 'pdf' || /\.pdf($|\?)/i.test(url)
       let result
       if (isPdf) {
         result = await boardApiRef.current.openPdf(url, { title: item.title })
@@ -598,26 +625,6 @@ export default function LessonStudio() {
       }
 
       if (result?.ok) {
-
-        // Öğrencinin de belgeyi görebilmesi için derse ekli ve paylaşılmış olmalı.
-        const existing = materials.find((m) => m.url === url)
-        try {
-          if (!existing) {
-            await addMaterial(sessionId, user.id, {
-              kind: isPdf ? 'pdf' : 'image',
-              title: item.title,
-              url,
-              visible_to_student: true,
-              order_index: materials.length,
-            })
-            await reloadMaterials()
-          } else if (!existing.visible_to_student) {
-            await updateMaterial(existing.id, { visible_to_student: true })
-            await reloadMaterials()
-          }
-        } catch {
-          // Paylaşım yazılamadıysa ders durmaz; öğretmen çekmeceden elle paylaşabilir.
-        }
         toast.success(
           isPdf && result.count > 1 ? `${result.count} sayfa tahtaya açıldı` : 'Tahtaya açıldı'
         )
@@ -634,15 +641,9 @@ export default function LessonStudio() {
         toast.error('Bu materyalin tahtaya aktarılabilir bir görseli yok.')
         return
       }
-      // Tahta sökülüyse önce geri getir (bkz. openOnBoard'daki aynı not).
-      setOpenMaterial(null)
-      setMobileView('board')
-      channel.send(CHANNEL_EVENTS.FOCUS, { materialId: null, by: user?.id })
-      await new Promise((resolve) => window.setTimeout(resolve, 80))
-      boardApiRef.current?.placeImage(url, material.title)
-      toast.success('Görsel tahtaya eklendi')
+      await openOnBoard(material)
     },
-    [channel, toast, user?.id]
+    [openOnBoard, toast]
   )
 
   /** Öğrenciye gönderilecek ders bağlantısı. */

@@ -33,7 +33,8 @@ import {
   buildAISolveHistoryCaptureData,
   isProductCapture,
 } from '../lib/productCapture'
-import { publicUrlFor } from '../lib/whiteboard/imagePrep'
+import { questionImageReference } from '../lib/whiteboard/imagePrep'
+import useProtectedQuestionMedia from '../hooks/useProtectedQuestionMedia'
 import { useAuth } from '../context/AuthContext'
 import {
   Alert,
@@ -332,7 +333,7 @@ function HistoryRow({ item, saving, onReview }) {
   const successful = item.status === 'ok'
   const review = needsReview(item)
   const title = item.canonical_topic ?? item.topic ?? item.subject ?? 'Soru'
-  const imageUrl = publicUrlFor(item.image_path)
+  const { url: imageUrl } = useProtectedQuestionMedia(successful ? questionImageReference(item.image_path) : null)
 
   if (!successful) {
     const unreadable = item.status === 'unreadable'

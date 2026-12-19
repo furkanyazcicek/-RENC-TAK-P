@@ -24,6 +24,8 @@
  *    işlenen notlar Türkçe. Bir gün CJK gerekirse `cMapUrl` eklenmeli.
  */
 
+import { resolveProtectedQuestionMedia } from './protectedQuestionMedia.js'
+
 let libPromise = null
 
 /** pdf.js modülünü (bir kez) indirir ve worker'ını bağlar. */
@@ -54,9 +56,11 @@ export function loadPdfjs() {
  * tüm dosyayı indirmek gereksiz.
  */
 export async function openPdfDocument(url) {
+  const authorizedUrl = await resolveProtectedQuestionMedia(url)
+  if (!authorizedUrl) throw new Error('Bu belgeye erişilemedi.')
   const pdfjs = await loadPdfjs()
   return pdfjs.getDocument({
-    url,
+    url: authorizedUrl,
     disableAutoFetch: true,
     disableStream: false,
     isEvalSupported: false,

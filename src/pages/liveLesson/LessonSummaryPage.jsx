@@ -43,6 +43,18 @@ import {
 } from '../../lib/liveLesson/api'
 import { FEEDBACK_OPTIONS, feedbackLabel, materialKindLabel } from '../../lib/liveLesson/status'
 import { formatDuration, formatLessonDateTime } from '../../lib/liveLesson/time'
+import useProtectedQuestionMedia from '../../hooks/useProtectedQuestionMedia'
+
+function MaterialLink({ reference }) {
+  const { url, loading } = useProtectedQuestionMedia(reference)
+  if (loading) return <span className="text-xs text-ink/55">Açılıyor…</span>
+  if (!url) return <span className="text-xs text-ink/55">Dosyaya erişilemedi</span>
+  return (
+    <Button as="a" href={url} target="_blank" rel="noreferrer" size="xs" variant="ghost">
+      Aç
+    </Button>
+  )
+}
 
 /**
  * Ders sonu ekranı.
@@ -316,11 +328,7 @@ export default function LessonSummaryPage() {
                         <p className="truncate text-sm font-semibold text-ink">{m.title}</p>
                         <p className="text-xs text-ink/55">{materialKindLabel(m.kind)}</p>
                       </div>
-                      {m.url && (
-                        <Button as="a" href={m.url} target="_blank" rel="noreferrer" size="xs" variant="ghost">
-                          Aç
-                        </Button>
-                      )}
+                      {m.url && <MaterialLink reference={m.url} />}
                     </div>
                   ))}
                 </CardBody>

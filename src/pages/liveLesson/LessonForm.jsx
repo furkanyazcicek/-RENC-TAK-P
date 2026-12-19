@@ -33,6 +33,7 @@ import {
   updateLesson,
 } from '../../lib/liveLesson/api'
 import { istanbulToUtc, nextRoundedSlot, utcToIstanbulFields } from '../../lib/liveLesson/time'
+import { protectedQuestionReference, resolveProtectedQuestionMedia } from '../../lib/protectedQuestionMedia'
 
 /**
  * Ders planlama ve düzenleme.
@@ -498,8 +499,25 @@ export default function LessonForm() {
                   await updateMaterial(m.id, { visible_to_student: !m.visible_to_student })
                   await loadMaterials()
                 }}
-                onOpen={(m) => {
-                  if (m.url) window.open(m.url, '_blank', 'noreferrer')
+                onOpen={async (m) => {
+                  const reference = m.meta?.imageUrl ?? m.url
+                  if (!reference) return
+                  if (!protectedQuestionReference(reference)) {
+                    window.open(reference, '_blank', 'noreferrer')
+                    return
+                  }
+                  const tab = window.open('about:blank', '_blank')
+                  if (!tab) {
+                    toast.error('Yeni sekme açılamadı.')
+                    return
+                  }
+                  tab.opener = null
+                  const url = await resolveProtectedQuestionMedia(reference)
+                  if (url) tab.location.replace(url)
+                  else {
+                    tab.close()
+                    toast.error('Materyale erişilemedi.')
+                  }
                 }}
                 onSendToBoard={() => toast.info('Tahtaya aktarma canlı ders stüdyosunda yapılır.')}
               />

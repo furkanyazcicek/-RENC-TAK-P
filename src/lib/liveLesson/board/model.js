@@ -24,6 +24,7 @@
  * iki cihazın aynı tahtayı görmesinin ön şartıdır.
  */
 import { getPdfPageCanvas, isPdfPageFailed } from './pdfBackground'
+import { resolveProtectedQuestionMedia } from '../../protectedQuestionMedia'
 import {
   HIGHLIGHT_ALPHA,
   createStroke,
@@ -389,6 +390,10 @@ function drawShapeItem(ctx, item) {
  */
 const imageCache = new Map()
 
+export function clearBoardImageCache() {
+  imageCache.clear()
+}
+
 export function loadBoardImage(url, onReady) {
   if (!url) return null
   const cached = imageCache.get(url)
@@ -398,13 +403,18 @@ export function loadBoardImage(url, onReady) {
   }
   const img = new Image()
   img.crossOrigin = 'anonymous'
-  img.onload = () => onReady?.(url, img)
+  img.onload = () => { if (imageCache.get(url) === img) onReady?.(url, img) }
   img.onerror = () => {
+    if (imageCache.get(url) !== img) return
     imageCache.set(url, { failed: true })
     onReady?.(url, null)
   }
-  img.src = url
   imageCache.set(url, img)
+  resolveProtectedQuestionMedia(url).then((authorizedUrl) => {
+    if (imageCache.get(url) !== img) return
+    if (authorizedUrl) img.src = authorizedUrl
+    else img.onerror()
+  })
   return null
 }
 

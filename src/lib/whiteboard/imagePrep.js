@@ -195,8 +195,7 @@ async function readSize(file) {
  * ZORUNDA: sunucu bu öneki doğruluyor ve başkasının klasörüne işaret eden
  * yolu reddediyor (api/_lib/solve/image.js > validatePath).
  *
- * Public URL DÖNMEZ. Sunucuya yol gider; görüntüleme için URL gerektiğinde
- * `publicUrlFor()` istemcide üretilir.
+ * Sunucuya yol gider; görüntüleme için yetkili, geçici URL üretilir.
  */
 export async function uploadQuestionImage(blob, userId, ext) {
   const random = Math.random().toString(36).slice(2, 10)
@@ -214,8 +213,8 @@ export async function uploadQuestionImage(blob, userId, ext) {
   return path
 }
 
-/** Depolama yolundan görüntülenebilir URL üretir. */
-export function publicUrlFor(path) {
+/** Depolama yolundan kalıcı referans üretir; görüntüleme öncesinde imzalanır. */
+export function questionImageReference(path) {
   if (!path) return null
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
   return data?.publicUrl ?? null

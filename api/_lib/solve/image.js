@@ -28,11 +28,9 @@ import { GeminiError } from './gemini.js'
 export const SOLVE_PREFIX = 'ai-solve'
 
 /**
- * Mevcut `question-images` kovası yeniden kullanılıyor (§4 "mevcut DrKoç
- * storage altyapısını kullan"). Kova PUBLIC READ'tir — bu, öğrencinin
- * öğretmene gönderdiği soru fotoğrafları için zaten geçerli olan
- * davranıştır. Yolu tahmin etmek pratikte zor (uuid + zaman damgası) ama
- * gizli DEĞİLDİR; raporda bilinen sınır olarak belirtildi.
+ * Mevcut `question-images` kovasındaki yol, özel kova geçişinde korunur.
+ * Sunucu her zaman öğrencinin oturumuyla yetkili Storage download çağrısı
+ * yapar; dosyayı açık veya geçici bir URL üzerinden almaz.
  */
 export const SOLVE_BUCKET = 'question-images'
 

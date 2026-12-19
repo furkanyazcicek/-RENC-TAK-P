@@ -69,6 +69,7 @@ import {
   shouldUseIosTouchInput,
 } from '../../lib/liveLesson/board/iosTouchInput'
 import { MAX_SCALE, MIN_SCALE } from '../../lib/solutionCanvas'
+import { resolveProtectedQuestionMedia } from '../../lib/protectedQuestionMedia'
 
 /**
  * Ortak dijital ders tahtası — canlı dersin KAHRAMANI.
@@ -1260,7 +1261,10 @@ export default function LessonBoard({
         // silebilir. Sessizce hiçbir şey yapmamak daha kötü.
         addItem(makeImageItem({ url, title, userId, x: 60, y: 70, w: 800, h: 600 }))
       }
-      img.src = url
+      resolveProtectedQuestionMedia(url).then((authorizedUrl) => {
+        if (authorizedUrl) img.src = authorizedUrl
+        else img.onerror()
+      })
     },
     [addItem, userId]
   )

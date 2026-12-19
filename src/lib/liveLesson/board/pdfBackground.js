@@ -35,7 +35,7 @@ const RENDER_SCALE = 2
 
 /** url|sayfa → { canvas } veya { failed: true } */
 const cache = new Map()
-const pending = new Set()
+const pending = new Map()
 
 function key(url, pageNumber) {
   return `${url}#${pageNumber}`
@@ -74,10 +74,12 @@ export function getPdfPageCanvas(url, pageNumber, onReady) {
   if (hit) return hit.failed ? null : hit.canvas
   if (pending.has(k)) return null
 
-  pending.add(k)
+  const request = Symbol()
+  pending.set(k, request)
   ;(async () => {
-    const task = await openPdfDocument(url)
+    let task
     try {
+      task = await openPdfDocument(url)
       const doc = await task.promise
       const page = await doc.getPage(pageNumber)
       const base = page.getViewport({ scale: 1 })
@@ -89,15 +91,19 @@ export function getPdfPageCanvas(url, pageNumber, onReady) {
       await page.render({ canvas, viewport }).promise
       page.cleanup()
 
-      cache.set(k, { canvas, aspect: base.width / base.height })
-      onReady?.(url, pageNumber)
+      if (pending.get(k) === request) {
+        cache.set(k, { canvas, aspect: base.width / base.height })
+        onReady?.(url, pageNumber)
+      }
     } catch (err) {
-      console.warn('PDF sayfası çizilemedi:', err?.message)
-      cache.set(k, { failed: true })
-      onReady?.(url, pageNumber)
+      if (pending.get(k) === request) {
+        console.warn('PDF sayfası çizilemedi:', err?.message)
+        cache.set(k, { failed: true })
+        onReady?.(url, pageNumber)
+      }
     } finally {
-      pending.delete(k)
-      task.destroy()
+      if (pending.get(k) === request) pending.delete(k)
+      task?.destroy()
     }
   })()
 

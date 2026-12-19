@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
 import { cn } from '../../lib/cn'
-import { publicUrlFor } from '../../lib/whiteboard/imagePrep'
+import { questionImageReference } from '../../lib/whiteboard/imagePrep'
+import useProtectedQuestionMedia from '../../hooks/useProtectedQuestionMedia'
 import FigureRenderer from './FigureRenderer'
 import MathRenderer, { MathText } from './MathRenderer'
 
@@ -279,7 +280,7 @@ function ImageAction({ action }) {
   // URL, YOLDAN İSTEMCİDE üretilir. Model bir URL veremez; `actions.js`
   // `path` alanında protokol içeren değerleri zaten reddediyor. Yani
   // buradan üçüncü taraf bir adrese istek çıkması mümkün değil.
-  const url = publicUrlFor(action.path)
+  const { url } = useProtectedQuestionMedia(questionImageReference(action.path))
   if (!url) return null
 
   return (

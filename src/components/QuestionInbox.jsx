@@ -23,7 +23,12 @@ function ReplyBox({ question, onChanged, onCancel }) {
   const [value, setValue] = useState(question.teacher_reply ?? '')
   const [file, setFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState(null)
-  const [existingImageUrl, setExistingImageUrl] = useState(question.teacher_reply_image_url ?? null)
+  const [existingImageRemoved, setExistingImageRemoved] = useState(false)
+  const existingImageUrl = existingImageRemoved ? null : question.teacher_reply_image_url ?? null
+  const existingImageReference = existingImageRemoved ? null : (
+    question.teacher_reply_media_reference !== undefined ? question.teacher_reply_media_reference : existingImageUrl
+  )
+  const hasExistingImage = !existingImageRemoved && Boolean(existingImageReference || question.teacher_reply_image_path || existingImageUrl)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
@@ -38,7 +43,7 @@ function ReplyBox({ question, onChanged, onCancel }) {
   }, [file])
 
   async function handleSave() {
-    if (!value.trim() && !file && !existingImageUrl) {
+    if (!value.trim() && !file && !hasExistingImage) {
       setError('Yazılı bir yanıt ya da fotoğraf ekleyin.')
       return
     }
@@ -52,7 +57,7 @@ function ReplyBox({ question, onChanged, onCancel }) {
         teacherId: user.id,
         reply: value.trim(),
         file,
-        existingImageUrl,
+        existingImageUrl: existingImageReference,
       })
       onChanged?.()
     } catch (err) {
@@ -85,7 +90,7 @@ function ReplyBox({ question, onChanged, onCancel }) {
             type="button"
             onClick={() => {
               setFile(null)
-              setExistingImageUrl(null)
+              setExistingImageRemoved(true)
             }}
             aria-label="Görseli kaldır"
             className="focus-ring absolute -right-3 -top-3 grid h-11 w-11 place-items-center rounded-full bg-danger-500 text-white shadow-card"

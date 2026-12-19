@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import useProtectedQuestionMedia from '../../hooks/useProtectedQuestionMedia'
 import { ExternalLink, FileText, ImageOff, Loader2, PenLine } from 'lucide-react'
 import { Button, EmptyState } from '../ui'
 import PdfViewer from '../PdfViewer'
@@ -19,13 +20,15 @@ import { materialKindLabel } from '../../lib/liveLesson/status'
  */
 export default function MaterialViewer({ material, onSendToBoard, onClose }) {
   const [imageFailed, setImageFailed] = useState(false)
+  const imageUrl = material?.meta?.imageUrl ?? (material?.kind === 'image' ? material.url : null)
+  const reference = imageUrl ?? material?.url
+  const isPdf = material?.kind === 'pdf' || /\.pdf($|\?)/i.test(material?.url ?? '')
+  const { url: src, loading } = useProtectedQuestionMedia(isPdf ? null : reference)
+  useEffect(() => setImageFailed(false), [reference])
 
   if (!material) return null
 
-  const imageUrl = material.meta?.imageUrl ?? (material.kind === 'image' ? material.url : null)
-  const isPdf = material.kind === 'pdf' || /\.pdf($|\?)/i.test(material.url ?? '')
   const isImage = Boolean(imageUrl) || /\.(png|jpe?g|webp|gif)($|\?)/i.test(material.url ?? '')
-  const src = imageUrl ?? material.url
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
@@ -53,6 +56,10 @@ export default function MaterialViewer({ material, onSendToBoard, onClose }) {
       <div className="min-h-0 flex-1 overflow-auto rounded-card bg-surface">
         {isPdf && material.url ? (
           <PdfViewer url={material.url} title={material.title} />
+        ) : loading ? (
+          <div className="grid min-h-full place-items-center p-6" role="status">
+            <Loader2 className="h-6 w-6 animate-spin" aria-label="Materyal yükleniyor" />
+          </div>
         ) : isImage && src && !imageFailed ? (
           <div className="flex min-h-full items-start justify-center p-3">
             <img
@@ -66,7 +73,7 @@ export default function MaterialViewer({ material, onSendToBoard, onClose }) {
           <div className="p-5">
             <p className="whitespace-pre-wrap text-base leading-relaxed text-ink">{material.title}</p>
           </div>
-        ) : material.url ? (
+        ) : src && !imageFailed ? (
           <div className="grid min-h-full place-items-center p-6 text-center">
             <div className="max-w-sm">
               <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-brand-500/10 text-brand-600">
@@ -79,7 +86,7 @@ export default function MaterialViewer({ material, onSendToBoard, onClose }) {
               </p>
               <Button
                 as="a"
-                href={material.url}
+                href={src}
                 target="_blank"
                 rel="noreferrer"
                 icon={ExternalLink}
@@ -92,10 +99,10 @@ export default function MaterialViewer({ material, onSendToBoard, onClose }) {
         ) : (
           <EmptyState
             compact
-            icon={imageFailed ? ImageOff : FileText}
-            title={imageFailed ? 'Materyal açılamadı' : 'Görüntülenecek içerik yok'}
+            icon={imageFailed || reference ? ImageOff : FileText}
+            title={imageFailed || reference ? 'Materyal açılamadı' : 'Görüntülenecek içerik yok'}
             description={
-              imageFailed
+              imageFailed || reference
                 ? 'Dosyaya ulaşılamadı. Bağlantını kontrol et veya materyali yeniden ekle.'
                 : 'Bu materyalin açılabilir bir dosyası veya bağlantısı bulunmuyor.'
             }

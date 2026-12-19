@@ -26,23 +26,33 @@ export const ATLAS_MATERIALS = [
 
 /** Öğrencinin öğretmene gönderdiği, henüz çözülmemiş sorular. */
 export async function fetchStudentQuestions(studentId, { limit = 40 } = {}) {
-  const { data, error } = await supabase
+  const columns = 'id, content, image_url, subject, topic, status, created_at'
+  const load = (selection) => supabase
     .from('questions')
-    .select('id, content, image_url, subject, topic, status, created_at')
+    .select(selection)
     .eq('student_id', studentId)
     .order('created_at', { ascending: false })
     .limit(limit)
+  let { data, error } = await load(`${columns}, image_path`)
+  if (error?.code === '42703' || error?.code === 'PGRST204') {
+    ;({ data, error } = await load(columns))
+  }
   if (error) throw error
-  return (data ?? []).map((q) => ({
-    key: `question:${q.id}`,
-    kind: 'question',
-    refId: q.id,
-    title: q.content?.slice(0, 90) || 'Görselli soru',
-    subtitle: [q.subject, q.topic].filter(Boolean).join(' · ') || 'Konu belirtilmemiş',
-    badge: q.status,
-    url: q.image_url ?? null,
-    imageUrl: q.image_url ?? null,
-  }))
+  return (data ?? []).map((q) => {
+    const imageUrl = q.image_path
+      ? supabase.storage.from('academic-question-images').getPublicUrl(q.image_path).data.publicUrl
+      : q.image_url ?? null
+    return {
+      key: `question:${q.id}`,
+      kind: 'question',
+      refId: q.id,
+      title: q.content?.slice(0, 90) || 'Görselli soru',
+      subtitle: [q.subject, q.topic].filter(Boolean).join(' · ') || 'Konu belirtilmemiş',
+      badge: q.status,
+      url: imageUrl,
+      imageUrl,
+    }
+  })
 }
 
 /** Öğrencinin branş denemelerindeki yanlış yaptığı konular. */
@@ -103,8 +113,7 @@ export function atlasMaterials(search = '') {
 
 /**
  * Öğretmenin bilgisayarından tahtaya/derse görsel veya PDF yüklemesi.
- * Mevcut `question-images` kovası kullanılır (giriş yapmış kullanıcı
- * yükleyebilir, herkes okuyabilir). Canlı ders dosyaları kendi klasörüne
+ * Mevcut `question-images` kovası kullanılır. Canlı ders dosyaları kendi klasörüne
  * konur ki soru fotoğraflarıyla karışmasın.
  */
 /**

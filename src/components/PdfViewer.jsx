@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Download, ExternalLink, Maximize2, Minus, Plus, X } from 'lucide-react'
 import { cn } from '../lib/cn'
 import { openPdfDocument, renderPageToCanvas } from '../lib/pdf'
+import useProtectedQuestionMedia from '../hooks/useProtectedQuestionMedia'
 
 /**
  * PdfViewer — ders notu PDF'ini uygulamadan çıkmadan okutan tam ekran katman.
@@ -29,6 +30,7 @@ const MAX_ZOOM = 4
 const MAX_FIT_WIDTH = 980
 
 export default function PdfViewer({ url, title = 'PDF', onClose }) {
+  const { url: downloadUrl } = useProtectedQuestionMedia(url)
   const scrollRef = useRef(null)
   const centerObserverRef = useRef(null)
 
@@ -181,19 +183,19 @@ export default function PdfViewer({ url, title = 'PDF', onClose }) {
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} />
           </ViewerButton>
-          <ViewerButton as="a" href={url} download target="_blank" rel="noreferrer" label="İndir">
+          {downloadUrl && <ViewerButton as="a" href={downloadUrl} download target="_blank" rel="noreferrer" label="İndir">
             <Download className="h-4 w-4" strokeWidth={2.2} />
-          </ViewerButton>
-          <ViewerButton
+          </ViewerButton>}
+          {downloadUrl && <ViewerButton
             as="a"
-            href={url}
+            href={downloadUrl}
             target="_blank"
             rel="noreferrer"
             label="Yeni sekmede aç"
             className="hidden sm:grid"
           >
             <ExternalLink className="h-4 w-4" strokeWidth={2.2} />
-          </ViewerButton>
+          </ViewerButton>}
           <ViewerButton onClick={onClose} label="Kapat">
             <X className="h-5 w-5" strokeWidth={2.2} />
           </ViewerButton>
@@ -206,15 +208,15 @@ export default function PdfViewer({ url, title = 'PDF', onClose }) {
           <div className="grid h-full place-items-center px-6 text-center">
             <div>
               <p className="text-sm text-white/80">{error}</p>
-              <a
-                href={url}
+              {downloadUrl && <a
+                href={downloadUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="focus-ring mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20"
               >
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 Yeni sekmede aç
-              </a>
+              </a>}
             </div>
           </div>
         ) : (

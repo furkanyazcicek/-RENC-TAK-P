@@ -21,7 +21,8 @@ import {
   setSolutionReview,
   solveQuestion,
 } from '../lib/aiSolve'
-import { ImageError, publicUrlFor, uploadQuestionImage } from '../lib/whiteboard/imagePrep'
+import { ImageError, questionImageReference, uploadQuestionImage } from '../lib/whiteboard/imagePrep'
+import { resolveProtectedQuestionMedia } from '../lib/protectedQuestionMedia'
 import {
   AppShell,
   Alert,
@@ -110,10 +111,11 @@ export default function AISolve() {
     setError(null)
 
     getSolution(solutionId)
-      .then((session) => {
+      .then(async (session) => {
+        const image = await resolveProtectedQuestionMedia(questionImageReference(session.imagePath))
         if (!active) return
         setResult(toResult(session))
-        setImageUrl(publicUrlFor(session.imagePath))
+        setImageUrl(image)
         setHelpState(null)
         setAlternative(null)
         setShowCheck(false)
@@ -155,7 +157,7 @@ export default function AISolve() {
           setStages([{ key: 'upload', text: 'Fotoğrafın yükleniyor…' }])
           setCurrentStage('upload')
           imagePath = await uploadQuestionImage(prepared.blob, user.id, prepared.ext)
-          setImageUrl(publicUrlFor(imagePath))
+          setImageUrl(await resolveProtectedQuestionMedia(questionImageReference(imagePath)))
         }
 
         await solveQuestion({
