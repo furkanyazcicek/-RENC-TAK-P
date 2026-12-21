@@ -122,7 +122,7 @@ export default function BookHomeHero() {
             <span className="book-home__note"><i /> <i /> <i /></span>
           </div>
           <canvas ref={canvasRef} className="book-home__canvas" aria-hidden="true" />
-          {fallback && <div className="book-home__fallback" aria-hidden="true"><span>DRKOÇ</span><strong>{copy.baslik[0]}<br />{copy.baslik[1]}</strong><small>ETKİLEŞİMLİ ÖĞRENME</small></div>}
+          {fallback && <div className="book-home__fallback" aria-hidden="true"><span>DRKOÇ</span><strong>{copy.baslik.map((line, index) => <span key={line}>{index > 0 && <br />}{line}</span>)}</strong><small>ÖĞRENCİ TAKİBİ</small></div>}
           <div className="book-home__margin-note" aria-hidden="true"><span>01 — 05</span><i />Birlikte anlam kazanır.</div>
         </div>
 
@@ -131,11 +131,11 @@ export default function BookHomeHero() {
             <div className="book-home__invitation">
               <p>{copy.aciklama}</p>
               <div>
-                {!reduced && !fallback && <button type="button" className="book-home__open focus-ring" onClick={() => goToChapter(0)}>{copy.ac}<ArrowDown aria-hidden="true" /></button>}
-                <Link to="/deneyim" className="book-home__try focus-ring">
-                  <span><small>Hesap gerekmez</small><strong>Demoyu deneyimle</strong></span>
+                <Link to="/register" className="book-home__try focus-ring">
+                  <span><strong>{copy.demo}</strong><small>{copy.demoYardim}</small></span>
                   <ArrowRight aria-hidden="true" />
                 </Link>
+                {!reduced && !fallback && <button type="button" className="book-home__open focus-ring" onClick={() => goToChapter(0)}>{copy.ac}<ArrowDown aria-hidden="true" /></button>}
                 <span className="book-home__scroll-hint"><Mouse aria-hidden="true" />{reduced ? 'Hareket azaltılmış görünüm' : copy.kaydir}</span>
               </div>
             </div>

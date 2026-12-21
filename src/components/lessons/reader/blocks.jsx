@@ -895,17 +895,17 @@ export function DecisionTreeBlock({ block }) {
 
 export function WorkedExampleBlock({ block }) {
   return (
-    <div>
+    <div className="lesson-example">
       <Eyebrow tone="brand">Çözümlü örnek</Eyebrow>
       <BlockTitle size="sm">{block.title}</BlockTitle>
       {block.prompt && (
-        <div className="mt-3 border-s-2 border-ink/20 ps-4">
+        <div className="lesson-example-question mt-3 border-s-2 border-ink/20 ps-4">
           <Prose text={block.prompt} className="text-[1rem] leading-[1.8]" />
         </div>
       )}
       <StepRail steps={block.steps} />
       {block.answer && (
-        <p className="m-0 mt-4 flex gap-2.5 text-[1rem] font-semibold leading-[1.7] text-ink">
+        <p className="lesson-example-answer m-0 mt-4 flex gap-2.5 text-[1rem] font-semibold leading-[1.7] text-ink">
           <CornerDownRight className="mt-1 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
           <span>
             <Inline text={block.answer} />
@@ -913,7 +913,7 @@ export function WorkedExampleBlock({ block }) {
         </p>
       )}
       {block.takeaway && (
-        <div className="mt-3.5 border-s-2 border-brand-400 ps-4">
+        <div className="lesson-example-takeaway mt-3.5 border-s-2 border-brand-400 ps-4">
           <Eyebrow tone="brand">Buradan ne öğrendik?</Eyebrow>
           <Prose text={block.takeaway} className="mt-1 text-[0.9375rem] leading-[1.75]" />
         </div>

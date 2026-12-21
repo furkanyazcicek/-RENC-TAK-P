@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 /**
  * POST /api/ai-solve/ask
  *
@@ -36,7 +37,7 @@ import { totalCost } from '../_lib/solve/cost.js'
 
 const KINDS = ['why', 'stuck', 'chat', 'alternative']
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     return sendError(res, 405, 'invalid_request')
@@ -202,3 +203,5 @@ function isUuid(value) {
 function sendError(res, status, code) {
   return res.status(status).json({ error: { code, message: userMessage(code) } })
 }
+
+export default guardedModuleHandler('aiSolve', handler)

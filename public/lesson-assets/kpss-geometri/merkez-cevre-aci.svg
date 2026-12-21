@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Merkez açı ve çevre açı</title>
+  <desc id="desc">A O B merkez açısı yüz derece. Aynı A B yayını gören A C B çevre açısı elli derecedir.</desc>
+  <rect width="720" height="360" fill="#fff"/>
+  <circle cx="355" cy="180" r="120" fill="#fff" stroke="#263248" stroke-width="3"/>
+  <path d="M263 103A120 120 0 0 1 447 103" fill="none" stroke="#4d65a1" stroke-width="7" stroke-linecap="round"/>
+  <path d="M263 103 355 180 447 103M263 103 355 300 447 103" fill="none" stroke="#263248" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M330 159Q355 144 380 159M340 281Q355 271 370 281" fill="none" stroke="#4d65a1" stroke-width="2.5"/>
+  <circle cx="355" cy="180" r="4" fill="#263248"/>
+  <g font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600" fill="#263248">
+    <text x="229" y="101">A</text><text x="458" y="101">B</text><text x="367" y="201">O</text><text x="346" y="337">C</text>
+    <text x="330" y="142" fill="#4d65a1">100°</text><text x="386" y="281" fill="#4d65a1">50°</text>
+  </g>
+</svg>

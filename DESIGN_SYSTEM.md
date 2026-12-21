@@ -604,7 +604,47 @@ bölgeler adlandırılmış düğmelerle de seçilir. İnce katman lejantı ve b
 açıklama sahneye eşlik eder. Dar ekranda hücre açıklaması ve havza kontrolleri
 sahnenin altına geçer; değişkenler ve sonuçlar aynı sırada okunur.
 
-## 22) Öğrenci paneli
+## 22) Konu anlatım kitabı okuyucusu
+
+Yapılandırılmış ders notu, panel dizisi yerine tek bir okuma sayfası olarak
+sunulur. Açık `surface` kâğıdı, `paper` çevre zemini ve ince ayraçlar mevcut
+renk belirteçlerini kullanır. Kitap etkisi dekoratif çizimden değil, sınırlı
+satır uzunluğu, tutarlı bölüm ritmi ve metnin önceliğinden gelir.
+
+- Başlıklar için okuyucu kapsamında Georgia/Cambria serif ailesi; gövde ve
+  bütün kontroller için ürünün Inter ailesi kullanılır.
+- Masaüstünde bölüm içindekileri sayfanın yanında kalır. Dar ekranda
+  `details` ile açılır; okuma alanını daraltmaz.
+- Ön koşullar ve kazanımlar anlatımdan önce görünür. Kişisel çalışma önerisi
+  ana anlatımdan ayrı ama aynı sayfada sakin bir kenar işaretiyle sunulur.
+- Çözümlü örnekler çizgi ve boşlukla ayrılır. Öğrencinin cevap verdiği
+  alıştırmalar ve kısa tekrar, yalnız gerekli olduğu için ayrı yüzey alır.
+- Tamamlama ve cevaplama kontrolleri en az 44 px dokunma alanına sahiptir;
+  okuma metni ve etkileşim durumu klavyeyle de erişilebilir kalır.
+
+Uygulama `src/styles/lesson-book.css` içindeki `.lesson-book-layout` kapsamıdır.
+Defter çekmecesi ve atlas levhalarına bu düzen otomatik uygulanmaz.
+
+KPSS matematikte konu anlatım kitabı varyantı `.lesson-workbook` kullanılır. Bu
+varyantta bölüm ve örnek başlıkları kitap serifidir; gövde ve kontroller Inter
+kalır. Çözümlü örnekler kart yerine ince ayraç ve numarayla ayrılır; soru,
+işlem adımları, cevap ve kritik çıkarım aynı sayfa akışında okunur. `info`
+belirteci yalnız küçük yön işaretlerinde görünür. Varyant yalnız KPSS
+okuyucusunda çalışır; diğer sınavların ders dili değişmez.
+
+## 23) Sol gezinme ikonları
+
+Masaüstü sol menüsünde rota anlamını anlatan DRKOÇ'a özgü 24 × 24 çizgi
+işaretleri `src/components/ui/SidebarGlyphs.jsx` içinde tutulur. Öğrenci,
+ödev, soru, mesaj, ders ve kaynak işaretleri aynı yuvarlak uçlu çizgi diliyle
+çizilir; sembol seçimi hedefin anlamına göre yapılır. `SoftIcon` yüzeyi ve
+menünün mevcut anlamsal tonu korunur.
+
+SVG'ler dekoratiftir ve ekran okuyucusundan gizlenir; gezinme öğesinin metin
+etiketi erişilebilir ad olarak kalır. İkon güncellemesi rota, aktif durum,
+okunmamış mesaj sayacı veya mobil alt gezinme davranışını değiştirmez.
+
+## 24) Öğrenci paneli
 
 Öğrenci çalışma alanı `src/styles/student-panel.css` kapsamındaki
 `student-theme` ile görünümünü alır. Soğuk nötr zemin, beyaz içerik
@@ -616,3 +656,15 @@ boyunca aynı rolleri taşır. Sayfa başlığı zemine oturur. Öğrencinin
 diyalog ve çekmeceler de aynı temayı devralır. Anasayfanın grafik düzeni
 `student-workspace.css` kapsamında kalır. Defter ve stüdyo ortak renkleri
 kullanır, kâğıt ve tahta kendi araç düzenleriyle çalışır.
+
+## 25) Sosyal öğrenme · yeni mobil tasarım dili
+
+20 Aralık 2026 ürün sahibinin onayıyla sosyal öğrenme deneyimi için özgün bir arayüz dili oluşturulur. Instagram'ın dikey medya akışı, doğrudan gönderi eylemleri ve kolay içerik oluşturma alışkanlığı tasarım girdisidir. Apple Liquid Glass materyalinin katman ayrımı, bu web uygulamasında cam yüzeyleri kullanan özgün CSS ile uyarlanır. İlk görsel uygulama `src/pages/community/CommunityDesignPreview.jsx` ve `src/styles/community-design.css` içinde, yalnız yerel geliştirme rotasında incelenebilir.
+
+- Açık temada inci grisi zemin ve ton içi yumuşak ışık; koyu temada saf siyah zemin, siyaha yakın içerik yüzeyleri ve nötr cam yansımaları. Metin ve ölçülü renk vurgularıyla okunabilirlik korunur. Konu ve durum renkleri anlam taşıyan işaretlerde kullanılır. Sosyal deneyim renkleri ve cam materyali kendi kapsamındaki `--cd-*` belirteçleriyle tanımlanır.
+- Soru görseli veya metin, gönderinin genişliğini kullanır. Kimlik ve konu satırı kompakt, çözüm durumu harf ve simgeyle görünür. Kalp, çözüm ve yer imi araçları görselin altında tek yatay sırada yer alır.
+- Cam katmanı üst araç şeridi, mobilde yüzen alt gezinme, masaüstü gezinme paneli, filtreler ve geçici çekmecelerde belirgin uygulanır. Işığı toplayan yuvarlak cam kenarı, iç yansıma, saydamlık, arka plan bulanıklığı ve destekleyen tarayıcılarda kenar kırılması birlikte çalışır. Düğmelerde iç kenar yansımaları, saydam merkez, odak ve hafif basılma geri bildirimi ortak cam belirteçlerinden gelir. İmleçle üzerine gelindiğinde düğme yumuşakça büyür, basıldığında küçülür. Geniş satırlarda büyüme daha ölçülüdür. Grafik seçim alanı sabit kalır ve görünen seçim halkası hareket eder. Mobil seçili sekme cam göstergesi gezinme boyunca hareket eder. Gönderi ve analiz yüzeylerinde yüksek okunabilirlik için açık, az saydam yüzeyler kullanılır. Soru görselleri filtrelenmez.
+- Ana Sayfa, Analiz, Paylaş, Çalışmalarım, Profil. Mobil alt gezinmede ortalanmış ikonlar kullanılır, düğme adları yardımcı teknolojiler için korunur. Merkez paylaşım eylemi, aktif sekme ve kaydedilen içerik durumu açıkça seçilebilir. Klavye odağı, dokunma alanı, dar ekran, hareket ve saydamlık azaltma tercihleri korunur.
+- Öğrenciye ait kişisel akademik veri, katkı XP'si ve anonim topluluk gönderisi farklı yetki ve veri kaynaklarına dayanır. Görsel önizleme kuralları topluluk veri erişimini sağlamak için yeterli değildir.
+
+Araştırma kaynakları [Instagram akış denetimleri](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/), [güncel Instagram kullanım ekranları](https://socialbee.com/blog/how-to-use-instagram/) ve [Apple materyal tasarımı](https://developer.apple.com/design/human-interface-guidelines/materials).

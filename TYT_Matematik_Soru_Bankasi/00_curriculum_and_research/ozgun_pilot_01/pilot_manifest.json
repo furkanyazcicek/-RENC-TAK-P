@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "drkoc-math-authoring-pilot@1",
+  "pilotId": "tyt-matematik-temel-kavramlar-ozgun-pilot-01",
+  "status": "editorial_review",
+  "examType": "TYT",
+  "subject": "Matematik",
+  "topic": "Temel Kavramlar ve Sayı Kümeleri",
+  "questionCount": 10,
+  "estimatedMinutes": 18,
+  "sourcePolicy": "abstract_style_only_no_question_copy",
+  "styleInfluences": [
+    { "source": "345", "role": "progression" },
+    { "source": "Rehber Matematik", "role": "guided_representation" },
+    { "source": "Acil", "role": "visual_reasoning" },
+    { "source": "Bilgi Sarmal", "role": "exam_rhythm" },
+    { "source": "Elit Karma", "role": "distractor_variety" }
+  ],
+  "questions": [
+    { "id": "MP-K01-P01-Q01", "difficulty": "easy", "skill": "number_sets", "cognitiveOperation": "classify", "representation": "symbolic", "estimatedSeconds": 55, "correctOptionId": "B" },
+    { "id": "MP-K01-P01-Q02", "difficulty": "easy", "skill": "operation_priority", "cognitiveOperation": "calculate", "representation": "context_symbolic", "estimatedSeconds": 70, "correctOptionId": "C" },
+    { "id": "MP-K01-P01-Q03", "difficulty": "medium", "skill": "parity", "cognitiveOperation": "deduce_modulo", "representation": "system_context", "estimatedSeconds": 115, "correctOptionId": "D" },
+    { "id": "MP-K01-P01-Q04", "difficulty": "medium", "skill": "consecutive_integers", "cognitiveOperation": "model_then_compute", "representation": "card_sequence", "estimatedSeconds": 105, "correctOptionId": "A" },
+    { "id": "MP-K01-P01-Q05", "difficulty": "medium", "skill": "irrational_numbers", "cognitiveOperation": "double_counterexample", "representation": "rule_test", "estimatedSeconds": 115, "correctOptionId": "B" },
+    { "id": "MP-K01-P01-Q06", "difficulty": "medium", "skill": "integer_intervals", "cognitiveOperation": "translate_distance", "representation": "number_line_language", "estimatedSeconds": 100, "correctOptionId": "E" },
+    { "id": "MP-K01-P01-Q07", "difficulty": "medium", "skill": "number_set_classification", "cognitiveOperation": "inspect_sorting", "representation": "sorting_board", "estimatedSeconds": 115, "correctOptionId": "E", "visual": "visuals/sayi_kumeleri_yerlesim.svg" },
+    { "id": "MP-K01-P01-Q08", "difficulty": "hard", "skill": "defined_operation", "cognitiveOperation": "chain_outputs", "representation": "process_description", "estimatedSeconds": 110, "correctOptionId": "C" },
+    { "id": "MP-K01-P01-Q09", "difficulty": "hard", "skill": "consecutive_multiples", "cognitiveOperation": "model_symmetry", "representation": "box_sequence", "estimatedSeconds": 125, "correctOptionId": "D" },
+    { "id": "MP-K01-P01-Q10", "difficulty": "hard", "skill": "consecutive_integer_identity", "cognitiveOperation": "algebraic_generalization", "representation": "flow_diagram", "estimatedSeconds": 150, "correctOptionId": "A", "visual": "visuals/ardisik_carpim_akisi.svg" }
+  ]
+}

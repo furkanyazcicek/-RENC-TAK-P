@@ -4,13 +4,15 @@
  */
 export const ANASAYFA_ICERIGI = {
   kitap: {
-    baslik: ['Kazanmak,', 'detayları herkesten', 'farklı yapmaktır.'],
-    ustYazi: 'MERAKLA BAŞLAR. SENİNLE İLERLER.',
-    aciklama: 'Atlaslardan ders notlarına, sorulardan kendi çalışma rotana. Öğrenmenin bütün sayfaları bir arada.',
+    baslik: ['Çalışmanı kaydet.', 'Eksiklerini gör.', 'İlerlemeni izle.'],
+    ustYazi: 'DRKOÇ / ÖĞRENCİ TAKİBİ VE AKADEMİK ANALİZ',
+    aciklama: 'Günlük çalışmalarını, deneme sonuçlarını, sorunlu sorularını ve notlarını tek yerde tut.',
+    demo: 'Çalışma alanını aç',
+    demoYardim: 'Ücretsiz öğrenci hesabı',
     kaydir: 'Kaydırarak kitabı keşfet',
     ac: 'Kitabı aç',
-    sonBaslik: 'Merak et, keşfet, öğren.',
-    sonAciklama: 'Artık sayfaya sen yön ver. Bir alan seç, değişkeni değiştir ve sonucu kendi gözlerinle gör.',
+    sonBaslik: 'Çalışmanı ve gelişimini birlikte gör.',
+    sonAciklama: 'Çalışma süreni ve soru sonuçlarını kaydet; denemelerini ders bazında karşılaştır.',
     kurucuNotu: {
       etiket: 'KURUCUDAN',
       hitap: 'Değerli öğrencilerim,\nsayın velilerim,',
@@ -26,11 +28,11 @@ export const ANASAYFA_ICERIGI = {
       imza: 'Furkan Talha Yazçiçek',
     },
     bolumler: [
-      { id: 'atlaslar', ad: 'Atlaslar', eylem: 'Keşfet', baslik: 'Soyut olanı\ngörünür kıl.', aciklama: 'Bir değişkeni değiştir. Modelin nasıl\ndavrandığını kendi gözlerinle gör.', alt: 'Fizik · Kimya · Biyoloji · Coğrafya · Tarih' },
-      { id: 'notlar', ad: 'Ders Notu', eylem: 'Bağlantı kur', baslik: 'Bilgi, bağlantı\nkurunca kalır.', aciklama: 'Kısa anlatımı görsel modelle birleştir.\nOkuduğun kavramı adım adım keşfet.', alt: 'Görsel anlatım · etkileşimli ders okuyucu' },
-      { id: 'soru-coz', ad: 'Soru Çöz', eylem: 'Yöntemi anla', baslik: 'Cevaptan önce,\ndüşünme yolu.', aciklama: 'Verileni ayır. Yöntemi seç.\nHer adımın nedenini anlayarak ilerle.', alt: 'Verilenler → Yöntem → Kontrol' },
-      { id: 'ai-koc', ad: 'AI Koç', eylem: 'Rotanı kur', baslik: 'Büyük hedefler.\nKüçük adımlar.', aciklama: 'Çalışma kayıtlarından yola çık.\nBugün için uygulanabilir bir rota kur.', alt: 'Kişisel bağlam · günlük çalışma rotası' },
-      { id: 'analiz', ad: 'Analiz', eylem: 'İlerlemeni gör', baslik: 'Yalnız sonucunu değil,\ngelişimini gör.', aciklama: 'Denemelerini birlikte değerlendir.\nBir sonraki adımın için ipuçlarını bul.', alt: 'Örnek veri · kişisel sonuç veya başarı vaadi değildir' },
+      { id: 'anasayfa', ad: 'Ana Sayfa', eylem: 'Bugün', baslik: 'Çalışma alanın\ntek bir yerde.', aciklama: 'Son kayıtlarını ve hedeflerine\nkalan zamanı izle.', alt: 'Günlük çalışmalar · Sonuçlar · Hedefler' },
+      { id: 'gunluk-takip', ad: 'Günlük Takip', eylem: 'Kaydet', baslik: 'Her çalışma,\nbir adım ileri.', aciklama: 'Dersini, süreni ve soru sonuçlarını\nkendi kayıtlarınla takip et.', alt: 'Süre · Doğru · Yanlış · Boş' },
+      { id: 'analiz', ad: 'Analiz', eylem: 'İlerlemeni gör', baslik: 'Yalnız sonucunu değil,\ngelişimini gör.', aciklama: 'Denemelerini birlikte değerlendir.\nEksiklerine kendi verinle bak.', alt: 'Örnek veri · Kişisel sonuç değildir' },
+      { id: 'sorular', ad: 'Sorunlu Sorular', eylem: 'Tekrar et', baslik: 'Takıldığın soruyu\nbir daha unutma.', aciklama: 'Sorunu kaydet, durumunu izle.\nVarsa öğretmeninin çözümüne dön.', alt: 'Soru arşivi · Öğretmen geri bildirimi' },
+      { id: 'defterim', ad: 'Defterim', eylem: 'Not al', baslik: 'Kendi notların,\nkendi düzenin.', aciklama: 'Notlarını ve çizimlerini\nbir arada sakla.', alt: 'Defterler · Notlar · Çizimler' },
     ],
   },
   navigasyon: {
@@ -185,10 +187,10 @@ export const ANASAYFA_ICERIGI = {
         id: 'ogrenci',
         etiket: 'Öğrenci',
         baslik: 'Bugünkü işine odaklanır.',
-        aciklama: 'Not, atlas, soru çözümü, ödev ve kişisel ilerleme tek çalışma alanında.',
+        aciklama: 'Günlük kayıtlar, analizler, sorunlu sorular ve kişisel defter tek çalışma alanında.',
         ozellikler: [
           'Deneme ve çalışma gelişimini aynı bağlamda izler.',
-          'Takıldığı sorudan ilgili öğrenme aracına geçer.',
+          'Takıldığı soruları ve kendi notlarını saklar.',
         ],
       },
       {
@@ -220,9 +222,9 @@ export const ANASAYFA_ICERIGI = {
 
   final: {
     etiket: 'Bir sonraki adım',
-    baslik: 'Bugün bir konuyu gerçekten anlamaya başla.',
+    baslik: 'Bugünkü çalışmanı kaydetmeye başla.',
     aciklama:
-      'Kendi çalışma alanını oluştur; atlasları, ders notlarını, soru çözümünü ve takip araçlarını aynı öğrenme akışında kullan.',
+      'Kendi çalışma alanını oluştur; çalışmalarını kaydet, denemelerini analiz et ve ilerlemeni gör.',
     birincilCta: { etiket: 'Ücretsiz Başla', hedef: '/register' },
     ikincilCta: { etiket: 'Hesabım Var', hedef: '/login' },
   },

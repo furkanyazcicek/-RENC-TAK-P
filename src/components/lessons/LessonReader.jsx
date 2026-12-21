@@ -1,3 +1,4 @@
+import { moduleApiEnabled } from '../../lib/productScope'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen } from 'lucide-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -9,6 +10,7 @@ import { findAudio, loadLessonAudio, signedAudioUrl } from '../../lib/lessonAudi
 import { lessonBySlug } from '../../content/lessons'
 import LessonDocument from './reader/LessonDocument'
 import LessonMasthead from './reader/LessonMasthead'
+import LessonContents from './reader/LessonContents'
 import TeacherVoice from './reader/TeacherVoice'
 import LessonNarrationPlayer from './reader/LessonNarrationPlayer'
 import { buildNarrationItems } from '../../lib/lessonNarration'
@@ -18,6 +20,8 @@ import SaveStatus from '../learning/SaveStatus'
 import { describeBundledLesson } from '../../lib/learning/contentActivity/identity.js'
 import { createClientActionId, sessionActionId, useContentActivity } from '../../hooks/useContentActivity.js'
 import { libraryPath, libraryReturnPath } from '../../lib/libraryRoutes.js'
+import '../../styles/lesson-book.css'
+import '../../styles/lesson-workbook.css'
 
 /**
  * DERS OKUYUCUSU
@@ -221,7 +225,7 @@ export default function LessonReader() {
         .filter((section) => section.script),
     [document]
   )
-  const narrationItems = useMemo(() => buildNarrationItems(document, lesson?.slug), [document, lesson?.slug])
+  const narrationItems = useMemo(() => buildNarrationItems(document, lesson?.slug).filter(item => item.isPrepared || moduleApiEnabled('narration')), [document, lesson?.slug])
   const isNarrationPilot = narrationItems.length > 0
 
   // Anlatım yeni bir parçaya geçtiğinde konuşulan yer ekrana getirilir.
@@ -353,38 +357,41 @@ export default function LessonReader() {
         </p>
       ) : null}
 
-      <article ref={articleRef}>
-        <LessonMasthead
-          lesson={lesson}
-          document={document}
-          subjectName={subject?.name}
-          examType={subject?.exam_type}
-          topicName={topic?.name}
-          hasNarration={isNarrationPilot || narrationSections.length > 0 || Boolean(findAudio(audioAssets, { scope: 'master' }))}
-          narrationReady={isNarrationPilot || Boolean(findAudio(audioAssets, { scope: 'master' }))}
-          onStartVoice={openLessonVoice}
-        />
-
-        {isNarrationPilot && narrationOpen && (
-          <LessonNarrationPlayer
-            key={lesson.slug}
-            lessonSlug={lesson.slug}
-            items={narrationItems}
-            onActiveBlockChange={setActiveNarration}
-            onClose={() => setNarrationOpen(false)}
+      <article ref={articleRef} className={`lesson-book-layout ${subject?.exam_type === 'KPSS' ? 'lesson-workbook' : ''}`}>
+        <LessonContents document={document} title={lesson.title} completedSections={completedSections} />
+        <div className="lesson-book-page">
+          <LessonMasthead
+            lesson={lesson}
+            document={document}
+            subjectName={subject?.name}
+            examType={subject?.exam_type}
+            topicName={topic?.name}
+            hasNarration={isNarrationPilot || narrationSections.length > 0 || Boolean(findAudio(audioAssets, { scope: 'master' }))}
+            narrationReady={isNarrationPilot || Boolean(findAudio(audioAssets, { scope: 'master' }))}
+            onStartVoice={openLessonVoice}
           />
-        )}
 
-        <LessonDocument
-          document={document}
-          overlay={overlay}
-          completedSections={completedSections}
-          onSectionComplete={completeSection}
-          onExplainFigure={openFigureVoice}
-          onInteraction={handleInteraction}
-          activeNarrationBlockIds={activeNarration?.highlightBlockIds ?? []}
-        />
-        
+          {isNarrationPilot && narrationOpen && (
+            <LessonNarrationPlayer
+              key={lesson.slug}
+              lessonSlug={lesson.slug}
+              items={narrationItems}
+              onActiveBlockChange={setActiveNarration}
+              onClose={() => setNarrationOpen(false)}
+            />
+          )}
+
+          <LessonDocument
+            document={document}
+            title={lesson.title}
+            overlay={overlay}
+            completedSections={completedSections}
+            onSectionComplete={completeSection}
+            onExplainFigure={openFigureVoice}
+            onInteraction={handleInteraction}
+            activeNarrationBlockIds={activeNarration?.highlightBlockIds ?? []}
+          />
+        </div>
       </article>
 
       <Modal

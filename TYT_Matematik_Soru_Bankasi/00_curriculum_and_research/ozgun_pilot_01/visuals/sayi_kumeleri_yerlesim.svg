@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">Sayı kartları sınıflandırma panosu</title>
+  <desc id="desc">Dört ayrı sayı kümesi kutusunda beş kart bulunur. Beşinci kart negatif tam sayılar kutusuna yerleştirilmiştir.</desc>
+  <defs>
+    <style>
+      .board{fill:#f8fafc;stroke:#cbd5e1;stroke-width:2}.bin{fill:#fff;stroke:#334155;stroke-width:2}.binhead{fill:#eef2ff}.title{font:700 22px Arial,sans-serif;fill:#172033}.subtitle{font:500 15px Arial,sans-serif;fill:#475569}.card{fill:#fff;stroke:#635bdb;stroke-width:3}.cardid{font:700 16px Arial,sans-serif;fill:#635bdb}.value{font:700 25px Arial,sans-serif;fill:#172033}
+    </style>
+  </defs>
+  <rect x="16" y="16" width="928" height="488" rx="28" class="board"/>
+  <text x="48" y="60" class="title">Sınıflandırma panosu</text>
+  <text x="48" y="88" class="subtitle">Her kart, başlığında yazan kümeye bırakılmıştır.</text>
+
+  <g transform="translate(42 118)">
+    <rect width="204" height="350" rx="20" class="bin"/>
+    <path d="M20 0h164a20 20 0 0 1 20 20v70H0V20A20 20 0 0 1 20 0z" class="binhead"/>
+    <text x="102" y="39" text-anchor="middle" class="title">Doğal</text>
+    <text x="102" y="67" text-anchor="middle" class="subtitle">ℕ</text>
+    <g transform="translate(25 125)">
+      <rect width="154" height="78" rx="16" class="card"/>
+      <text x="16" y="27" class="cardid">I. kart</text>
+      <text x="77" y="59" text-anchor="middle" class="value">√64</text>
+    </g>
+  </g>
+
+  <g transform="translate(266 118)">
+    <rect width="204" height="350" rx="20" class="bin"/>
+    <path d="M20 0h164a20 20 0 0 1 20 20v70H0V20A20 20 0 0 1 20 0z" class="binhead"/>
+    <text x="102" y="39" text-anchor="middle" class="title">Negatif tam</text>
+    <text x="102" y="67" text-anchor="middle" class="subtitle">ℤ⁻</text>
+    <g transform="translate(25 112)">
+      <rect width="154" height="78" rx="16" class="card"/>
+      <text x="16" y="27" class="cardid">II. kart</text>
+      <text x="77" y="59" text-anchor="middle" class="value">−|5|</text>
+    </g>
+    <g transform="translate(25 222)">
+      <rect width="154" height="78" rx="16" class="card"/>
+      <text x="16" y="27" class="cardid">V. kart</text>
+      <text x="77" y="59" text-anchor="middle" class="value">(−3)²</text>
+    </g>
+  </g>
+
+  <g transform="translate(490 118)">
+    <rect width="204" height="350" rx="20" class="bin"/>
+    <path d="M20 0h164a20 20 0 0 1 20 20v70H0V20A20 20 0 0 1 20 0z" class="binhead"/>
+    <text x="102" y="34" text-anchor="middle" class="title">Rasyonel</text>
+    <text x="102" y="61" text-anchor="middle" class="subtitle">tam sayı olmayan</text>
+    <g transform="translate(25 125)">
+      <rect width="154" height="78" rx="16" class="card"/>
+      <text x="16" y="27" class="cardid">III. kart</text>
+      <text x="77" y="59" text-anchor="middle" class="value">0,1212…</text>
+    </g>
+  </g>
+
+  <g transform="translate(714 118)">
+    <rect width="204" height="350" rx="20" class="bin"/>
+    <path d="M20 0h164a20 20 0 0 1 20 20v70H0V20A20 20 0 0 1 20 0z" class="binhead"/>
+    <text x="102" y="39" text-anchor="middle" class="title">İrrasyonel</text>
+    <text x="102" y="67" text-anchor="middle" class="subtitle">ℝ ∖ ℚ</text>
+    <g transform="translate(25 125)">
+      <rect width="154" height="78" rx="16" class="card"/>
+      <text x="16" y="27" class="cardid">IV. kart</text>
+      <text x="77" y="59" text-anchor="middle" class="value">√11</text>
+    </g>
+  </g>
+</svg>

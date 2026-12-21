@@ -1,0 +1,184 @@
+/* KPSS matematik: tek sayfalı konu anlatım kitabı. Vurgu, kartlardan çok
+   dizgi, ince ayraç ve soru-çözüm sıralamasından gelir. */
+.lesson-workbook .lesson-book-page {
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: 0.125rem;
+  background: rgb(var(--c-surface));
+  box-shadow: 0 12px 34px rgb(var(--c-ink) / 0.045);
+  padding: clamp(1.7rem, 5vw, 4.25rem) clamp(1.3rem, 6vw, 5rem) 4.5rem;
+  counter-reset: workbook-example;
+}
+
+.lesson-workbook .lesson-book-page .lesson-doc {
+  --lesson-measure: 39rem;
+  --lesson-wide: 42rem;
+  line-height: 1.76;
+}
+
+.lesson-workbook .lesson-book-page .lesson-body { max-width: 42rem; }
+
+.lesson-workbook .lesson-masthead-title,
+.lesson-workbook .lesson-section-title,
+.lesson-workbook .lesson-why-question,
+.lesson-workbook .lesson-opening-heading,
+.lesson-workbook .lesson-example h3 {
+  font-family: Georgia, Cambria, 'Times New Roman', serif;
+  letter-spacing: -0.025em;
+}
+
+.lesson-workbook .lesson-masthead-title {
+  font-size: clamp(2.3rem, 4.8vw, 3.55rem);
+  line-height: 1.08;
+}
+
+.lesson-workbook .lesson-masthead-title + p {
+  margin-top: 0.85rem;
+  max-width: 33rem;
+  line-height: 1.6;
+}
+
+.lesson-workbook .lesson-masthead-meta {
+  margin-top: 1.45rem;
+  border-top-color: rgb(var(--c-ink) / 0.18);
+  padding-top: 0.85rem;
+}
+
+.lesson-workbook .lesson-section-title {
+  font-size: clamp(1.75rem, 3vw, 2.15rem);
+  line-height: 1.16;
+}
+
+.lesson-workbook .lesson-book-page .lesson-spine:not(.lesson-opening) {
+  margin-top: 3.15rem;
+  border-top: 1px solid rgb(var(--c-ink) / 0.32);
+  padding-top: 1.65rem;
+}
+
+.lesson-workbook .lesson-spine:not(.lesson-opening) > header .lesson-eyebrow,
+.lesson-workbook .lesson-block-type-worked_example .lesson-eyebrow {
+  color: rgb(var(--c-info-700));
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.lesson-workbook .lesson-book-contents-desktop {
+  border-inline-start: 1px solid rgb(var(--c-line-strong));
+  padding-inline-start: 0.75rem;
+}
+
+.lesson-workbook .lesson-book-contents-number { color: rgb(var(--c-info-700)); }
+
+.lesson-workbook .lesson-book-contents-link:hover,
+.lesson-workbook .lesson-book-contents-link:focus-visible {
+  background: rgb(var(--c-surface-muted));
+}
+
+.lesson-workbook .lesson-book-contents-link:focus-visible,
+.lesson-workbook .lesson-book-contents-mobile summary:focus-visible {
+  outline-color: rgb(var(--c-info-700));
+}
+
+.lesson-workbook .lesson-opening-greeting,
+.lesson-workbook .lesson-margin-item .lesson-note {
+  border-inline-start-color: rgb(var(--c-info-500));
+}
+
+.lesson-workbook .lesson-block-type-worked_example {
+  counter-increment: workbook-example;
+  border: 0;
+  border-top: 1px solid rgb(var(--c-line-strong));
+  border-radius: 0;
+  background: transparent;
+  padding: 1.5rem 0 0.3rem;
+}
+
+.lesson-workbook .lesson-block-type-worked_example:first-child { border-top: 0; padding-top: 0; }
+
+.lesson-workbook .lesson-example > .lesson-eyebrow::after {
+  content: ' ' counter(workbook-example, decimal-leading-zero);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-workbook .lesson-example h3 {
+  margin-top: 0.35rem;
+  font-size: clamp(1.18rem, 2vw, 1.32rem);
+  line-height: 1.28;
+}
+
+.lesson-workbook .lesson-example-question {
+  margin-top: 0.9rem;
+  border-inline-start: 2px solid rgb(var(--c-ink) / 0.38);
+  border-radius: 0;
+  background: rgb(var(--c-surface-muted));
+  padding: 0.75rem 1rem;
+  color: rgb(var(--c-ink));
+  font-weight: 600;
+}
+
+.lesson-workbook .lesson-block-type-worked_example .lesson-steps {
+  margin-top: 1.1rem;
+  gap: 0.9rem;
+  padding-inline-start: 2rem;
+}
+
+.lesson-workbook .lesson-block-type-worked_example .lesson-steps::before { display: none; }
+
+.lesson-workbook .lesson-block-type-worked_example .lesson-step-marker {
+  inset-inline-start: -2rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgb(var(--c-info-700));
+  font-family: Georgia, Cambria, 'Times New Roman', serif;
+  font-size: 0.92rem;
+}
+
+.lesson-workbook .lesson-example-answer {
+  align-items: flex-start;
+  border-top: 1px solid rgb(var(--c-line));
+  padding-top: 0.65rem;
+}
+
+.lesson-workbook .lesson-example-answer svg { color: rgb(var(--c-info-700)); }
+
+.lesson-workbook .lesson-example-takeaway {
+  margin-top: 0.75rem;
+  border-inline-start: 2px solid rgb(var(--c-info-500));
+  padding-inline-start: 0.8rem;
+}
+
+.lesson-workbook .lesson-block-type-summary {
+  border-inline-start: 2px solid rgb(var(--c-info-500));
+  background: rgb(var(--c-surface-muted));
+}
+
+.lesson-workbook .lesson-stop {
+  border: 0;
+  border-top: 1px solid rgb(var(--c-line-strong));
+  border-bottom: 1px solid rgb(var(--c-line));
+  border-radius: 0;
+  background: transparent;
+  padding: 1.25rem 0;
+}
+
+.lesson-workbook .lesson-stop > .lesson-eyebrow { color: rgb(var(--c-info-700)); }
+
+@media (max-width: 639px) {
+  .lesson-workbook .lesson-book-page {
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 1.6rem 1.15rem 3rem;
+  }
+
+  .lesson-workbook .lesson-book-page .lesson-spine:not(.lesson-opening) {
+    margin-top: 2.55rem;
+    padding-top: 1.4rem;
+  }
+
+  .lesson-workbook .lesson-block-type-worked_example { padding-top: 1.2rem; }
+  .lesson-workbook .lesson-example-question { padding: 0.7rem 0.85rem; }
+}

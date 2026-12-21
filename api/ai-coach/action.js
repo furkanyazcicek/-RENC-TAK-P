@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 /**
  * POST /api/ai-coach/action
  *
@@ -36,7 +37,7 @@ const ALLOWED_TYPES = new Set([
   'complete_study_task',
 ])
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     return sendError(res, 405, 'invalid_request')
@@ -88,3 +89,5 @@ function safeParse(value) {
     return null
   }
 }
+
+export default guardedModuleHandler('aiCoach', handler)

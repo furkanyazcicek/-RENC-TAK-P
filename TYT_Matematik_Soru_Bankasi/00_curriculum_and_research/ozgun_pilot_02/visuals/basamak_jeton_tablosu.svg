@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+  <title id="title">Basamak jetonları tablosu</title>
+  <desc id="desc">Yüz binler, on binler, binler, yüzler, onlar ve birler sütunlarında sırasıyla 2, 13, 0, 4, 17 ve 8 jeton bulunur.</desc>
+  <defs>
+    <style>
+      .board{fill:#f8fafc;stroke:#cbd5e1;stroke-width:2}.cell{fill:#fff;stroke:#cbd5e1;stroke-width:2}.head{fill:#eef2ff}.title{font:700 25px Arial,sans-serif;fill:#172033}.label{font:700 18px Arial,sans-serif;fill:#172033}.place{font:500 15px Arial,sans-serif;fill:#475569}.count{font:700 38px Arial,sans-serif;fill:#635bdb}.chip{fill:#635bdb}.chipdot{fill:#fff}
+    </style>
+  </defs>
+  <rect x="18" y="18" width="924" height="394" rx="28" class="board"/>
+  <text x="48" y="62" class="title">Basamak jetonları</text>
+  <text x="48" y="91" class="place">Her jeton, bulunduğu sütunun değerini taşır.</text>
+
+  <g transform="translate(42 120)">
+    <rect width="146" height="250" rx="18" class="cell"/>
+    <path d="M18 0h110a18 18 0 0 1 18 18v70H0V18A18 18 0 0 1 18 0z" class="head"/>
+    <text x="73" y="35" text-anchor="middle" class="label">Yüz binler</text>
+    <text x="73" y="63" text-anchor="middle" class="place">100 000</text>
+    <circle cx="73" cy="137" r="24" class="chip"/><circle cx="73" cy="137" r="7" class="chipdot"/>
+    <circle cx="73" cy="191" r="24" class="chip"/><circle cx="73" cy="191" r="7" class="chipdot"/>
+    <text x="73" y="235" text-anchor="middle" class="count">2</text>
+  </g>
+
+  <g transform="translate(188 120)">
+    <rect width="146" height="250" rx="18" class="cell"/>
+    <path d="M0 0h146v88H0z" class="head"/>
+    <text x="73" y="35" text-anchor="middle" class="label">On binler</text>
+    <text x="73" y="63" text-anchor="middle" class="place">10 000</text>
+    <g transform="translate(36 119)">
+      <circle cx="0" cy="0" r="11" class="chip"/><circle cx="25" cy="0" r="11" class="chip"/><circle cx="50" cy="0" r="11" class="chip"/><circle cx="75" cy="0" r="11" class="chip"/>
+      <circle cx="0" cy="27" r="11" class="chip"/><circle cx="25" cy="27" r="11" class="chip"/><circle cx="50" cy="27" r="11" class="chip"/><circle cx="75" cy="27" r="11" class="chip"/>
+      <circle cx="0" cy="54" r="11" class="chip"/><circle cx="25" cy="54" r="11" class="chip"/><circle cx="50" cy="54" r="11" class="chip"/><circle cx="75" cy="54" r="11" class="chip"/>
+      <circle cx="0" cy="81" r="11" class="chip"/>
+    </g>
+    <text x="73" y="235" text-anchor="middle" class="count">13</text>
+  </g>
+
+  <g transform="translate(334 120)">
+    <rect width="146" height="250" rx="18" class="cell"/>
+    <path d="M0 0h146v88H0z" class="head"/>
+    <text x="73" y="35" text-anchor="middle" class="label">Binler</text>
+    <text x="73" y="63" text-anchor="middle" class="place">1000</text>
+    <text x="73" y="174" text-anchor="middle" class="place">jeton yok</text>
+    <text x="73" y="235" text-anchor="middle" class="count">0</text>
+  </g>
+
+  <g transform="translate(480 120)">
+    <rect width="146" height="250" rx="18" class="cell"/>
+    <path d="M0 0h146v88H0z" class="head"/>
+    <text x="73" y="35" text-anchor="middle" class="label">Yüzler</text>
+    <text x="73" y="63" text-anchor="middle" class="place">100</text>
+    <g transform="translate(42 130)">
+      <circle cx="0" cy="0" r="17" class="chip"/><circle cx="62" cy="0" r="17" class="chip"/>
+      <circle cx="0" cy="48" r="17" class="chip"/><circle cx="62" cy="48" r="17" class="chip"/>
+    </g>
+    <text x="73" y="235" text-anchor="middle" class="count">4</text>
+  </g>
+
+  <g transform="translate(626 120)">
+    <rect width="146" height="250" rx="18" class="cell"/>
+    <path d="M0 0h146v88H0z" class="head"/>
+    <text x="73" y="35" text-anchor="middle" class="label">Onlar</text>
+    <text x="73" y="63" text-anchor="middle" class="place">10</text>
+    <g transform="translate(28 116)">
+      <circle cx="0" cy="0" r="9" class="chip"/><circle cx="22" cy="0" r="9" class="chip"/><circle cx="44" cy="0" r="9" class="chip"/><circle cx="66" cy="0" r="9" class="chip"/><circle cx="88" cy="0" r="9" class="chip"/>
+      <circle cx="0" cy="22" r="9" class="chip"/><circle cx="22" cy="22" r="9" class="chip"/><circle cx="44" cy="22" r="9" class="chip"/><circle cx="66" cy="22" r="9" class="chip"/><circle cx="88" cy="22" r="9" class="chip"/>
+      <circle cx="0" cy="44" r="9" class="chip"/><circle cx="22" cy="44" r="9" class="chip"/><circle cx="44" cy="44" r="9" class="chip"/><circle cx="66" cy="44" r="9" class="chip"/><circle cx="88" cy="44" r="9" class="chip"/>
+      <circle cx="0" cy="66" r="9" class="chip"/><circle cx="22" cy="66" r="9" class="chip"/>
+    </g>
+    <text x="73" y="235" text-anchor="middle" class="count">17</text>
+  </g>
+
+  <g transform="translate(772 120)">
+    <rect width="146" height="250" rx="18" class="cell"/>
+    <path d="M0 0h128a18 18 0 0 1 18 18v70H0z" class="head"/>
+    <text x="73" y="35" text-anchor="middle" class="label">Birler</text>
+    <text x="73" y="63" text-anchor="middle" class="place">1</text>
+    <g transform="translate(35 124)">
+      <circle cx="0" cy="0" r="13" class="chip"/><circle cx="38" cy="0" r="13" class="chip"/><circle cx="76" cy="0" r="13" class="chip"/>
+      <circle cx="0" cy="38" r="13" class="chip"/><circle cx="38" cy="38" r="13" class="chip"/><circle cx="76" cy="38" r="13" class="chip"/>
+      <circle cx="19" cy="76" r="13" class="chip"/><circle cx="57" cy="76" r="13" class="chip"/>
+    </g>
+    <text x="73" y="235" text-anchor="middle" class="count">8</text>
+  </g>
+</svg>

@@ -66,7 +66,7 @@ function difficultyFor(test) {
   return 'hard'
 }
 
-function parseQuestionFile(source) {
+function parseQuestionFile(source, assetBasePath = '') {
   const chunks = String(source).split(/\n## Soru (\d+)\s*\n/)
   const questions = []
 
@@ -78,7 +78,7 @@ function parseQuestionFile(source) {
     const firstOptionIndex = optionMatches[0]?.index ?? content.length
     const question = content.slice(0, firstOptionIndex).replace(/`[^`]+`\s*/, '').trim()
     const options = optionMatches.map((match) => ({ id: match[1], text: match[2].trim() }))
-    questions.push({ id, question, options, difficulty: 'medium' })
+    questions.push({ id, question, options, difficulty: 'medium', assetBasePath })
   }
 
   return questions
@@ -187,7 +187,7 @@ export async function loadMathQuestionSet(testId) {
     questionResponse.text(),
     solutionResponse.text(),
   ])
-  const questions = parseQuestionFile(questionSource)
+  const questions = parseQuestionFile(questionSource, basePath)
   const solutions = parseSolutionFile(solutionSource)
   const difficulty = difficultyFor(test)
 

@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 import { authenticateTeacher } from '../_lib/auth.js'
 import { config, missingConfig } from '../_lib/config.js'
 import { userMessage } from '../_lib/errors.js'
@@ -28,7 +29,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  * bölümden belirgin biçimde ZAYIFSA reddedilir. Böylece "AI ile yenile"
  * düğmesi dersi yanlışlıkla fakirleştiremez.
  */
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     return res.status(405).json({ error: { code: 'invalid_request', message: userMessage('invalid_request') } })
@@ -242,3 +243,5 @@ function stripFence(value) {
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/, '')
 }
+
+export default guardedModuleHandler('lessonGeneration', handler)

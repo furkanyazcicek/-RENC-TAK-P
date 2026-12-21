@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">İki para atışında örnek uzay</title><desc id="desc">İlk ve ikinci atışta yazı veya tura gelebilir; sıralı dört sonuç eş olasılıklıdır.</desc>
+  <rect width="720" height="360" fill="#fff"/>
+  <g fill="none" stroke="#526071" stroke-width="2.5"><path d="M104 180 275 84M104 180 275 276M275 84 491 42M275 84 491 126M275 276 491 234M275 276 491 318"/></g>
+  <g fill="#4d65a1"><circle cx="104" cy="180" r="6"/><circle cx="275" cy="84" r="6"/><circle cx="275" cy="276" r="6"/><circle cx="491" cy="42" r="6"/><circle cx="491" cy="126" r="6"/><circle cx="491" cy="234" r="6"/><circle cx="491" cy="318" r="6"/></g>
+  <g font-family="Inter,Arial,sans-serif" font-size="21" fill="#263248" font-weight="600">
+    <text x="34" y="187">Başla</text><text x="185" y="116">Y</text><text x="183" y="257">T</text>
+    <text x="382" y="68">Y</text><text x="382" y="120">T</text><text x="382" y="254">Y</text><text x="382" y="310">T</text>
+    <text x="513" y="49">YY · 1/4</text><text x="513" y="133">YT · 1/4</text><text x="513" y="241">TY · 1/4</text><text x="513" y="325">TT · 1/4</text>
+  </g>
+</svg>

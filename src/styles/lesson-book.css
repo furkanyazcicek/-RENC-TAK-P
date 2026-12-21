@@ -1,0 +1,290 @@
+/* Ders okuyucusunun kitap sayfası düzeni. Tüm kurallar .lesson-book-layout
+   altında kalır; defter çekmecesi ve diğer ders sunumları etkilenmez. */
+  .lesson-book-layout {
+    display: grid;
+    width: 100%;
+    max-width: 76rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    margin-inline: auto;
+  }
+
+  .lesson-book-page {
+    min-width: 0;
+    border: 1px solid rgb(var(--c-line));
+    border-radius: 0.25rem;
+    background: rgb(var(--c-surface));
+    box-shadow: 0 18px 46px rgb(var(--c-ink) / 0.055);
+    padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 6vw, 4.5rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .lesson-book-contents-desktop { display: none; }
+
+  .lesson-book-contents-mobile {
+    border: 1px solid rgb(var(--c-line-strong));
+    border-radius: 0.5rem;
+    background: rgb(var(--c-surface));
+  }
+
+  .lesson-book-contents-mobile summary {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    color: rgb(var(--c-ink));
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 700;
+    list-style-position: inside;
+  }
+
+  .lesson-book-contents-mobile summary span {
+    color: rgb(var(--c-ink) / 0.6);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lesson-book-contents-mobile .lesson-book-contents-list {
+    border-top: 1px solid rgb(var(--c-line));
+    padding: 0.5rem;
+  }
+
+  .lesson-book-contents-list {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    list-style: none;
+  }
+
+  .lesson-book-contents-link {
+    display: grid;
+    min-height: 2.75rem;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.5rem;
+    border-radius: 0.35rem;
+    padding: 0.55rem 0.6rem;
+    color: rgb(var(--c-ink) / 0.68);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.55;
+    text-decoration: none;
+  }
+
+  .lesson-book-contents-link:hover,
+  .lesson-book-contents-link:focus-visible {
+    background: rgb(var(--c-brand-500) / 0.08);
+    color: rgb(var(--c-ink));
+  }
+
+  .lesson-book-contents-link:focus-visible,
+  .lesson-book-contents-mobile summary:focus-visible {
+    outline: 2px solid rgb(var(--c-brand-500));
+    outline-offset: 2px;
+  }
+
+  .lesson-book-contents-number {
+    display: inline-flex;
+    min-height: 1.25rem;
+    align-items: center;
+    color: rgb(var(--c-brand-700));
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+  }
+
+  .lesson-book-contents-eyebrow {
+    margin: 0 0 0.8rem 0.6rem;
+    color: rgb(var(--c-ink) / 0.55);
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .lesson-book-contents-progress {
+    margin: 1.2rem 0.6rem 0;
+    border-top: 1px solid rgb(var(--c-line));
+    padding-top: 0.8rem;
+    color: rgb(var(--c-ink) / 0.62);
+    font-size: 0.75rem;
+  }
+
+  .lesson-book-page .lesson-doc {
+    --lesson-measure: 41rem;
+    --lesson-wide: 44rem;
+    font-size: 1.0625rem;
+    line-height: 1.78;
+  }
+
+  .lesson-book-page .lesson-body {
+    max-width: 44rem;
+    padding-inline-start: 0;
+  }
+
+  .lesson-book-page .lesson-flow > * { max-width: var(--lesson-measure); }
+  .lesson-book-page .lesson-flow > .lesson-wide,
+  .lesson-book-page .lesson-flow > .lesson-full { max-width: 100%; }
+
+  .lesson-book-page .lesson-spine { padding-inline-start: 0; }
+  .lesson-book-page .lesson-spine::before,
+  .lesson-book-page .lesson-spine-node { display: none; }
+
+  .lesson-book-page .lesson-spine:not(.lesson-opening) {
+    margin-top: 3rem;
+    border-top: 1px solid rgb(var(--c-line-strong));
+    padding-top: 2.75rem;
+  }
+
+  .lesson-book-page .lesson-spine:first-of-type { margin-top: 2.75rem; }
+
+  .lesson-book-page .lesson-section-title,
+  .lesson-book-page .lesson-masthead-title {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .lesson-book-page .lesson-masthead-title {
+    font-size: clamp(2.35rem, 5vw, 3.65rem);
+    line-height: 1.1;
+  }
+
+  .lesson-book-page .lesson-section-title {
+    font-size: clamp(1.7rem, 3vw, 2.15rem);
+    line-height: 1.22;
+  }
+
+  .lesson-book-page .lesson-eyebrow { letter-spacing: 0.1em; }
+
+  .lesson-book-page .lesson-opening {
+    padding-bottom: 0;
+  }
+
+  .lesson-book-page .lesson-opening-heading {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 1.28rem;
+    line-height: 1.35;
+  }
+
+  .lesson-book-page .lesson-opening-greeting {
+    margin-top: 1.75rem;
+    border-inline-start: 2px solid rgb(var(--c-brand-400));
+    padding-inline-start: 1rem;
+  }
+
+  .lesson-book-page .lesson-opening-greeting .lesson-prose {
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  .lesson-book-page .lesson-margin-item {
+    float: none;
+    clear: none;
+    width: auto;
+    max-width: var(--lesson-measure);
+    margin: 0 0 1.5rem;
+    text-align: start;
+  }
+
+  .lesson-book-page .lesson-margin-item .lesson-note {
+    border-inline-start: 2px solid rgb(var(--c-brand-400));
+    border-inline-end: 0;
+    padding-inline-start: 0.9rem;
+    padding-inline-end: 0;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+
+  .lesson-book-page .lesson-stop {
+    border-color: rgb(var(--c-line-strong));
+    border-radius: 0.35rem;
+    background: rgb(var(--c-surface-muted));
+    padding: clamp(1.1rem, 3vw, 1.8rem);
+  }
+
+  .lesson-book-page .lesson-stop button { min-height: 2.75rem; }
+
+  .lesson-book-page .lesson-formula {
+    border-block: 1px solid rgb(var(--c-line));
+    border-radius: 0;
+    background: rgb(var(--c-surface-muted));
+  }
+
+  .lesson-book-page .lesson-steps {
+    padding-inline-start: 2.25rem;
+  }
+
+  .lesson-book-page .lesson-why-question {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 1.3rem;
+    font-style: normal;
+  }
+
+  .lesson-book-page .lesson-block-type-worked_example {
+    border-bottom: 1px solid rgb(var(--c-line));
+    padding-bottom: 1.5rem;
+  }
+
+  .lesson-book-page .lesson-block-type-summary {
+    border-inline-start: 3px solid rgb(var(--c-brand-400));
+    background: rgb(var(--c-surface-muted));
+    padding: 1.25rem 1.4rem;
+  }
+
+  .lesson-book-page .lesson-section-footer { margin-top: 1.5rem; }
+  .lesson-book-page .lesson-section-footer-inner {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .lesson-book-page .lesson-section-complete {
+    min-height: 2.75rem;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .lesson-book-page .lesson-section-complete:not(:disabled):hover {
+    background: rgb(var(--c-brand-500) / 0.08);
+  }
+
+  @media (min-width: 1024px) {
+    .lesson-book-layout {
+      grid-template-columns: 12.5rem minmax(0, 1fr);
+      gap: clamp(1.4rem, 3vw, 2.5rem);
+    }
+
+    .lesson-book-contents-desktop {
+      display: block;
+      position: sticky;
+      top: 5.5rem;
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+      padding-block: 1rem;
+    }
+
+    .lesson-book-contents-mobile { display: none; }
+  }
+
+  @media (max-width: 639px) {
+    .lesson-book-page { padding: 1.65rem 1.2rem 3rem; }
+    .lesson-book-page .lesson-doc { font-size: 1rem; line-height: 1.72; }
+    .lesson-book-page .lesson-spine:not(.lesson-opening) {
+      margin-top: 2.4rem;
+      padding-top: 2.1rem;
+    }
+    .lesson-book-page .lesson-flow > .lesson-full {
+      width: 100%;
+      margin-inline-start: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lesson-book-layout *, .lesson-book-layout *::before, .lesson-book-layout *::after {
+      scroll-behavior: auto;
+    }
+  }

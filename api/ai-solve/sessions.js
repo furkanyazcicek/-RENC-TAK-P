@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 /**
  * /api/ai-solve/sessions
  *
@@ -34,7 +35,7 @@ const FEEDBACK_REASONS = [
   'diger',
 ]
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   const auth = await authenticate(req)
   if (!auth.ok) return sendError(res, auth.status, auth.code)
   const { user, supabase } = auth
@@ -180,3 +181,5 @@ function sendError(res, status, code) {
   logSolveError('sessions', `${code}`, { status })
   return res.status(status).json({ error: { code, message: userMessage(code) } })
 }
+
+export default guardedModuleHandler('aiSolve', handler)

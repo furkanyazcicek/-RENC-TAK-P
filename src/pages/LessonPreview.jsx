@@ -1,3 +1,4 @@
+import { moduleApiEnabled } from '../lib/productScope'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -7,10 +8,13 @@ import HamBilgiNotuSeridi from '../components/HamBilgiNotuSeridi'
 import { auditLessonDepth, normalizeLessonDocument } from '../lib/lesson/schema'
 import LessonDocument from '../components/lessons/reader/LessonDocument'
 import LessonMasthead from '../components/lessons/reader/LessonMasthead'
+import LessonContents from '../components/lessons/reader/LessonContents'
 import TeacherVoice from '../components/lessons/reader/TeacherVoice'
 import LessonNarrationPlayer from '../components/lessons/reader/LessonNarrationPlayer'
 import { buildNarrationItems } from '../lib/lessonNarration'
 import { Modal } from '../components/ui'
+import '../styles/lesson-book.css'
+import '../styles/lesson-workbook.css'
 
 /**
  * TASARIM VE KALİTE ÖNİZLEMESİ  (/ders-notu-onizleme)
@@ -75,7 +79,7 @@ export default function LessonPreview() {
     ? requestedSlug
     : LESSONS[0]?.slug ?? null
   const [voicePanel, setVoicePanel] = useState(null)
-  const [personalized, setPersonalized] = useState(true)
+  const [personalized, setPersonalized] = useState(false)
   const [completedSections, setCompletedSections] = useState(() => new Set())
   const [narrationOpen, setNarrationOpen] = useState(false)
   const [activeNarration, setActiveNarration] = useState(null)
@@ -100,7 +104,7 @@ export default function LessonPreview() {
         .filter((section) => section.script),
     [document]
   )
-  const narrationItems = useMemo(() => buildNarrationItems(document, source.slug), [document, source.slug])
+  const narrationItems = useMemo(() => buildNarrationItems(document, source.slug).filter(item => item.isPrepared || moduleApiEnabled('narration')), [document, source.slug])
   const isNarrationPilot = narrationItems.length > 0
   const hamBilgiNotlari = useMemo(
     () =>
@@ -124,7 +128,7 @@ export default function LessonPreview() {
   // Temel not, kişiselleştirilmiş müdahalelerden önce gelen sakin okuma
   // katmanıdır. Önizleme ders değişince ilgili aşamanın doğal görünümünü açar.
   useEffect(() => {
-    setPersonalized((source.learningMode ?? 'interactive') !== 'foundation')
+    setPersonalized(source.placement.examType !== 'KPSS' && (source.learningMode ?? 'interactive') !== 'foundation')
     setNarrationOpen(false)
     setActiveNarration(null)
     setVoicePanel(null)
@@ -186,48 +190,54 @@ export default function LessonPreview() {
           </div>
         </div>
 
-        <article>
-          <LessonMasthead
-            lesson={lesson}
-            document={document}
-            subjectName={source.placement.subject}
-            examType={source.placement.examType}
-            topicName={source.placement.topic}
-            hasNarration={isNarrationPilot || narrationSections.length > 0}
-            narrationReady={isNarrationPilot}
-            onStartVoice={() => {
-              if (isNarrationPilot) setNarrationOpen((open) => !open)
-              else setVoicePanel({ kind: 'lesson', title: 'Hocayla Çalış', sections: narrationSections })
-            }}
-          />
+        <article className={`lesson-book-layout ${source.placement.examType === 'KPSS' ? 'lesson-workbook' : ''}`}>
+          <LessonContents document={document} title={source.title} completedSections={completedSections} />
+          <div className="lesson-book-page">
+            <LessonMasthead
+              lesson={lesson}
+              document={document}
+              subjectName={source.placement.subject}
+              examType={source.placement.examType}
+              topicName={source.placement.topic}
+              hasNarration={isNarrationPilot || narrationSections.length > 0}
+              narrationReady={isNarrationPilot}
+              onStartVoice={() => {
+                if (isNarrationPilot) setNarrationOpen((open) => !open)
+                else setVoicePanel({ kind: 'lesson', title: 'Hocayla Çalış', sections: narrationSections })
+              }}
+            />
 
           {/* Konunun yazdırılabilir çalışma notu — kütüphanede dersin
               üstünde görünen şeridin aynısı. Önizlemede de göstermek,
               iki notun birlikte nasıl durduğunu denetlemeyi sağlar. */}
-          <div className="mt-6">
-            <HamBilgiNotuSeridi notlar={hamBilgiNotlari} />
-          </div>
+            {hamBilgiNotlari.length > 0 && (
+              <div className="mt-6">
+                <HamBilgiNotuSeridi notlar={hamBilgiNotlari} />
+              </div>
+            )}
 
-          {isNarrationPilot && narrationOpen && (
-            <LessonNarrationPlayer
-              key={source.slug}
-              lessonSlug={source.slug}
-              items={narrationItems}
-              onActiveBlockChange={setActiveNarration}
-              onClose={() => setNarrationOpen(false)}
+            {isNarrationPilot && narrationOpen && (
+              <LessonNarrationPlayer
+                key={source.slug}
+                lessonSlug={source.slug}
+                items={narrationItems}
+                onActiveBlockChange={setActiveNarration}
+                onClose={() => setNarrationOpen(false)}
+              />
+            )}
+
+            <LessonDocument
+              document={document}
+              title={source.title}
+              overlay={personalized ? overlay : null}
+              completedSections={completedSections}
+              onSectionComplete={(id) => setCompletedSections((previous) => new Set([...previous, id]))}
+              onExplainFigure={(block) =>
+                setVoicePanel({ kind: 'figure', title: block.title || 'Görseli Hocayla İncele', script: block.audio_script })
+              }
+              activeNarrationBlockIds={activeNarration?.highlightBlockIds ?? []}
             />
-          )}
-
-          <LessonDocument
-            document={document}
-            overlay={personalized ? overlay : null}
-            completedSections={completedSections}
-            onSectionComplete={(id) => setCompletedSections((previous) => new Set([...previous, id]))}
-            onExplainFigure={(block) =>
-              setVoicePanel({ kind: 'figure', title: block.title || 'Görseli Hocayla İncele', script: block.audio_script })
-            }
-            activeNarrationBlockIds={activeNarration?.highlightBlockIds ?? []}
-          />
+          </div>
         </article>
 
         <QualityFooter audit={audit} />

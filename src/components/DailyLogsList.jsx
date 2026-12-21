@@ -1,8 +1,9 @@
 import { CalendarDays } from 'lucide-react'
 import { splitSubjectTopic } from '../lib/topicHelpers'
+import { calcNet } from '../lib/examHelpers'
 import { Button, Card, CardHeader, EmptyState, Table, TBody, TD, TH, THead, TR } from './ui'
 
-export default function DailyLogsList({ logs, title, allowTeacherEdit, onEditClick }) {
+export default function DailyLogsList({ logs, title, allowTeacherEdit, allowEdit = allowTeacherEdit, showNet = false, onEditClick }) {
   const heading = title || 'Çalışma Geçmişi'
 
   if (!logs || logs.length === 0) {
@@ -25,7 +26,8 @@ export default function DailyLogsList({ logs, title, allowTeacherEdit, onEditCli
           <TH>Ders / Konu</TH>
           <TH align="right">Süre</TH>
           <TH align="right">D / Y / B</TH>
-          {allowTeacherEdit && (
+          {showNet && <TH align="right">Net</TH>}
+          {allowEdit && (
             <TH align="right" className="sr-only">
               İşlem
             </TH>
@@ -57,7 +59,11 @@ export default function DailyLogsList({ logs, title, allowTeacherEdit, onEditCli
                   <span className="text-ink/45 mx-1">/</span>
                   <span className="text-ink/55">{log.empty || 0}</span>
                 </TD>
-                {allowTeacherEdit && (
+                {showNet && <TD align="right" className="whitespace-nowrap font-semibold text-ink">
+                  {(log.correct || 0) + (log.incorrect || 0) + (log.empty || 0) > 0
+                    ? calcNet(log.correct, log.incorrect).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : '—'}
+                </TD>}
+                {allowEdit && (
                   <TD align="right">
                     <Button variant="subtle" size="xs" onClick={() => onEditClick?.(log)}>
                       Düzenle

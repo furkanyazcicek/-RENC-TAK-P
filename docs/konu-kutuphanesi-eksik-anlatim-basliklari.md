@@ -1,6 +1,6 @@
 # Konu kütüphanesi: paketli anlatımı eksik başlıklar
 
-**Tarih:** 26 Eylül 2026
+**İlk tarama:** 26 Eylül 2026 · **Son güncelleme:** 28 Eylül 2026
 
 Bu liste, uygulamanın yerel konu ağacı ile `src/content/lessons/index.js` içindeki paketli konu anlatımlarının **aynı sınav, ders ve konu adıyla** eşleşmesine göre çıkarıldı. Kaynaklar: `supabase/seed_library_curriculum.sql`, `supabase/seed_library_curriculum_v2.sql`, `supabase/migration_lgs_konu_tamamlama.sql`, `src/data/highSchoolCurriculum.js`. PDF/ham bilgi notları ve soru setleri konu anlatımı sayılmadı.
 
@@ -13,7 +13,7 @@ Bu liste, uygulamanın yerel konu ağacı ile `src/content/lessons/index.js` iç
 | LGS | 54 | 29 | 25 |
 | TYT | 122 | 122 | 0 |
 | AYT | 118 | 14 | 104 |
-| KPSS | 53 | 0 | 53 |
+| KPSS | 53 | 2 | 51 |
 | 9. sınıf | 43 | 5 | 38 |
 | 10. sınıf | 52 | 12 | 40 |
 | 11. sınıf | 46 | 6 | 40 |
@@ -201,78 +201,19 @@ Yerel konu ağacındaki 122 başlığın tamamı paketli anlatıma bağlı.
 - Güncel Dini Meseleler
 - Hukuki ve Ahlaki Boyutuyla Aile
 
-## KPSS: eksik başlıklar
+## KPSS: yerel başlıkların anlatım durumu
 
-### Matematik (14/14)
+| Ders | Konu | Paketli anlatım |
+| --- | ---: | ---: |
+| Matematik | 14 | 14 |
+| Geometri | 5 | 5 |
+| Türkçe | 9 | 9 |
+| Tarih | 9 | 9 |
+| Coğrafya | 7 | 7 |
+| Vatandaşlık | 9 | 9 |
+| **Toplam** | **53** | **53** |
 
-- Temel Kavramlar
-- Sayı Basamakları
-- Bölme ve Bölünebilme
-- OBEB - OKEK
-- Rasyonel Sayılar
-- Basit Eşitsizlikler
-- Mutlak Değer
-- Üslü - Köklü Sayılar
-- Çarpanlara Ayırma
-- Oran - Orantı
-- Problemler
-- Kümeler
-- Permütasyon - Kombinasyon - Olasılık
-- İstatistik ve Grafik Yorumlama
-
-### Geometri (5/5)
-
-- Temel Kavramlar
-- Üçgenler
-- Çokgenler
-- Çember ve Daire
-- Analitik Geometri (Temel)
-
-### Türkçe (9/9)
-
-- Sözcükte Anlam
-- Cümlede Anlam
-- Paragraf
-- Ses Bilgisi
-- Yapı Bilgisi
-- Cümlenin Öğeleri
-- Anlatım Bozuklukları
-- Yazım Kuralları
-- Noktalama İşaretleri
-
-### Tarih (9/9)
-
-- İlk ve Orta Çağlarda Türk Tarihi
-- İslamiyet ve Türkler
-- Türkiye Selçuklu Devleti
-- Osmanlı Kuruluş ve Yükseliş Dönemi
-- Osmanlı Duraklama ve Gerileme Dönemi
-- XX. Yüzyılda Osmanlı Devleti
-- Milli Mücadele Dönemi
-- Atatürk İlke ve İnkılapları
-- Atatürk Sonrası Türkiye ve Dünya
-
-### Coğrafya (7/7)
-
-- Türkiye'nin Yer Şekilleri
-- İklim ve Bitki Örtüsü
-- Nüfus ve Yerleşme
-- Tarım, Hayvancılık ve Ormancılık
-- Sanayi, Ulaşım ve Ticaret
-- Bölgeler
-- Türkiye'nin Jeopolitik Konumu
-
-### Vatandaşlık (9/9)
-
-- Hukukun Temel Kavramları
-- Devlet Şekilleri ve Yönetim Biçimleri
-- Anayasa Hukukuna Giriş ve Türk Anayasa Tarihi
-- Temel Hak ve Ödevler
-- Yasama
-- Yürütme (Cumhurbaşkanı ve Bakanlar Kurulu)
-- Yargı
-- İdare Hukukuna Giriş ve Türk İdari Teşkilatı
-- Uluslararası Kuruluşlar
+Bu başlıklar 71 sıralı dersle anlatılıyor. Yürütme başlığı güncel anayasal adla **Yürütme (Cumhurbaşkanı)** olarak düzenlendi. Kütüphanedeki 53 başlık için paketli anlatım eksiği kalmadı. [2026 ÖSYM kılavuzunda](kpss-kutuphanesi/KPSS_KAYNAK_KAYDI.md) ayrıca yer alan **Türkiye ve Dünya ile İlgili Genel, Kültürel ve Sosyoekonomik Konular** alanı yerel konu ağacında henüz bağımsız başlık olarak bulunmuyor; bu nedenle sınav kapsamının tamamlandığı söylenemez.
 
 ## 9–12. sınıf koleksiyonları: anlatıma bağlanmayan başlıklar
 

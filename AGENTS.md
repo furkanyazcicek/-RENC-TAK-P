@@ -2,6 +2,8 @@
 
 Bu dosya, bu depo içinde çalışan tüm Codex oturumları için kalıcı üst düzey ilkeleri tanımlar. Ayrıntılı görsel standartların tek kaynağı `DESIGN_SYSTEM.md`; tekrar kullanılabilir çalışma akışları `.codex/skills/` altındadır. Mevcut ürün ve güvenlik bağlamı için `CLAUDE.md` içindeki yararlı kuralları da koru; çelişki varsa kullanıcının güncel isteği ve bu dosya önceliklidir.
 
+Uzun vadeli ürün vizyonunun ve geliştirme stratejisinin kalıcı kaynağı [docs/DRKOC_PROJE_VIZYONU.md](docs/DRKOC_PROJE_VIZYONU.md) dosyasıdır. Yeni modül, ürün önceliği, veri entegrasyonu, üyelik, AI maliyeti, genel kullanıma açılma ve mobil mimari kararlarından önce bu belgeyi oku. [19 Aralık 2026 teknik denetimi](docs/DRKOC_TEKNIK_DENETIM_VE_YOL_HARITASI.md) tarihli bir başlangıç değerlendirmesidir; güncel durumu kod ve kabul kanıtlarıyla yeniden doğrula. AI Koç için mevcut ürün hafızası ve faz kabul kuralları geçerlidir. Yol haritasındaki öneriler uygulama, ücretli servis, veri değişikliği veya yayın onayı yerine geçmez.
+
 ## Ürün ve kullanıcı bağlamı
 
 - DRKOÇ, gerçek öğrencilerin kullandığı canlı bir eğitim ürünüdür. Doğruluk, sakinlik, güven ve öğrenme değeri; özellik sayısından daha önemlidir.

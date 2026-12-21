@@ -32,6 +32,7 @@ export default function ProgressBar({
   tone = 'aurora',
   size = 'md',
   label,
+  ariaLabel,
   showValue = false,
   className,
 }) {
@@ -52,7 +53,7 @@ export default function ProgressBar({
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={label}
+        aria-label={ariaLabel ?? label}
         className={cn(
           'w-full overflow-hidden rounded-full bg-ink/[0.065] ring-1 ring-inset ring-ink/[0.06]',
           SIZES[size] ?? SIZES.md

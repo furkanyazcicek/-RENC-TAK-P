@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
 import { isProductCapture } from '../lib/productCapture'
+import { studentNotificationKinds } from '../lib/productScope'
 
 const FEED_LIMIT = 60
 
@@ -18,7 +19,7 @@ function isMissingMigration(error) {
  * Mesaj sayacından ayrıdır: mesaj okununca sohbet rozeti, bildirim okununca
  * zil rozeti kapanır; iki farklı kullanıcı niyeti birbirine karışmaz.
  */
-export default function useAccountNotifications() {
+export default function useAccountNotifications({ privateArea = false } = {}) {
   const { user, role } = useAuth()
   const captureMode = isProductCapture()
   const [notifications, setNotifications] = useState([])
@@ -46,8 +47,9 @@ export default function useAccountNotifications() {
     }
 
     if (!silent) setLoading(true)
+    const restrict = (query) => role === 'student' ? query.in('kind', studentNotificationKinds(privateArea)) : query
     const [feedResult, countResult] = await Promise.all([
-      supabase
+      restrict(supabase
         .from('account_notifications')
         .select(`
           id, recipient_id, teacher_id, student_id, kind, title, body,
@@ -55,12 +57,12 @@ export default function useAccountNotifications() {
         `)
         .eq('recipient_id', user.id)
         .order('created_at', { ascending: false })
-        .limit(FEED_LIMIT),
-      supabase
+        .limit(FEED_LIMIT)),
+      restrict(supabase
         .from('account_notifications')
         .select('id', { count: 'exact', head: true })
         .eq('recipient_id', user.id)
-        .is('read_at', null),
+        .is('read_at', null)),
     ])
 
     const queryError = feedResult.error ?? countResult.error
@@ -81,7 +83,7 @@ export default function useAccountNotifications() {
     setAvailable(true)
     setError('')
     setLoading(false)
-  }, [captureMode, notificationRole, user])
+  }, [captureMode, notificationRole, user, role, privateArea])
 
   useEffect(() => {
     refresh()
@@ -100,14 +102,17 @@ export default function useAccountNotifications() {
           table: 'account_notifications',
           filter: `recipient_id=eq.${user.id}`,
         },
-        () => refresh({ silent: true })
+        (event) => {
+          if (role === 'student' && event.new?.kind && !studentNotificationKinds(privateArea).includes(event.new.kind)) return
+          refresh({ silent: true })
+        }
       )
       .subscribe()
 
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [available, captureMode, notificationRole, refresh, user])
+  }, [available, captureMode, notificationRole, refresh, user, role, privateArea])
 
   // Kurulu PWA'larda uygulama simgesindeki rozet, zil sayacıyla aynı kalır.
   useEffect(() => {
@@ -130,13 +135,14 @@ export default function useAccountNotifications() {
       return
     }
 
-    const { data: updatedRows, error: updateError } = await supabase
+    let query = supabase
       .from('account_notifications')
       .update({ read_at: readAt })
       .eq('id', notificationId)
       .eq('recipient_id', user.id)
       .is('read_at', null)
-      .select('id')
+    if (role === 'student') query = query.in('kind', studentNotificationKinds(privateArea))
+    const { data: updatedRows, error: updateError } = await query.select('id')
 
     if (updateError) {
       await refresh({ silent: true })
@@ -149,7 +155,7 @@ export default function useAccountNotifications() {
       )))
       setUnreadCount((count) => Math.max(0, count - 1))
     }
-  }, [captureMode, refresh, user])
+  }, [captureMode, refresh, user, role, privateArea])
 
   const markAllRead = useCallback(async () => {
     if (!user || unreadCount === 0) return
@@ -161,14 +167,16 @@ export default function useAccountNotifications() {
 
     if (captureMode) return
 
-    const { error: updateError } = await supabase
+    let query = supabase
       .from('account_notifications')
       .update({ read_at: readAt })
       .eq('recipient_id', user.id)
       .is('read_at', null)
+    if (role === 'student') query = query.in('kind', studentNotificationKinds(privateArea))
+    const { error: updateError } = await query
 
     if (updateError) await refresh({ silent: true })
-  }, [captureMode, refresh, unreadCount, user])
+  }, [captureMode, refresh, unreadCount, user, role, privateArea])
 
   return {
     notifications,

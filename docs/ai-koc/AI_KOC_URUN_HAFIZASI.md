@@ -11,6 +11,8 @@ Bu hedef kullanıcı açıkça değiştirmedikçe daraltılamaz, genişletilemez
 
 18 Ekim 2026 teknik uygulama kararı: Ürün sahibinin ek ücret istemeyen talebi için [ücretsiz çalışma yöntemi](FAZ_10_UCRETSIZ_CALISMA_YONTEMI.md) uygulanır. Birleşik öğrenci modeli korunur; yanıt üretimi doğrulanmış kurallar ve mevcut kayıtlarla çalışır, ücretli dil modeli çağırmaz. Bu karar ürün sonucunu dört kaynaklı salt okunur rehbere daraltmaz.
 
+19 Aralık 2026 ürün kararı: İlk öğrenci uygulamasında AI Koç ve ücretsiz Koç Rehberi dahil tüm AI özellikleri erişime kapalıdır. Bu hafızadaki nihai hedef ve önceki faz kabul kanıtları silinmez veya yeniden kabul edilmiş sayılmaz. Mevcut ortak, AI gerektirmeyen akademik veri ve hesaplama altyapısı korunur. Yeni AI geliştirmeleri ve yeniden etkinleştirme, ürün sahibinin ayrı onayına bağlıdır. Güncel kapsam için [ürün vizyonuna](../DRKOC_PROJE_VIZYONU.md) bak.
+
 ## 1. Nihai hedef
 
 AI Koç, öğrencinin DRKOÇ içindeki eğitim açısından anlamlı çalışmalarını ve öğrencinin kendisinin eklediği dış çalışma kayıtlarını tek bir öğrenme hikâyesinde birleştiren kişisel öğrenme asistanı olacaktır.

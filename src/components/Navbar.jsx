@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { moduleForPath, MODULES } from '../lib/productScope'
 import { CalendarClock, CalendarDays, Command, Search } from 'lucide-react'
 import ProfileMenu from './ProfileMenu'
 import AccountNotificationCenter from './notifications/TeacherNotificationCenter'
@@ -13,6 +14,8 @@ import { resolveExamCountdown } from '../lib/examProfile'
 /** Panel üst çubuğu. Arama, kullanıcının rolüne açık sayfalarda gezinir. */
 export default function Navbar({ title, action, compact = false }) {
   const { profile } = useAuth()
+  const { pathname } = useLocation()
+  const privateArea = MODULES[moduleForPath(pathname)]?.privateLesson === true
   const visibleProfile = isProductCapture()
     ? { ...(profile ?? {}), ...captureStudentProfile() }
     : profile
@@ -136,7 +139,7 @@ export default function Navbar({ title, action, compact = false }) {
             <span className="capitalize">{today}</span>
           </div>
           {!compact && action}
-          {['teacher', 'student'].includes(visibleProfile?.role) && <AccountNotificationCenter />}
+          {['teacher', 'student'].includes(visibleProfile?.role) && <AccountNotificationCenter key={privateArea ? 'private' : 'core'} privateArea={privateArea} />}
           <ProfileMenu />
         </div>
       </div>

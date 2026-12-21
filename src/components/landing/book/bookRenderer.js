@@ -122,8 +122,8 @@ function solution(ctx) {
 
 function plan(ctx) {
   text(ctx, 'Bugün için bir başlangıç', 86, 470, 26, INK, SANS, 500)
-  text(ctx, 'ÖRNEK ÇALIŞMA ROTASI', 86, 517, 17, MUTED)
-  ;[['09:00', 'Fizik · Hareket', '25 dakika  /  atlas keşfi'], ['09:30', 'Matematik · Denklemler', '15 soru  /  yöntem tekrarı'], ['10:00', 'Yanlış defteri', '10 dakika  /  bir hata, bir çıkarım']].forEach(([time, title, description], i) => {
+  text(ctx, 'ÖRNEK ÇALIŞMA KAYITLARI', 86, 517, 17, MUTED)
+  ;[['09:00', 'Fizik · Hareket', '25 dakika  /  konu tekrarı'], ['09:30', 'Matematik · Denklemler', '15 soru  /  yöntem tekrarı'], ['10:00', 'Yanlış defteri', '10 dakika  /  bir hata, bir çıkarım']].forEach(([time, title, description], i) => {
     const y = 609 + i * 132
     line(ctx, 86, y - 30, 764, y - 30)
     text(ctx, time, 86, y + 3, 29, PURPLE, SERIF)
@@ -145,6 +145,27 @@ function analysis(ctx) {
   text(ctx, '+25 net', 452, 960, 47, TEAL, SERIF); text(ctx, 'İlk örneğe göre fark', 452, 1002, 22, MUTED)
 }
 
+function studyLog(ctx) {
+  text(ctx, 'Örnek günlük kayıt', 86, 470, 26, INK, SANS, 500)
+  const rows = [['Ders', 'Matematik'], ['Konu', 'Problemler'], ['Süre', '45 dakika'], ['Doğru / Yanlış / Boş', '18 / 3 / 1']]
+  rows.forEach(([label, value], i) => {
+    const y = 570 + i * 112
+    text(ctx, label, 86, y, 21, MUTED)
+    text(ctx, value, 86, y + 45, 34, INK, SERIF)
+    line(ctx, 86, y + 67, 764, y + 67)
+  })
+}
+
+function notebook(ctx) {
+  text(ctx, 'Matematik · Kişisel not', 86, 470, 26, INK, SANS, 500)
+  for (let i = 0; i < 10; i++) line(ctx, 86, 550 + i * 49, 764, 550 + i * 49, '#d9d4c9')
+  text(ctx, 'Denklemde dengeyi koru.', 112, 595, 29, INK, SERIF)
+  text(ctx, '2x + 5 = 17', 112, 694, 37, PURPLE, SERIF)
+  text(ctx, '2x = 12', 112, 758, 37, INK, SERIF)
+  text(ctx, 'x = 6', 112, 822, 37, TEAL, SERIF)
+  text(ctx, 'Kontrol: 2 · 6 + 5 = 17', 112, 938, 26, MUTED, SERIF)
+}
+
 function chapterTexture(chapter, index) {
   const [canvas, ctx] = makeCanvas(); paper(ctx)
   text(ctx, 'DRKOÇ', 86, 64, 22, INK, SANS, 600); text(ctx, 'ÖĞRENMENİN SAYFALARI', 434, 64, 15, MUTED)
@@ -153,7 +174,7 @@ function chapterTexture(chapter, index) {
   text(ctx, chapter.ad, 86, 220, 43, INK, SERIF)
   multiline(ctx, chapter.baslik, 86, 285, 37, INK, SERIF, 1.2)
   multiline(ctx, chapter.aciklama, 86, 387, 22, MUTED)
-  ;[trajectory, leaf, solution, plan, analysis][index](ctx)
+  ;[plan, studyLog, analysis, solution, notebook][index](ctx)
   line(ctx, 86, 1094, 764, 1094)
   text(ctx, chapter.alt, 86, 1128, index === 4 ? 13 : 15, MUTED)
   text(ctx, `0${index + 1}`, 729, 1128, 17, INK)
@@ -209,14 +230,14 @@ function coverTexture(cloth, copy) {
   text(ctx, 'DRKOÇ', 458, 345, 91, 'rgba(91,117,149,.66)', SANS, 600)
   text(ctx, 'DRKOÇ', 456, 342, 91, '#080e19', SANS, 600)
   ctx.strokeStyle = 'rgba(116,137,164,.22)'; ctx.lineWidth = 1; ctx.strokeText('DRKOÇ', 456, 342)
-  text(ctx, 'ETKİLEŞİMLİ ÖĞRENME', 456, 397, 17, '#8995a8')
+  text(ctx, 'ÖĞRENCİ TAKİBİ', 456, 397, 17, '#8995a8')
   const coverSize = copy.baslik.length > 2 ? 48 : 61
   const coverGap = copy.baslik.length > 2 ? 58 : 72
   const coverStart = copy.baslik.length > 2 ? 523 : 551
   copy.baslik.forEach((part, i) => text(ctx, part, 456, coverStart + i * coverGap, coverSize, '#f2f0e8', SANS, 500))
   const coverRuleY = coverStart + copy.baslik.length * coverGap + 18
   line(ctx, 410, coverRuleY, 502, coverRuleY, 'rgba(190,170,123,.62)', 1)
-  text(ctx, 'MERAK ET. DENE. ANLA.', 456, coverRuleY + 58, 18, '#b9b8b3')
+  text(ctx, 'KAYDET. ANALİZ ET. İLERLE.', 456, coverRuleY + 58, 18, '#b9b8b3')
   text(ctx, 'LGS · TYT · AYT · KPSS', 456, 1038, 17, '#939eb0')
   ctx.textAlign = 'left'
   const spine = ctx.createLinearGradient(0, 0, 78, 0)

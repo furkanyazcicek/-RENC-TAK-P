@@ -25,7 +25,7 @@ export function createLgsMathLesson(spec) {
       outcomes,
       sections: [
         {
-          id: id(slug, 'giris'), kind: 'opening', title: topic, lead,
+          id: id(slug, 'giris'), kind: 'opening', title: topic,
           blocks: [
             { id: id(slug, 'kaynak'), type: 'teacher_note', tone: 'exam', body: `MEB Matematik Dersi Öğretim Programı (2018), 8. sınıf: ${codes.join(', ')}. ${scope} 2026-2027 yılında 8. sınıfta bu program uygulanır.` },
             { id: id(slug, 'giris-anlatim'), type: 'prose', body: introduction },
@@ -34,7 +34,6 @@ export function createLgsMathLesson(spec) {
         },
         {
           id: id(slug, 'temel'), kind: 'build', title: 'Temel ayrımlar',
-          lead: 'Tanımı hemen bir karşı örnekle sınayarak ilerle.',
           blocks: [
             ...concepts.map((item, index) => ({ id: id(slug, `kavram-${index + 1}`), type: 'concept', ...item })),
             { id: id(slug, 'ilk-haplar'), type: 'summary', title: 'Şimdi bil', points: quickFacts },
@@ -42,7 +41,6 @@ export function createLgsMathLesson(spec) {
         },
         {
           id: id(slug, 'yontem'), kind: 'build', title: method.title,
-          lead: method.lead,
           blocks: [
             { id: id(slug, 'harita'), type: 'concept_map', title: map.title, intro: map.intro, nodes: map.nodes, links: map.links, caption: map.caption },
             { id: id(slug, 'karar'), type: 'decision_tree', title: method.title, intro: method.intro, checks: method.checks, takeaway: method.takeaway },
@@ -50,8 +48,7 @@ export function createLgsMathLesson(spec) {
           ],
         },
         {
-          id: id(slug, 'ornekler'), kind: 'practice', title: 'İşlemi görünür yap',
-          lead: 'Önce neden bu yöntemi seçtiğini söyle, sonra hesabı tamamla.',
+          id: id(slug, 'ornekler'), kind: 'practice', title: 'Çözümlü örnekler',
           blocks: [
             ...examples.map((item, index) => ({ id: id(slug, `ornek-${index + 1}`), type: 'worked_example', ...item })),
             ...traps.map((item, index) => ({ id: id(slug, `tuzak-${index + 1}`), type: 'trap', ...item })),
@@ -59,12 +56,10 @@ export function createLgsMathLesson(spec) {
         },
         {
           id: id(slug, 'dur-dusun'), kind: 'practice', title: 'Kendin dene',
-          lead: 'Cevabı açmadan önce işlemini ve kontrolünü yaz.',
           blocks: checkpoints.map((item, index) => ({ id: id(slug, `kontrol-${index + 1}`), type: 'checkpoint', ...item })),
         },
         {
           id: id(slug, 'sinav'), kind: 'practice', title: 'LGS sorusunda kullan',
-          lead: 'Özgün soruda bilgi, karar ve işlem aynı anda gerekiyor.',
           blocks: [
             { id: id(slug, 'sinav-olcum'), type: 'osym_insight', exam: 'LGS', ...exam },
             { id: id(slug, 'sinav-uygulama'), type: 'osym_simulation', exam: 'LGS', ...simulation },
@@ -72,7 +67,6 @@ export function createLgsMathLesson(spec) {
         },
         {
           id: id(slug, 'kapanis'), kind: 'close', title: 'Hızlı tekrar',
-          lead: 'Kuralı ezber olarak değil, hangi durumda kullanılacağını söyleyerek bitir.',
           blocks: [
             { id: id(slug, 'son-haplar'), type: 'summary', title: 'Nokta atışı bilgiler', points: finalFacts },
             ...quizzes.map((item, index) => ({ id: id(slug, `quiz-${index + 1}`), type: 'quiz', ...item })),

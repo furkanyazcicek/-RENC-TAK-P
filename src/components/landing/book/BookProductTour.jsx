@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { moduleForPath, studentModuleEnabled } from '../../../lib/productScope'
 import {
   ArrowRight,
   BookOpen,
@@ -21,20 +22,20 @@ import {
   VideoOff,
 } from 'lucide-react'
 
-const BOLUMLER = [
+const TUM_BOLUMLER = [
   {
     id: 'sorular',
     sira: '07',
     sekme: 'Sorunlu Sorular',
     ikon: CircleHelp,
     ustBaslik: 'SORUDAN ÇÖZÜME',
-    baslik: 'Takıldığın soru, cevapsız kalmaz.',
+    baslik: 'Takıldığın soruyu sakla, sonra geri dön.',
     aciklama:
-      'Çözemediğin soruyu fotoğrafıyla öğretmenine gönder; hangi aşamada olduğunu izle ve gelen çözümü sınav öncesi tekrar arşivinde sakla.',
+      'Çözemediğin soruyu fotoğrafıyla kaydet; durumunu izle ve varsa öğretmeninin yanıtına tekrar arşivinden dön.',
     maddeler: [
-      'Soru fotoğrafını ders ve konusuyla birlikte ilet.',
+      'Soru fotoğrafını ders ve konusuyla birlikte kaydet.',
       'İnceleniyor, derste çözülecek ve çözüldü durumlarını izle.',
-      'Öğretmenin açıklamasına ve çözüm görseline aynı yerde dön.',
+      'Bağlı öğretmenin yanıtı varsa aynı yerde gör.',
     ],
     hedef: '/sorular',
     cta: 'Sorunlu Soruları aç',
@@ -91,6 +92,8 @@ const BOLUMLER = [
     cta: 'Canlı Dersleri gör',
   },
 ]
+
+const BOLUMLER = TUM_BOLUMLER.filter(item => studentModuleEnabled(moduleForPath(item.hedef)))
 
 function PencereBasligi({ baslik, Icon }) {
   return (
@@ -321,17 +324,16 @@ export default function BookProductTour() {
     <section id="nasil-calisir" className="book-product-tour" aria-labelledby="urun-rehberi-baslik">
       <div className="book-product-tour__heading">
         <div>
-          <span>DESTEK REHBERİ · 07—10</span>
-          <h2 id="urun-rehberi-baslik">İçerikten fazlası:<br />yanında çalışan bir sistem.</h2>
+          <span>SORUNLU SORULAR</span>
+          <h2 id="urun-rehberi-baslik">Takıldığın sorular<br />kaybolmasın.</h2>
         </div>
         <p>
-          Öğrenme, bir sayfayı okumakla bitmez. Takıldığın sorudan öğretmeninle
-          kurduğun bağa, günlük dil çalışmandan canlı derse kadar devam eder.
+          Sorularını ders ve konusuyla birlikte sakla. Öğretmeninle bağlantın varsa gelen çözümü aynı arşivde izle.
         </p>
       </div>
 
       <div className="book-product-tour__book">
-        <nav className="book-product-tour__tabs" role="tablist" aria-label="Destek özellikleri">
+        {BOLUMLER.length > 1 && <nav className="book-product-tour__tabs" role="tablist" aria-label="Destek özellikleri">
           {BOLUMLER.map((bolum, index) => {
             const Icon = bolum.ikon
             const secili = bolum.id === aktifId
@@ -355,12 +357,13 @@ export default function BookProductTour() {
               </button>
             )
           })}
-        </nav>
+        </nav>}
 
         <article
           id="urun-rehberi-paneli"
-          role="tabpanel"
-          aria-labelledby={`urun-sekmesi-${aktifBolum.id}`}
+          role={BOLUMLER.length > 1 ? "tabpanel" : undefined}
+          aria-labelledby={BOLUMLER.length > 1 ? `urun-sekmesi-${aktifBolum.id}` : undefined}
+          aria-label={BOLUMLER.length === 1 ? aktifBolum.sekme : undefined}
           className="book-product-tour__spread"
           key={aktifBolum.id}
         >
@@ -395,8 +398,8 @@ export default function BookProductTour() {
           <div className="book-product-tour__spine" aria-hidden="true" />
         </article>
 
-        <div className="book-product-tour__controls">
-          <span><strong>0{aktifIndex + 1}</strong> / 04</span>
+        {BOLUMLER.length > 1 && <div className="book-product-tour__controls">
+          <span><strong>0{aktifIndex + 1}</strong> / {String(BOLUMLER.length).padStart(2, "0")}</span>
           <div>
             <button type="button" onClick={() => sec(aktifIndex - 1)} aria-label="Önceki destek sayfası" className="focus-ring">
               <ChevronLeft aria-hidden="true" />
@@ -405,7 +408,7 @@ export default function BookProductTour() {
               <ChevronRight aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   )

@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 /**
  * POST /api/ai-solve/solve
  *
@@ -33,7 +34,7 @@ import { GeminiError } from '../_lib/solve/gemini.js'
 import { validatePath } from '../_lib/solve/image.js'
 import { loadSession, saveSession, sessionRowFromResult } from '../_lib/solve/persistence.js'
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     return sendJsonError(res, 405, 'invalid_request')
@@ -285,3 +286,5 @@ function storedClientResult(row) {
 function sendJsonError(res, status, code) {
   return res.status(status).json({ error: { code, message: userMessage(code) } })
 }
+
+export default guardedModuleHandler('aiSolve', handler)

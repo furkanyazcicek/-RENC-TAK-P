@@ -46,10 +46,10 @@ export default function MyQuestionsList({
     return (
       <EmptyState
         icon={Inbox}
-        title={emptyTitle ?? 'Henüz soru göndermedin'}
+        title={emptyTitle ?? 'Henüz soru kaydetmedin'}
         description={
           emptyDescription ??
-          'Çözemediğin bir soruyu gönderdiğinde, öğretmeninin yanıtıyla birlikte burada birikir.'
+          'Çözemediğin soruların ve varsa öğretmen yanıtların burada birikir.'
         }
         compact
       />

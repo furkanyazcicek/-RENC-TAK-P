@@ -132,7 +132,7 @@ export default function Questions() {
     <AppShell
       title="Sorunlu Sorular"
       subtitle={
-        isTeacher ? 'Öğrencilerinden gelen sorular ve yanıtların' : 'Çözemediğin soruları gönder'
+        isTeacher ? 'Öğrencilerinden gelen sorular ve yanıtların' : 'Çözemediğin soruları kaydet ve takip et'
       }
       showPageIntro={false}
       loading={loading}
@@ -140,8 +140,8 @@ export default function Questions() {
       headerAction={
         (
           <Button size="sm" icon={Plus} onClick={() => setFormOpen(true)}>
-            <span className="hidden sm:inline">{isTeacher ? 'Öğrenciye Soru Gönder' : 'Soru Gönder'}</span>
-            <span className="sm:hidden">Gönder</span>
+            <span className="hidden sm:inline">{isTeacher ? 'Öğrenciye Soru Gönder' : 'Soru Kaydet'}</span>
+            <span className="sm:hidden">{isTeacher ? 'Gönder' : 'Kaydet'}</span>
           </Button>
         )
       }
@@ -161,7 +161,7 @@ export default function Questions() {
             ? `${questions.length} sorunun ${stats.solved.length} tanesi çözüldü`
             : isTeacher
               ? 'Öğrencilerinden soru geldiğinde burada toplanır'
-              : 'Takıldığın soruyu gönderdiğinde burada birikir'
+              : 'Takıldığın soruyu kaydettiğinde burada birikir'
         }
         badge={
           stats.reviewing.length
@@ -185,7 +185,7 @@ export default function Questions() {
         action={
           (
             <Button variant="secondary" size="sm" icon={Plus} onClick={() => setFormOpen(true)}>
-              {isTeacher ? 'Öğrenciye Soru Gönder' : 'Soru Gönder'}
+              {isTeacher ? 'Öğrenciye Soru Gönder' : 'Soru Kaydet'}
             </Button>
           )
         }
@@ -204,7 +204,7 @@ export default function Questions() {
         <MetricTile
           label={isTeacher ? 'Yanıt Bekleyen' : 'İnceleniyor'}
           value={stats.reviewing.length}
-          hint={stats.reviewing.length ? 'öğretmende' : 'bekleyen yok'}
+          hint={stats.reviewing.length ? 'açık kayıt' : 'bekleyen yok'}
           icon={Inbox}
           tone={stats.reviewing.length ? 'warning' : 'success'}
         />
@@ -263,7 +263,7 @@ export default function Questions() {
             ? 'Yanıtlanmış sorular — sınav öncesi tekrar için burada duruyor'
             : isTeacher
               ? 'Yanıt bekleyen ve derste çözülecek sorular'
-              : 'Öğretmeninin yanıtını beklediğin sorular'
+              : 'Kaydettiğin ve henüz çözümü tamamlanmamış sorular'
         }
         icon={tab === 'archive' ? Archive : Inbox}
         action={<Tabs items={tabs} value={tab} onChange={setTab} />}
@@ -320,7 +320,7 @@ export default function Questions() {
                   ? 'Filtreyi "Tümü" yaparak diğer sorularını görebilirsin.'
                   : tab === 'archive'
                     ? 'Öğretmenin bir soruyu yanıtladığında buraya taşınır.'
-                    : 'Çözemediğin bir soruyu gönderdiğinde burada takip edebilirsin.'
+                    : 'Çözemediğin bir soruyu kaydettiğinde burada takip edebilirsin.'
               }
             />
           )}
@@ -331,7 +331,7 @@ export default function Questions() {
         open={formOpen}
         onClose={() => setFormOpen(false)}
         title={isTeacher ? 'Öğrenciye sorunlu soru gönder' : 'Çözemediğin bir soru mu var?'}
-        description={isTeacher ? 'Aktif bağın olan öğrenciyle ders için bir soru paylaş.' : 'Sorunu yaz ya da fotoğrafını ekle — öğretmenine iletilsin.'}
+        description={isTeacher ? 'Aktif bağın olan öğrenciyle ders için bir soru paylaş.' : 'Sorunu yaz ya da fotoğrafını ekle. Bağlı öğretmenin varsa sorunu görebilir.'}
         maxWidth="max-w-xl"
       >
         {isTeacher ? (

@@ -153,7 +153,7 @@ export default function LessonBlock({ block, first = false, figureIndex, onExpla
 
   const rhythm = first ? '' : (RHYTHM[block.type] ?? 'mt-6')
   const layout = block.type === 'figure' ? (block.width === 'full' ? 'lesson-full' : 'lesson-wide') : (LAYOUT[block.type] ?? '')
-  const className = [rhythm, layout, activeNarration ? 'lesson-narration-active' : ''].filter(Boolean).join(' ')
+  const className = [rhythm, layout, `lesson-block-type-${block.type}`, activeNarration ? 'lesson-narration-active' : ''].filter(Boolean).join(' ')
   const sharedProps = {
     id: `lesson-block-${block.id}`,
     className,

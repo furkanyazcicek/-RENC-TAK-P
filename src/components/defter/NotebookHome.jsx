@@ -205,7 +205,10 @@ export default function NotebookHome({
     <main className="defter-main">
       {banners}
       <header className="defter-main-top">
-        <button type="button" className="defter-icon-btn defter-phone-only" aria-label="Klasörleri aç" onClick={() => setDrawer(true)}><PanelLeft size={22} aria-hidden="true"/></button>
+        <div className="defter-phone-only defter-mobile-home-actions">
+          <Link to={homePath} className="defter-icon-btn" aria-label="Panele dön"><ArrowLeft size={20} aria-hidden="true"/></Link>
+          <button type="button" className="defter-icon-btn" aria-label="Klasörleri aç" onClick={() => setDrawer(true)}><PanelLeft size={22} aria-hidden="true"/></button>
+        </div>
         <SyncBadge status={status} cloud={cloud} unavailable={cloudInfo?.unavailable}/>
         <ActionMenu label="Yeni" icon={Plus} text="Yeni" items={newMenu} buttonClassName="defter-new"/>
       </header>

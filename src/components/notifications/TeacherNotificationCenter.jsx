@@ -47,7 +47,7 @@ function relativeTime(value) {
   return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
 }
 
-export default function AccountNotificationCenter() {
+export default function AccountNotificationCenter({ privateArea = false } = {}) {
   const { role } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -61,7 +61,7 @@ export default function AccountNotificationCenter() {
     refresh,
     markRead,
     markAllRead,
-  } = useAccountNotifications()
+  } = useAccountNotifications({ privateArea })
   const isTeacher = role === 'teacher'
 
   const visible = useMemo(

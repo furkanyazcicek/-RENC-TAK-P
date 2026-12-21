@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import {
   Bell,
   BellOff,
@@ -11,19 +12,23 @@ import {
   ShieldCheck,
   Target,
   User,
+  Award,
 } from 'lucide-react'
 
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
-import { isProductCapture } from '../lib/productCapture'
+import { buildAnalyticsCaptureData, isProductCapture } from '../lib/productCapture'
+import { buildStudyAchievements } from '../lib/studyAchievements'
+import StudyBadgeCollection from '../components/study/StudyBadgeCollection'
 import {
   getPushStatus,
   isPushSupported,
   subscribeToPush,
   unsubscribeFromPush,
 } from '../lib/push'
+import { hasPrivateLessonAccess } from '../lib/productScope'
 import { ROLE_LABELS, ROLE_TONES } from '../lib/navigation'
 import { formatMinutes } from '../lib/insights'
 import {
@@ -36,6 +41,19 @@ import ExamProfileFields from '../components/ExamProfileFields'
 import StudentParentLinkPanel from '../components/parent/StudentParentLinkPanel'
 import { AppShell, Alert, Badge, Button, Field, Input, useToast } from '../components/ui'
 import { CountdownRing, DashboardHero, MetricTile, Panel } from '../components/dashboard'
+
+// Rozetler tüm çalışma geçmişinden hesaplandığından sorgu sayfa sınırında kesilmez.
+async function readStudyRows(table, columns, studentId, signal) {
+  const pageSize = 500
+  const rows = []
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase.from(table).select(columns)
+      .eq('student_id', studentId).order('id').range(from, from + pageSize - 1).abortSignal(signal)
+    if (error) throw error
+    rows.push(...data)
+    if (data.length < pageSize) return rows
+  }
+}
 
 /**
  * Profil — hesaba ait her şey tek sayfada.
@@ -68,12 +86,22 @@ export default function Profile() {
   const [pushBusy, setPushBusy] = useState(false)
 
   const [stats, setStats] = useState(null)
+  const [statsRefresh, setStatsRefresh] = useState(0)
 
   const [exam, setExam] = useState({})
   const [savingExam, setSavingExam] = useState(false)
   const [examError, setExamError] = useState('')
 
   const isStudent = role === 'student'
+  const [privateLessonAccount, setPrivateLessonAccount] = useState(null)
+  useEffect(() => {
+    if (!isStudent || !user?.id || isProductCapture()) return
+    let current = true
+    supabase.rpc('student_teacher_list').then(({ data, error }) => {
+      if (current) setPrivateLessonAccount(!error && hasPrivateLessonAccess(data) ? user.id : null)
+    }).catch(() => { if (current) setPrivateLessonAccount(null) })
+    return () => { current = false }
+  }, [isStudent, user?.id])
 
   useEffect(() => {
     setFullName(profile?.full_name ?? '')
@@ -102,31 +130,35 @@ export default function Profile() {
     getPushStatus().then(setPushStatus).catch(() => {})
   }, [])
 
-  const loadStats = useCallback(async () => {
-    if (!user || !isStudent) return
-    if (isProductCapture()) {
-      setStats({ logCount: 12, minutes: 480, examCount: 4 })
-      return
-    }
-    const [logsRes, mockRes, branchRes] = await Promise.all([
-      supabase.from('daily_logs').select('duration_minutes').eq('student_id', user.id),
-      supabase
-        .from('mock_exams')
-        .select('id', { count: 'exact', head: true })
-        .eq('student_id', user.id),
-      supabase.from('exams').select('id', { count: 'exact', head: true }).eq('student_id', user.id),
-    ])
-    const logs = logsRes.data ?? []
-    setStats({
-      logCount: logs.length,
-      minutes: logs.reduce((sum, l) => sum + (l.duration_minutes || 0), 0),
-      examCount: (mockRes.count ?? 0) + (branchRes.count ?? 0),
-    })
-  }, [user, isStudent])
-
+  const studentId = user?.id
   useEffect(() => {
+    if (!studentId || !isStudent) return
+    const controller = new AbortController()
+    const { signal } = controller
+    setStats(null)
+    async function loadStats() {
+      try {
+        const data = isProductCapture() ? buildAnalyticsCaptureData() : await Promise.all([
+          readStudyRows('daily_logs', 'id, study_date, duration_minutes, correct, incorrect, empty', studentId, signal),
+          readStudyRows('mock_exams', 'id, exam_date, exam_type, duration_minutes, mock_exam_subjects(correct, incorrect, empty)', studentId, signal),
+          readStudyRows('exams', 'id, exam_date, exam_type, duration_minutes, correct, incorrect, empty, score', studentId, signal),
+        ]).then(([dailyLogs, mockExams, branchExams]) => ({ dailyLogs, mockExams, branchExams }))
+        if (signal.aborted) return
+        setStats({
+          studentId,
+          logCount: data.dailyLogs.length,
+          minutes: data.dailyLogs.reduce((sum, log) => sum + (log.duration_minutes || 0), 0),
+          examCount: data.mockExams.length + data.branchExams.length,
+          achievements: buildStudyAchievements(data),
+        })
+      } catch {
+        if (!signal.aborted) setStats({ studentId, error: true })
+      }
+    }
     loadStats()
-  }, [loadStats])
+    return () => controller.abort()
+  }, [studentId, isStudent, statsRefresh])
+  const ownStats = stats?.studentId === studentId ? stats : null
 
   /* ---- İşlemler ---- */
 
@@ -257,30 +289,36 @@ export default function Profile() {
       />
 
       {/* ---------- HESAP ÖZETİ (yalnızca öğrenci) ---------- */}
-      {isStudent && stats && (
+      {isStudent && ownStats && !ownStats.error && (
         <div className="grid grid-cols-3 gap-4">
           <MetricTile
             label="Toplam Çalışma"
-            value={formatMinutes(stats.minutes)}
+            value={formatMinutes(ownStats.minutes)}
             icon={Clock}
             tone="brand"
           />
           <MetricTile
             label="Çalışma Kaydı"
-            value={stats.logCount}
+            value={ownStats.logCount}
             hint="günlük kayıt"
             icon={CalendarDays}
             tone="info"
           />
           <MetricTile
             label="Deneme"
-            value={stats.examCount}
+            value={ownStats.examCount}
             hint="branş + genel"
             icon={Target}
             tone="success"
           />
         </div>
       )}
+
+      {isStudent && <Panel title="Çalışma rozetlerim" description="Kolay, orta ve zor çalışma hedefleri" icon={Award}>
+        {!ownStats ? <p role="status" className="text-sm text-ink/70">Rozetlerin hazırlanıyor…</p> : ownStats.error ? (
+          <div className="space-y-3"><Alert tone="warning">Çalışma rozetlerin yüklenemedi.</Alert><Button variant="secondary" onClick={() => setStatsRefresh(value => value + 1)}>Yeniden dene</Button></div>
+        ) : <StudyBadgeCollection key={studentId} stats={ownStats.achievements} />}
+      </Panel>}
 
       {/* ---------- HESAP BİLGİLERİ ---------- */}
       <Panel
@@ -375,6 +413,12 @@ export default function Profile() {
           Veli–öğrenci eşleşmesinin başladığı yer burasıdır; veli kendi
           kayıt ekranından öğrenci seçemez. */}
       {isStudent && <StudentParentLinkPanel />}
+      {isStudent && privateLessonAccount === user?.id && (
+        <Panel title="Özel ders">
+          <p className="mb-3 text-sm text-ink/70">Bağlı öğretmeninle canlı derslere, ödevlere ve mesajlara buradan ulaşabilirsin.</p>
+          <Button as={Link} to="/ozel-ders" variant="secondary">Özel ders alanını aç</Button>
+        </Panel>
+      )}
 
       {/* ---------- BİLDİRİMLER ---------- */}
       <Panel

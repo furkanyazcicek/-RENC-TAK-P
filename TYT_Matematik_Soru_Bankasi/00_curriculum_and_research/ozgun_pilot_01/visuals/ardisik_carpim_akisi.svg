@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-labelledby="title desc">
+  <title id="title">Dört ardışık tam sayı işlem akışı</title>
+  <desc id="desc">n tam sayısından n eksi 2, n eksi 1, n ve n artı 1 değerleri oluşturulur; bu dört değer çarpılır ve sonuca 1 eklenir.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#334155;stroke-width:3}.accent{fill:#eef2ff;stroke:#635bdb}.main{font:700 28px Arial,sans-serif;fill:#172033}.small{font:600 20px Arial,sans-serif;fill:#172033}.sub{font:500 16px Arial,sans-serif;fill:#475569}.arrow{stroke:#475569;stroke-width:4;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="25" y="100" width="150" height="140" rx="22" class="box accent"/>
+  <text x="100" y="146" text-anchor="middle" class="sub">başlangıç</text>
+  <text x="100" y="191" text-anchor="middle" class="main">n ∈ Z</text>
+  <line x1="178" y1="170" x2="250" y2="170" class="arrow"/>
+
+  <rect x="255" y="52" width="280" height="236" rx="22" class="box"/>
+  <text x="395" y="89" text-anchor="middle" class="sub">dört ardışık değer oluştur</text>
+  <g transform="translate(280 118)">
+    <rect width="105" height="58" rx="14" class="box accent"/>
+    <text x="52" y="38" text-anchor="middle" class="small">n − 2</text>
+  </g>
+  <g transform="translate(405 118)">
+    <rect width="105" height="58" rx="14" class="box accent"/>
+    <text x="52" y="38" text-anchor="middle" class="small">n − 1</text>
+  </g>
+  <g transform="translate(280 196)">
+    <rect width="105" height="58" rx="14" class="box accent"/>
+    <text x="52" y="38" text-anchor="middle" class="small">n</text>
+  </g>
+  <g transform="translate(405 196)">
+    <rect width="105" height="58" rx="14" class="box accent"/>
+    <text x="52" y="38" text-anchor="middle" class="small">n + 1</text>
+  </g>
+  <line x1="538" y1="170" x2="610" y2="170" class="arrow"/>
+
+  <rect x="615" y="100" width="145" height="140" rx="22" class="box"/>
+  <text x="687" y="148" text-anchor="middle" class="sub">dördünü</text>
+  <text x="687" y="190" text-anchor="middle" class="main">çarp</text>
+  <line x1="763" y1="170" x2="812" y2="170" class="arrow"/>
+
+  <rect x="817" y="100" width="118" height="140" rx="22" class="box accent"/>
+  <text x="876" y="148" text-anchor="middle" class="sub">sonuca</text>
+  <text x="876" y="192" text-anchor="middle" class="main">+ 1</text>
+</svg>

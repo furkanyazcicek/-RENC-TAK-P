@@ -116,6 +116,7 @@ import dunyaninSekliVeHareketleri from './cografya/dunyanin-sekli-ve-hareketleri
 import { TYT_GEOGRAPHY_LESSONS } from './cografya/topics.js'
 import { TYT_MATH_LESSONS } from './matematik/index.js'
 import { LGS_LESSONS } from './lgs/index.js'
+import { KPSS_LESSONS } from './kpss/index.js'
 
 export const LESSONS = [
   ...philosophyLessons,
@@ -199,6 +200,7 @@ export const LESSONS = [
   komunitePopulasyonEkolojisi,
   ...TYT_HISTORY_LESSONS,
   ...LGS_LESSONS,
+  ...KPSS_LESSONS,
 ]
 
 /** Belirli bir dersi slug ile getirir. */

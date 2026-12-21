@@ -19,7 +19,7 @@ import '../../styles/giris-lambasi.css'
  */
 const INFO_ITEMS = [
   { Icon: BarChart3, label: 'Veriye dayalı gelişim takibi' },
-  { Icon: BookOpenCheck, label: 'Not ve soru kütüphanesi' },
+  { Icon: BookOpenCheck, label: 'Kişisel defter ve soru arşivi' },
   { Icon: ShieldCheck, label: 'Role özel, güvenli paneller' },
 ]
 
@@ -130,7 +130,7 @@ export default function AuthLayout({
               <strong> birlikte aydınlatalım.</strong>
             </h1>
             <p className="auth-lamp__description">
-              Derslerin, notların ve gelişim yolculuğun tek bir yerde. Işığı aç,
+              Çalışmaların, notların ve akademik gelişimin tek bir yerde. Işığı aç,
               hesabına gir ve bugünkü adımını at.
             </p>
 

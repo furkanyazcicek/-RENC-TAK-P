@@ -36,6 +36,7 @@ const SECTION_KIND_LABEL = {
 
 export default function LessonDocument({
   document,
+  title,
   overlay = null,
   onExplainFigure,
   onInteraction,
@@ -90,7 +91,7 @@ export default function LessonDocument({
                   )}
                 </p>
                 <h2 className="lesson-section-title mt-2">
-                  <Inline text={section.title} />
+                  <Inline text={index === 0 && section.title === title ? 'Konuya giriş' : section.title} />
                 </h2>
                 {section.lead && <Prose text={section.lead} className="lesson-lead mt-3.5" />}
               </header>
@@ -124,20 +125,20 @@ export default function LessonDocument({
               </div>
 
               {onSectionComplete && (
-                <div className="lesson-flow mt-9 clear-both">
-                  <div className="border-t border-line pt-4">
-                  <button
-                    type="button"
-                    onClick={() => onSectionComplete(section.id)}
-                    disabled={done}
-                    className={`focus-ring inline-flex min-h-11 items-center gap-2 rounded-btn px-3 py-1.5 text-[0.875rem] font-semibold transition-colors ${
-                      done
-                        ? 'cursor-default text-success-700'
-                        : 'border border-line-strong bg-surface text-ink/70 hover:border-brand-400 hover:text-brand-700'
-                    }`}
-                  >
-                    {done ? 'Bu bölümü bitirdin' : 'Bu bölümü anladım'}
-                  </button>
+                <div className="lesson-flow lesson-section-footer mt-9 clear-both">
+                  <div className="lesson-section-footer-inner border-t border-line pt-4">
+                    <button
+                      type="button"
+                      onClick={() => onSectionComplete(section.id)}
+                      disabled={done}
+                      className={`lesson-section-complete focus-ring inline-flex min-h-11 items-center gap-2 rounded-btn px-3 py-1.5 text-[0.875rem] font-semibold transition-colors ${
+                        done
+                          ? 'cursor-default text-success-700'
+                          : 'border border-line-strong bg-surface text-ink/70 hover:border-brand-400 hover:text-brand-700'
+                      }`}
+                    >
+                      {done ? 'Bu bölümü bitirdin' : 'Bu bölümü anladım'}
+                    </button>
                   </div>
                 </div>
               )}
@@ -162,22 +163,11 @@ function LessonOpening({ document, overlay }) {
   if (!hasPrerequisites && !hasOutcomes && !greeting) return null
 
   return (
-    <div className="lesson-flow lesson-spine">
+    <div className="lesson-flow lesson-spine lesson-opening">
       <span className="lesson-spine-node" aria-hidden="true" />
 
-      {greeting?.body && (
-        <div>
-          {greeting.heading && (
-            <p className="m-0 font-display text-[1.1875rem] font-bold tracking-tight text-ink sm:text-[1.3125rem]">
-              <Inline text={greeting.heading} />
-            </p>
-          )}
-          <Prose text={greeting.body} className="mt-2 text-[1.0625rem] leading-[1.8] text-ink/78" />
-        </div>
-      )}
-
       {(hasPrerequisites || hasOutcomes) && (
-        <div className={`grid gap-x-10 gap-y-6 sm:grid-cols-2 ${greeting?.body ? 'mt-8' : ''}`}>
+        <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
           {hasPrerequisites && (
             <div>
               <p className="lesson-eyebrow m-0">Bu dersten önce bilmen gerekenler</p>
@@ -206,6 +196,17 @@ function LessonOpening({ document, overlay }) {
             </div>
           )}
         </div>
+      )}
+
+      {greeting?.body && (
+        <aside className="lesson-opening-greeting">
+          {greeting.heading && (
+            <p className="lesson-opening-heading m-0 font-display text-[1.1875rem] font-bold tracking-tight text-ink sm:text-[1.3125rem]">
+              <Inline text={greeting.heading} />
+            </p>
+          )}
+          <Prose text={greeting.body} className="mt-2 text-[1.0625rem] leading-[1.8] text-ink/78" />
+        </aside>
       )}
     </div>
   )

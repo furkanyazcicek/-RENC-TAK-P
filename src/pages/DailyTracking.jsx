@@ -25,7 +25,9 @@ import {
   weekOverWeek,
 } from '../lib/insights'
 import DailyLogForm from '../components/DailyLogForm'
+import DailyStudyStopwatch from '../components/study/DailyStudyStopwatch'
 import DailyLogsList from '../components/DailyLogsList'
+import DailyLogEditModal from '../components/DailyLogEditModal'
 import { AppShell } from '../components/ui'
 import {
   ActivityStrip,
@@ -47,6 +49,7 @@ export default function DailyTracking() {
   const [libraryTopics, setLibraryTopics] = useState([]) // müfredat konuları
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [editingLog, setEditingLog] = useState(null)
 
   const load = useCallback(async () => {
     if (!user) return
@@ -201,8 +204,11 @@ export default function DailyTracking() {
       />
 
       <div className="student-record-grid grid items-start gap-5">
-        <DailyLogForm onSubmitted={load} existingTopics={topicOptions} />
-        <DailyLogsList logs={dailyLogs} />
+        <div className="grid min-w-0 gap-5">
+          <DailyStudyStopwatch topicOptions={topicOptions} onSubmitted={load} />
+          <DailyLogForm onSubmitted={load} existingTopics={topicOptions} />
+        </div>
+        <DailyLogsList logs={dailyLogs} allowEdit showNet onEditClick={setEditingLog} />
       </div>
 
       <InsightBar insights={insights} title="Çalışmanda öne çıkanlar" />
@@ -285,6 +291,14 @@ export default function DailyTracking() {
         )}
       </div>
 
+      {editingLog?.student_id === user?.id && (
+        <DailyLogEditModal
+          key={editingLog.id}
+          log={editingLog}
+          onClose={() => setEditingLog(null)}
+          onUpdated={() => { setEditingLog(null); load() }}
+        />
+      )}
     </AppShell>
   )
 }

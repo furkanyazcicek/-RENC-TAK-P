@@ -5,7 +5,9 @@ import NotebookFlow from './NotebookFlow'
 import NotebookToolbar from './NotebookToolbar'
 import NotebookInsert from './NotebookInsert'
 import NotebookAudio, { useNotebookRecording, audioTime } from './NotebookAudio'
-import { NotebookSource } from './NotebookLibrary'
+import { NotebookSource } from './NotebookSource'
+import { useAuth } from '../../context/AuthContext'
+import { studentModuleEnabled } from '../../lib/productScope'
 import NoteThumb from './NoteThumb'
 import { ActionMenu, ConfirmDialog, FolderDot, MoveDialog } from './NotebookDialogs'
 import { syncLabel } from './NotebookHome'
@@ -25,6 +27,8 @@ let measureContext = null
 const measure = () => (measureContext ??= document.createElement('canvas').getContext('2d'))
 
 export default function NotebookEditor({ doc, folders, onSave, root, status, cloud, preview, cloudIssue, cloudUnavailable, onExport }) {
+  const { role } = useAuth()
+  const allowLibrary = role === 'teacher' || studentModuleEnabled('lessonLibrary')
   const [tool, setTool] = useState('pen'), [lastShape, setLastShape] = useState('line')
   const [color, setColor] = useState(COLORS[0].value), [width, setWidth] = useState(3)
   const [finger, setFingerState] = useState(() => { try { return localStorage.getItem(FINGER_KEY) === '1' } catch { return false } })
@@ -290,7 +294,7 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
 
   return <section className="defter-editor" aria-label="Not düzenleyici">
     <div ref={chrome} className="defter-chrome">
-      <NotebookToolbar
+      <NotebookToolbar allowLibrary={allowLibrary}
         backTo={root} onBack={e => { if (recordingActive) { e.preventDefault(); recording.stop(); setAudioOpen(true) } }}
         tool={tool} onTool={chooseTool} onShape={id => { setLastShape(id); setTool(id); setSelection(null) }}
         color={color} onColor={setColor} width={width} onWidth={setWidth} finger={finger} onFinger={setFinger}
@@ -333,7 +337,7 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
       <NotebookAudio doc={doc} page={page} rec={recording} onSeek={seekCue}/>
     </div>
 
-    <NotebookInsert open={insertOpen} onClose={() => setInsertOpen(false)} doc={doc} page={page} color={color} width={width} onImport={importContent}
+    <NotebookInsert allowLibrary={allowLibrary} open={insertOpen} onClose={() => setInsertOpen(false)} doc={doc} page={page} color={color} width={width} onImport={importContent}
       onPage={next => { updatePage(next); if (next.items.length > page.items.length) { setTool('select'); setSelection({ pageId: next.id, itemId: next.items.at(-1).id }) } }}
       onAudio={() => setAudioOpen(true)} preview={preview}/>
     <NotebookSource source={sourceOpen ? doc.sources?.find(x => x.id === page.sourceId) : null} onClose={() => setSourceOpen(false)}/>

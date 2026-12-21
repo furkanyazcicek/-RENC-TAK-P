@@ -952,6 +952,17 @@ const MATH_DEPTH_RULES = {
   requiredRoles: DEPTH_RULES.requiredRoles,
 }
 
+// KPSS Genel Kültür notları kısa çalışma föyü gibi okunur: bilgi tablosu,
+// çözümlü çıkarım ve bağımsız soru uzun açıklamadan daha değerlidir.
+const KPSS_DEPTH_RULES = {
+  minWords: 900,
+  minWordsPerSection: 60,
+  minSections: 7,
+  requiredRoles: DEPTH_RULES.requiredRoles.filter(({ role }) => role !== 'visual').concat([
+    { role: 'data', message: 'Nokta atışı bilgileri ayıran tablo bulunmuyor.' },
+  ]),
+}
+
 // Tarih dersleri kronoloji, neden-sonuc, alt kazanim ve kanit okumayi birlikte
 // tasir. Esik, kisa ozetlerin "tam ders" gibi yayinlanmasini engeller; genel
 // profile gore bir miktar dusuktur cunku tablo ve zaman seritleri yogundur.
@@ -1011,6 +1022,8 @@ export function auditLessonDepth(value, { profile = 'default' } = {}) {
     ? HISTORY_DEPTH_RULES
     : profile === 'math'
       ? MATH_DEPTH_RULES
+      : profile === 'kpss'
+        ? KPSS_DEPTH_RULES
       : DEPTH_RULES
   const roles = new Set()
   let words = 0

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Koordinat düzleminde uzaklık</title>
+  <desc id="desc">A bir bir ile B beş dört arasındaki yatay fark dört, düşey fark üç, uzaklık beştir.</desc>
+  <rect width="720" height="360" fill="#fff"/>
+  <path d="M110 320H591M150 334V37" fill="none" stroke="#64748b" stroke-width="2"/>
+  <path d="m591 320-12-6v12zm-441-283-6 12h12z" fill="#64748b"/>
+  <path d="M200 270H400V120" fill="none" stroke="#4d65a1" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <path d="M200 270 400 120" fill="none" stroke="#263248" stroke-width="3"/>
+  <path d="M380 120v20h20" fill="none" stroke="#4d65a1" stroke-width="2.5"/>
+  <circle cx="200" cy="270" r="6" fill="#263248"/><circle cx="400" cy="120" r="6" fill="#263248"/>
+  <g font-family="Inter,Arial,sans-serif" font-size="21" font-weight="600" fill="#263248">
+    <text x="163" y="255">A(1,1)</text><text x="414" y="108">B(5,4)</text>
+    <text x="285" y="299" fill="#4d65a1">4</text><text x="418" y="205" fill="#4d65a1">3</text><text x="280" y="181">5</text>
+    <text x="596" y="328">x</text><text x="131" y="33">y</text>
+  </g>
+</svg>

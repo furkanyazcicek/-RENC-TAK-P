@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "drkoc-math-authoring-pilot@1",
+  "pilotId": "tyt-matematik-sayi-basamaklari-ozgun-pilot-02",
+  "status": "editorial_review",
+  "examType": "TYT",
+  "subject": "Matematik",
+  "topic": "Sayı Basamakları",
+  "questionCount": 10,
+  "estimatedMinutes": 20,
+  "sourcePolicy": "abstract_style_only_no_question_copy",
+  "styleInfluences": [
+    { "source": "345", "role": "difficulty_progression" },
+    { "source": "Rehber Matematik", "role": "visible_reasoning_steps" },
+    { "source": "Acil", "role": "necessary_visual_reasoning" },
+    { "source": "Bilgi Sarmal", "role": "tyt_test_rhythm" },
+    { "source": "Elit Karma", "role": "distractor_variety" }
+  ],
+  "questions": [
+    { "id": "MP-K02-P02-Q01", "difficulty": "easy", "skill": "place_value_change", "cognitiveOperation": "calculate_difference", "representation": "counter_context", "estimatedSeconds": 55, "correctOptionId": "B" },
+    { "id": "MP-K02-P02-Q02", "difficulty": "easy", "skill": "decimal_expansion", "cognitiveOperation": "compose_number", "representation": "powers_of_ten", "estimatedSeconds": 60, "correctOptionId": "C" },
+    { "id": "MP-K02-P02-Q03", "difficulty": "medium", "skill": "missing_digit", "cognitiveOperation": "model_prefix", "representation": "hidden_display", "estimatedSeconds": 90, "correctOptionId": "D" },
+    { "id": "MP-K02-P02-Q04", "difficulty": "medium", "skill": "digit_swap", "cognitiveOperation": "solve_system", "representation": "symbolic", "estimatedSeconds": 115, "correctOptionId": "A" },
+    { "id": "MP-K02-P02-Q05", "difficulty": "medium", "skill": "digit_arrangement_count", "cognitiveOperation": "systematic_count", "representation": "constraint_text", "estimatedSeconds": 120, "correctOptionId": "B" },
+    { "id": "MP-K02-P02-Q06", "difficulty": "medium", "skill": "place_value_regrouping", "cognitiveOperation": "regroup_and_compose", "representation": "token_table", "estimatedSeconds": 115, "correctOptionId": "E", "visual": "visuals/basamak_jeton_tablosu.svg" },
+    { "id": "MP-K02-P02-Q07", "difficulty": "medium", "skill": "digit_count", "cognitiveOperation": "partition_ranges", "representation": "device_context", "estimatedSeconds": 125, "correctOptionId": "E" },
+    { "id": "MP-K02-P02-Q08", "difficulty": "hard", "skill": "digit_rotation", "cognitiveOperation": "model_transformation", "representation": "verbal_algebraic", "estimatedSeconds": 145, "correctOptionId": "C" },
+    { "id": "MP-K02-P02-Q09", "difficulty": "hard", "skill": "cyclic_digits", "cognitiveOperation": "derive_invariant", "representation": "flow_diagram", "estimatedSeconds": 155, "correctOptionId": "D", "visual": "visuals/dongusel_hane_makinesi.svg" },
+    { "id": "MP-K02-P02-Q10", "difficulty": "hard", "skill": "digit_constraint_optimization", "cognitiveOperation": "construct_minimum", "representation": "constraint_text", "estimatedSeconds": 170, "correctOptionId": "A" }
+  ]
+}

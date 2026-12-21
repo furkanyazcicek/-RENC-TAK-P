@@ -1,0 +1,148 @@
+{
+  "version": "phase-10-real-browser-acceptance@1",
+  "status": "passed",
+  "observed_at": "2026-10-18T23:03:43.481Z",
+  "environment": "production_browser_existing_student_session",
+  "production_url": "https://www.drkoc.com.tr/ai-koc",
+  "full_flow_tested_commit": "88dfc119a3bd202d9ea4df39a3e572d8d5f9eb7b",
+  "final_recheck_commit": "c461b2004ef62883ee8e56f7a836d6db4fc0d448",
+  "live_signed_jwt_ui_pilot": true,
+  "workflow_operated_by": "codex_on_owner_opened_test_account",
+  "checks": {
+    "home_white_screen_fixed": true,
+    "evidence_based_analysis": true,
+    "quantity_10_to_15": true,
+    "approved_task_persisted": true,
+    "history_reopens_approved_card": true,
+    "approved_quantity_survives_reload": true,
+    "reapproval_not_offered_after_reload": true,
+    "question_test_server_graded": true,
+    "ten_answers_counted_once": true,
+    "partial_task_progress_percent": 67,
+    "user_report_not_platform_verification": true,
+    "task_link_opens_correct_topic": true,
+    "fifteen_answers_counted_once": true,
+    "platform_verified_percent": 100,
+    "outcome_evaluation_explains_insufficient_baseline": true,
+    "keyboard_focus": true,
+    "new_runtime_errors": 0,
+    "catalog_connection_warning_removed": true,
+    "saved_partial_answers_visible": 5,
+    "partial_answers_resume_preserved": 5
+  },
+  "question_work": {
+    "completed_test_questions": 10,
+    "additional_saved_answers": 5,
+    "second_test_still_in_progress": true,
+    "task_minimum": 15
+  },
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "horizontal_overflow": false
+    }
+  ],
+  "local_checks": {
+    "question_and_exam_summary": 27,
+    "free_engine_and_history": 56,
+    "academic_and_catalog": 25,
+    "coaching_scenarios": 19,
+    "coaching_assertions": 94,
+    "required_release_gate": "passed",
+    "question_progress": "passed"
+  },
+  "paid_model_calls": 0,
+  "new_paid_resources": 0,
+  "db_schema_changes": 0,
+  "source_data_deleted": false,
+  "student_identifiers_exported": false,
+  "long_term_educational_effect_claimed": false,
+  "source_sha256": {
+    "src/lib/insights.js": "ff3da27eaf79e7f60f8a2c98f1848e9a0a900e57586ed9ffdca817a085fd7cb4",
+    "api/_lib/coachingHistory.js": "aeb89969e8608ed73807f362fdf51c4764bdfe08e4f12d9fcca41118b105fcb1",
+    "api/ai-coach/conversations.js": "37f64a0bdcab1fcb471bf0793dda61338ee28945bd3a2c0e1c864b3d0c881dda",
+    "api/ai-coach/briefing.js": "60ef722812446e6f2673464024392ee49bc808027fb5bfc1458e1f87600735d4",
+    "src/pages/AICoach.jsx": "750e2e023a90677d6f1aa7a0d01d78408a9eb89f4aed04bd32b4e1f0c64cb27d",
+    "src/components/ai/ActionCard.jsx": "e6ea76b3ab812d28297eb3b70b6e3124ad95438660732717db48710b5ded01ec",
+    "src/components/ai/CoachingTaskCard.jsx": "01b59f8cf10f3163e49ada3911a2c606875ebe9bf4fb6f02e079ee25a44e6914",
+    "src/lib/learning/coachingLoop/briefing.js": "3dfa0be45b7190a741f9ecf32dc66a42c495849e4ce6a3d130adeda7472c99a0"
+  },
+  "catalog_recheck_commit": "8cfc6bf20c1b99da8c227c4ce3c809228e1e41f8",
+  "published_releases": [
+    {
+      "commit": "88dfc119a3bd202d9ea4df39a3e572d8d5f9eb7b",
+      "status": "success",
+      "vercel_url": "https://vercel.com/furkanyzck/renc-tak-p/8N4BGLsYPdgq1ke985Wm6CHW2S8h"
+    },
+    {
+      "commit": "8cfc6bf20c1b99da8c227c4ce3c809228e1e41f8",
+      "status": "success",
+      "vercel_url": "https://vercel.com/furkanyzck/renc-tak-p/CxdSBjuNYi81b1kwXYNyWSYoohDr"
+    },
+    {
+      "commit": "c461b2004ef62883ee8e56f7a836d6db4fc0d448",
+      "status": "success",
+      "vercel_url": "https://vercel.com/furkanyzck/renc-tak-p/ERUhA1Vi6kb2mriB885NuULVZHgG"
+    }
+  ],
+  "final_source_sha256": {
+    "src/lib/insights.js": "ff3da27eaf79e7f60f8a2c98f1848e9a0a900e57586ed9ffdca817a085fd7cb4",
+    "api/_lib/coachingHistory.js": "aeb89969e8608ed73807f362fdf51c4764bdfe08e4f12d9fcca41118b105fcb1",
+    "api/ai-coach/conversations.js": "37f64a0bdcab1fcb471bf0793dda61338ee28945bd3a2c0e1c864b3d0c881dda",
+    "api/ai-coach/briefing.js": "60ef722812446e6f2673464024392ee49bc808027fb5bfc1458e1f87600735d4",
+    "src/pages/AICoach.jsx": "750e2e023a90677d6f1aa7a0d01d78408a9eb89f4aed04bd32b4e1f0c64cb27d",
+    "src/components/ai/ActionCard.jsx": "e6ea76b3ab812d28297eb3b70b6e3124ad95438660732717db48710b5ded01ec",
+    "src/components/ai/CoachingTaskCard.jsx": "07537bbec6ef056a4fa7f70900ed6944fa7f352e589f5b61d1f454e6baf15939",
+    "src/lib/learning/coachingLoop/briefing.js": "737893a35dc9ce180682da1ef1c8f8b18bb8dec0b97d8973bd0724e35ff5ee67",
+    "src/lib/questionLibrary.js": "452b1eaee6142a25a82e100b2e52fa380f5d92253c74682006a2e4c9b0e3d79d",
+    "src/lib/questionLibraryRemote.js": "c3e4e4f74f480c9890ffe6bff045f5c0c28c6f6b3f5b32af05696d5276a5789b",
+    "src/lib/questionProgress.js": "a23a822a631e10722cff9f6466523af0ccf4b10c679832c60696f118f1b375e3",
+    "src/pages/QuestionLibrary.jsx": "23506da7e9a974e94e10219227dcb1b080141ecfbc32baa057e70d3b063d280b"
+  },
+  "screenshots": [
+    {
+      "name": "gercek-oturum-kismi.jpg",
+      "sha256": "b8c160882723447f1daf6f183052fdfd11e7f0ee41a9eec2eca4ca43c1eac325"
+    },
+    {
+      "name": "gercek-oturum-beyan.jpg",
+      "sha256": "1e5179013dae801cffbe862ea34a63d8f4d43df94bc50fcf4bb1427d040d3743"
+    },
+    {
+      "name": "gercek-oturum-dogrulama.jpg",
+      "sha256": "24560ac0fa61acfc9c22f164fe28e09ae25bcab3a2e1219234ff828c3e92054a"
+    },
+    {
+      "name": "gercek-oturum-sonuc.jpg",
+      "sha256": "eb13ecd97c2e9699139116d1bf4551754241adbb5a5ed5735253e5b4405f3013"
+    },
+    {
+      "name": "gercek-oturum-soru-ilerleme.jpg",
+      "sha256": "ba187a5eb6306a3100a4b5df044f46633b36d8092323ae94f8551ee11a7f791a"
+    },
+    {
+      "name": "gercek-oturum-son-analiz.jpg",
+      "sha256": "e02ae84dcf6fd0cfb6eb59e8f85c3f6a302747c6e76280d6c291f1d0b2a1ead7",
+      "release": "c461b2004ef62883ee8e56f7a836d6db4fc0d448"
+    }
+  ],
+  "protected_user_files_restored_exactly": 95,
+  "production_http": {
+    "home": 200,
+    "history_unauthenticated": 401,
+    "history_cache_control": "private, no-store",
+    "chat_unauthenticated": 401,
+    "chat_cache_control": "private, no-store"
+  }
+}

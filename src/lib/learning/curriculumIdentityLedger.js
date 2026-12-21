@@ -4023,9 +4023,10 @@ export const CURRICULUM_TOPIC_LEDGER = freezeLedger([
     "KPSS",
     "drkoc:curriculum:subject:v1:s033",
     "Vatandaşlık",
-    "Yürütme (Cumhurbaşkanı ve Bakanlar Kurulu)",
+    "Yürütme (Cumhurbaşkanı)",
     [
-      "Yürütme"
+      "Yürütme",
+      "Yürütme (Cumhurbaşkanı ve Bakanlar Kurulu)"
     ],
     [
       "drkoc:curriculum:topic:v1:t0326"

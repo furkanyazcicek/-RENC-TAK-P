@@ -1,15 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookOpen, Download, Search } from 'lucide-react'
-import { Button, Drawer, Input } from '../ui'
+import { Button, Input } from '../ui'
 import { supabase } from '../../lib/supabaseClient'
 import { normalizeLessonDocument } from '../../lib/lesson/schema'
 import { importMedia, FILE_LIMIT } from '../../lib/defter/media'
 import { newPage, uid } from '../../lib/defter/model'
-const LessonDocument=lazy(()=>import('../lessons/reader/LessonDocument'))
-
-export function NotebookSource({source,onClose}) {
-  return <Drawer open={!!source} onClose={onClose} title={source?.title||'Kütüphane notu'} width="xl" description="Defterine alınan kaynak kopyası. Kişisel notlarını kaynakla aynı bölümde tutabilirsin."><Button variant="ghost" onClick={onClose}>Kaynağı kapat ve not al</Button><Suspense fallback={<p>Kaynak açılıyor…</p>}>{source&&<LessonDocument document={normalizeLessonDocument(source.document)}/>}</Suspense></Drawer>
-}
 export default function NotebookLibrary({preview,remaining,onImport}) {
   const [bundled,setBundled]=useState([]),[remote,setRemote]=useState([]),[search,setSearch]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0)
   const mounted=useRef(true),download=useRef(null)

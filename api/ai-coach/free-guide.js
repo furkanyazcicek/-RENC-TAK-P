@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 /** Ücretsiz, salt okunur çalışma rehberi. OpenAI çağrısı ve canlı veri yazısı yoktur. */
 import { authenticate } from '../_lib/auth.js'
 import { buildFacts } from '../_lib/context.js'
@@ -34,4 +35,4 @@ export function createFreeGuideHandler(dependencies = {}) {
   }
 }
 
-export default createFreeGuideHandler()
+export default guardedModuleHandler('aiCoach', createFreeGuideHandler())

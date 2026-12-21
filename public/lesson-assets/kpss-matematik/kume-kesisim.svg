@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">İki kümenin kesişimi</title><desc id="desc">A kümesinde bir iki üç, B kümesinde üç dört beş var; ortak eleman üçtür.</desc>
+  <rect width="720" height="360" fill="#fff"/>
+  <circle cx="305" cy="190" r="125" fill="#f4f6fb" stroke="#263248" stroke-width="3"/>
+  <circle cx="415" cy="190" r="125" fill="#f7f8fc" fill-opacity=".7" stroke="#263248" stroke-width="3"/>
+  <path d="M360 77A125 125 0 0 1 360 303A125 125 0 0 1 360 77" fill="#dce5f4"/>
+  <g font-family="Inter,Arial,sans-serif" fill="#263248" font-size="26" font-weight="600" text-anchor="middle">
+    <text x="250" y="74">A</text><text x="470" y="74">B</text>
+    <text x="256" y="171">1</text><text x="256" y="229">2</text><text x="360" y="199" fill="#4d65a1">3</text><text x="464" y="171">4</text><text x="464" y="229">5</text>
+  </g>
+  <text x="360" y="343" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="23" font-weight="700" fill="#263248">A ∩ B = {3}</text>
+</svg>

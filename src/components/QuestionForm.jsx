@@ -82,7 +82,7 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
       setSubject('')
       setTopic('')
       setFile(null)
-      setFeedback({ tone: 'success', text: teacherMode ? 'Soru öğrenciyle paylaşıldı.' : 'Sorun öğretmenine iletildi.' })
+      setFeedback({ tone: 'success', text: teacherMode ? 'Soru öğrenciyle paylaşıldı.' : 'Sorun arşivine kaydedildi.' })
       onSubmitted?.()
     } catch (err) {
       setFeedback({ tone: 'danger', text: err.message ?? 'Gönderilemedi, tekrar dene.' })
@@ -119,7 +119,7 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
         </Field>
       </div>
 
-      <Field label="Sorun" hint="Nerede takıldığını yazarsan yanıt daha isabetli olur">
+      <Field label="Sorun" hint="Nerede takıldığını not alabilirsin">
         {({ id }) => (
           <Textarea
             id={id}
@@ -162,7 +162,7 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
         </label>
 
         <Button type="submit" loading={sending} icon={Send} className="sm:ml-auto">
-          {sending ? 'Gönderiliyor…' : teacherMode ? 'Öğrenciye Gönder' : 'Öğretmenime Gönder'}
+          {sending ? 'Kaydediliyor…' : teacherMode ? 'Öğrenciye Gönder' : 'Soruyu Kaydet'}
         </Button>
       </div>
 
@@ -182,7 +182,7 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
     <Card as="form" onSubmit={handleSubmit}>
       <CardHeader
         title="Çözemediğin bir soru mu var?"
-        description="Sorunu yaz ya da fotoğrafını ekle — öğretmenine iletilsin"
+        description="Sorunu yaz ya da fotoğrafını ekle. Bağlı öğretmenin varsa sorunu görebilir."
         icon={HelpCircle}
       />
       <CardBody className="flex flex-col gap-4">{fields}</CardBody>

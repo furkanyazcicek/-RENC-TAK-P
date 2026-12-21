@@ -18,7 +18,7 @@ import { useStudentTheme } from './studentTheme'
  *
  * Masaüstündeki sidebar mobilde ekranın yarısını yerdi; bunun yerine
  * parmağın ulaşabildiği alt kenara sabit bir çubuk konur. Çubukta en sık
- * kullanılan 4 sekme (`primary`) durur, kalanı "Menü" çekmecesinde.
+ * kullanılan öğrenci 5, öğretmen 4 sekme (`primary`) durur; kalanı "Menü" çekmecesinde.
  *
  * Yapısal notlar:
  * - Çekmece `createPortal` ile <body> altına basılır (bkz. Modal'daki not:
@@ -35,7 +35,7 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
   const role = visibleProfile?.role ?? 'student'
   const items = navForRole(role)
   const activePath = role === 'student' ? activeNavPath(items, pathname) : pathname
-  const primary = items.filter((i) => i.primary).slice(0, 4)
+  const primary = items.filter((i) => i.primary).slice(0, role === 'student' ? 5 : 4)
   const hasMore = items.length > primary.length
 
   // Sayfa değişince çekmece kapansın

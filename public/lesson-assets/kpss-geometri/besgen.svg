@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Beşgenin üçgene ayrılması</title>
+  <desc id="desc">A köşesinden C ve D köşelerine köşegenler çizilmiş, beşgen üç üçgene ayrılmıştır.</desc>
+  <rect width="720" height="360" fill="#fff"/>
+  <path d="M158 191 279 66 483 103 539 269 299 310Z" fill="#f4f6fb" stroke="#263248" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M158 191 483 103M158 191 539 269" fill="none" stroke="#4d65a1" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <g font-family="Inter,Arial,sans-serif" font-size="24" font-weight="600" fill="#263248">
+    <text x="119" y="200">A</text><text x="268" y="54">B</text><text x="490" y="91">C</text><text x="548" y="280">D</text><text x="283" y="340">E</text>
+  </g>
+  <g font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" fill="#4d65a1" text-anchor="middle">
+    <text x="310" y="151">1</text><text x="415" y="218">2</text><text x="288" y="257">3</text>
+  </g>
+</svg>

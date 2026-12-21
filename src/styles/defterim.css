@@ -71,6 +71,9 @@
 .defter-main { flex: 1; min-width: 0; padding: max(10px, env(safe-area-inset-top)) max(clamp(16px, 4vw, 52px), env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) clamp(16px, 4vw, 52px); }
 .defter-main-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 60px; }
 .defter-phone-only { margin-right: auto; }
+.defter-mobile-home-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.defter-mobile-home-actions .defter-icon-btn { min-width: 44px; min-height: 44px; }
+@media (max-width: 360px) { .defter-main-top { flex-wrap: wrap; } }
 .defter-new { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px 0 14px; border-radius: 12px; background: rgb(var(--c-brand-600)); color: white; font-size: 16px; font-weight: 650; box-shadow: 0 6px 16px -8px rgb(var(--c-brand-600) / .7); }
 .defter-new:hover { background: rgb(var(--c-brand-700)); }
 .defter-sync-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgb(var(--c-line)); background: rgb(var(--c-surface)); font-size: 12px; color: var(--defter-muted); white-space: nowrap; }

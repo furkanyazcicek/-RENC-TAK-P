@@ -682,7 +682,7 @@ export default function Analytics() {
           <Button as={Link} to="/gunluk-takip" variant="secondary" size="sm" icon={Clock}>
             Çalışma kaydet
           </Button>
-          <Button as={Link} to="/denemeler" variant="secondary" size="sm" icon={Target}>
+          <Button as={Link} to="/analiz/denemeler" variant="secondary" size="sm" icon={Target}>
             Deneme gir
           </Button>
         </div>

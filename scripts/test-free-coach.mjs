@@ -5,8 +5,8 @@ import { buildFreeCoachGuide } from '../api/_lib/freeCoach.js'
 import { fetchFreeCoachData } from '../api/_lib/freeCoachData.js'
 import { buildFacts } from '../api/_lib/context.js'
 import { isPaidChatEnabled } from '../api/_lib/paidChatGate.js'
-import chatHandler from '../api/ai-coach/chat.js'
-import freeGuideHandler, { createFreeGuideHandler } from '../api/ai-coach/free-guide.js'
+import { legacyHandler as chatHandler } from '../api/ai-coach/chat.js'
+import { createFreeGuideHandler } from '../api/ai-coach/free-guide.js'
 
 function facts(overrides = {}) {
   return {
@@ -41,7 +41,7 @@ test('ücretli sohbet kapısı ortam değişkeniyle açılamaz', async () => {
 
 test('ücretsiz rehber öğrenci oturumu olmadan veri döndürmez', async () => {
   const res = response()
-  await freeGuideHandler({ method: 'GET', headers: {} }, res)
+  await createFreeGuideHandler()({ method: 'GET', headers: {} }, res)
   assert.equal(res.statusCode, 401)
   assert.equal(res.headers['Cache-Control'], 'private, no-store')
 })

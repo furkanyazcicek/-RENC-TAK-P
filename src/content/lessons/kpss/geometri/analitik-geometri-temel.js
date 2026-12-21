@@ -1,0 +1,60 @@
+import { createKpssMathLesson } from '../matematik/factory.js'
+const e=(n,title,prompt,steps,answer,takeaway)=>({title:'Seviye '+n+' · '+title,prompt,steps:steps.map(([title,body])=>({title,body})),answer,takeaway})
+export default createKpssMathLesson({
+ slug:'kpss-geometri-analitik-geometri-temel',subject:'Geometri',topic:'Analitik Geometri (Temel)',order:5,minutes:75,
+ prerequisites:[{topic:'Üçgenler',why:'İki nokta arasındaki uzaklık Pisagor’dan gelir.'},{topic:'Matematik > Basit Eşitsizlikler',why:'Koordinat işaretleri ve aralıkları kontrol edilir.'}],
+ outcomes:['Noktaları koordinat düzleminde doğru bölgede konumlandırırım.','İki nokta uzaklığı, orta nokta ve eğimi hesaplarım.','Doğru denklemi ile paralellik/diklik ilişkisini ayırırım.'],
+ lead:'Koordinatları sırayla oku: x yatay, y düşey; farklarda işareti koru.',
+ diagram: { image_url: '/lesson-assets/kpss-geometri/koordinat-uzaklik.svg', title: 'Uzaklık formülünün geometrisi', caption: 'A(1,1) ile B(5,4) arasında yatay fark 4, düşey fark 3; uzaklık Pisagor’dan 5.', alt: 'Koordinat düzleminde A 1 virgül 1, B 5 virgül 4 noktaları ve yatay 4, dikey 3, köşegen 5 birimlik dik üçgen.' },
+ introduction:'Analitik geometri şekli sayılarla anlatır. Nokta (x,y) biçiminde verilir: x yatay, y düşey yer değiştirmedir. Birinci bölgede iki koordinat pozitif, ikinci bölgede x negatif y pozitif, üçüncüde ikisi negatif, dördüncüde x pozitif y negatiftir. Eksen üzerindeki nokta hiçbir bölgenin içinde değildir.\n\nİki noktanın uzaklığı yatay ve düşey farkların oluşturduğu dik üçgenin hipotenüsüdür. Orta nokta koordinatları ayrı ayrı ortalanarak bulunur. Doğrunun eğimi y değişimi/x değişimidir; payda sıfırsa dikey doğrunun eğimi tanımsızdır. Yatay doğrunun eğimi sıfırdır. Farklı iki dikey olmayan doğrunun eğimleri eşitse paraleldir; eğimlerinin çarpımı −1 ise diktir. Ancak yatay ile dikey doğrular da birbirine diktir ve dikeyin eğimi tanımsız olduğu için çarpım kuralına zorlanmaz. Doğru denklemini kullanırken noktanın denklemi sağlayıp sağlamadığını yerine koyarak kontrol et.',
+ why:{question:'Uzaklık formülünde neden farkların kareleri toplanır?',body:'A(x₁,y₁) ve B(x₂,y₂) noktaları arasında yatay fark x₂−x₁, düşey fark y₂−y₁ olur. Bu iki fark dik kenardır. Pisagor hipotenüsün karesini farkların kareleri toplamı yapar; karekök alındığında uzaklık bulunur.'},
+ concepts:[
+ {term:'Koordinat ve bölge',body:'(x,y) sırası değişirse nokta genellikle değişir. Eksen üzerindeki noktanın bir koordinatı 0’dır. Orijin (0,0) her iki eksenin kesişimidir.'},
+ {term:'Uzaklık ve orta nokta',body:'Uzaklık karekök[(x₂−x₁)²+(y₂−y₁)²]. Orta nokta ((x₁+x₂)/2,(y₁+y₂)/2). Koordinatları karıştırmadan ayrı işle.'},
+ {term:'Eğim',body:'m=(y₂−y₁)/(x₂−x₁). Yatay doğru m=0; dikey doğru için payda 0, eğim tanımsızdır. “Sıfır eğim” ile “tanımsız eğim” farklıdır.'},
+ {term:'Doğru denklemi',body:'y=mx+n biçiminde m eğim, n y eksenini kestiği değerdir. Bir noktadan geçen doğru için y−y₁=m(x−x₁). x=a dikey doğru bu biçimde yazılamaz.'},
+ ],
+ quickFacts:['Koordinat sırası (x,y).','Orijin (0,0).','Uzaklık Pisagor’dan çıkar.','Orta nokta iki koordinatın ayrı ortalamasıdır.','Yatay eğim 0, dikey eğim tanımsız.','Eğimleri eşit farklı doğrular paraleldir.'],
+ method:{title:'Koordinat sorusunu hangi sırayla çözerim?',intro:'Önce verilen noktaları ve istenen niceliği ayrı yaz.',checks:[
+ {question:'Uzaklık veya orta nokta mı?',yes:'x ve y koordinatlarını ayrı sütunda işle.',no:'Eğim veya doğru denklemini belirle.'},
+ {question:'İki noktanın x değerleri aynı mı?',yes:'Doğru dikeydir; eğim tanımsız, x=a.',no:'Δy/Δx hesaplanabilir.'},
+ {question:'Denklem bulundu mu?',yes:'Verilen noktayı yerine koyarak doğrula.',no:'Eğim ve bir noktadan y−y₁=m(x−x₁) kur.'},
+ ],takeaway:'Farkı hangi yönde aldıysan x ve y payında aynı yönü koru.'},
+ formula:{title:'Uzaklık, orta nokta, eğim',latex:'d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2},\\qquad m=\\frac{y_2-y_1}{x_2-x_1}',meaning:'Uzaklık farkların karelerinden; eğim y değişiminin x değişimine oranından gelir.',variables:[{symbol:'d',meaning:'İki nokta arası uzaklık'},{symbol:'m',meaning:'Doğrunun eğimi'}]},
+ examples:[
+ e(1,'Bölgeyi belirle','(−3,4) noktası hangi bölgededir?',[['İşaretleri oku','x negatif, y pozitif.'],['Bölgeyi seç','İkinci bölge.']],'II. bölge.','Önce x sonra y okunur.'),
+ e(1,'Yatay uzaklık','A(2,1), B(7,1) arasındaki uzaklık?',[['y eşit','Yalnız yatay fark var.'],['Çıkar','|7−2|=5.']],'5 birim.','Aynı yatay çizgide mutlak x farkı yeter.'),
+ e(2,'Orta nokta','A(2,4) ve B(8,10) orta noktası?',[['x ortalaması','(2+8)/2=5.'],['y ortalaması','(4+10)/2=7.']],'(5,7).','Koordinatlar ayrı ortalanır.'),
+ e(2,'Eğim hesapla','A(1,2), B(3,8) doğrusunun eğimi?',[['Farklar','Δy=6, Δx=2.'],['Böl','m=6/2=3.']],'3.','Δy/Δx sırasını ters çevirme.'),
+ e(3,'Uzaklık formülü','A(1,1), B(4,5) arasındaki uzaklık?',[['Farkları bul','Δx=3, Δy=4.'],['Pisagor','d=√(3²+4²)=5.']],'5 birim.','3-4-5 dik üçgeni görülür.'),
+ e(3,'Dikey ve yatay doğruları ayır','A(2,3), B(2,8) doğrusu nasıl yazılır?',[['x değerlerine bak','İki noktada da x=2.'],['Denklem','Doğru x=2; eğimi tanımsız.']],'x=2.','Dikey doğru y=2 değildir.'),
+ e(4,'Noktadan doğru denklemi','Eğimi 2 olan ve (1,3)’ten geçen doğru denklemi?',[['Nokta-eğim bağıntısı','y−3=2(x−1).'],['Düzenle','y=2x+1.']],'y=2x+1.','(1,3) yerine konunca 3=3.'),
+ e(4,'Paralelliği gör','y=3x+1 ile y=3x−4 doğruları paralel mi?',[['Eğimleri oku','İkisinin eğimi 3.'],['Kesişimi ayır','Sabit terimler farklı olduğundan ayrı ve paralel.']],'Evet.','Aynı eğim aynı doğru da olabilir; sabit terimi kontrol et.'),
+ e(5,'Eğimle dikliği denetle','Eğimleri 2 ve −1/2 olan iki doğru dik midir?',[['Çarp','2×(−1/2)=−1.'],['Sonuç','İki dikey olmayan doğru diktir.']],'Evet.','Yatay-dikey çifti özel durumdur.'),
+ e(5,'Eksik koordinatı bul','A(1,2), B(5,k) noktaları arası uzaklık 5 ise k kaç olabilir?',[['Uzaklık eşitliği','25=(5−1)²+(k−2)².'],['Kareyi ayır','(k−2)²=9.'],['İki çözümü al','k−2=±3 ⇒ k=5 veya −1.']],'5 veya −1.','Kareden iki işaret doğar.'),
+ e(5,'Eksen kesişimini denkleme bağla','y=−2x+6 doğrusunun x eksenini kestiği nokta nedir?',[['Eksen koşulu','x eksenindeki her noktada y=0.'],['Denklemi çöz','0=−2x+6 ⇒ x=3.'],['Noktayı yaz','Kesişim (3,0) olur.']],'(3,0).','x ekseni kesişiminde y=0, y ekseni kesişiminde x=0 alınır.'),
+ e(4,'Negatif eğimi yorumla','A(1,5) ile B(4,−1) arasındaki doğrunun eğimi kaçtır?',[['Y farkı','−1−5=−6.'],['x farkı','4−1=3.'],['Böl','m=−6/3=−2.']],'−2.','Sağa giderken y azalıyorsa eğim negatiftir.'),
+ ],
+ traps:[{title:'Sıfır eğim ile tanımsızı karıştırma',wrong:'Dikey doğrunun eğimi 0’dır.',right:'Dikeyde Δx=0 olduğundan eğim tanımsızdır; yatayda eğim 0’dır.',body:'Paydanın sıfır olup olmadığını kontrol et.'},{title:'Koordinat farklarının yönünü değiştirme',wrong:'Δy=y₂−y₁, Δx=x₁−x₂.',right:'Her iki farkı aynı nokta sırasıyla al.',body:'Yalnız birinin işaretini çevirirsen eğim ters işaretli çıkar.'}],
+ checkpoints:[
+ {prompt:'(4,−2) hangi bölgededir?',hint:'x pozitif, y negatif.',answer:'IV. bölge.'},
+ {prompt:'A(−2,3), B(4,3) uzaklığı kaçtır?',hint:'Yatay doğru.',answer:'|4−(−2)|=6.'},
+ {prompt:'A(0,0), B(6,8) uzaklığı kaçtır?',hint:'6-8-10 üçgeni.',answer:'√(36+64)=10.'},
+ {prompt:'A(2,−1), B(6,7) orta noktası?',hint:'Koordinatları ayrı ortala.',answer:'(4,3).'},
+ {prompt:'(0,5) noktasından geçen eğimi −2 olan doğrunun denklemi? Noktayı yerine koyarak kontrol et.',hint:'y=mx+n, x=0 iken y=5.',answer:'y=−2x+5. (0,5) denklemi sağlar.'},
+ {prompt:'y=3x−9 doğrusunun x eksenini kestiği noktayı ve y eksenini kestiği noktayı ayrı bul. İki eksenin sıfır koordinatını karıştırma.',hint:'x ekseninde y=0; y ekseninde x=0.',answer:'y=0 iken x=3: (3,0). x=0 iken y=−9: (0,−9).'},
+ ],
+ simulation:{title:'İki nokta arası mesafe',passage:'Koordinat düzleminde A(−1,2) ve B(2,6) noktaları işaretlenmiştir.',question:'AB uzunluğu kaç birimdir?',options:[
+ {text:'3',explanation:'Yalnız x farkıdır.'},{text:'4',explanation:'Yalnız y farkıdır.'},{text:'5',explanation:'Δx=3, Δy=4; d=√(9+16)=5.'},{text:'7',explanation:'Farkları toplayarak Öklid uzaklığını kaçırır.'},{text:'25',explanation:'Uzaklığın karesidir, karekök alınmalıdır.'}],answer_index:2,stem_analysis:'Yatay ve düşey farklar dik kenarlardır.',critical_point:'3-4-5 dik üçgeni.',takeaway:'Uzaklık 5 birim.'},
+ simulations:[{title:'Doğrunun eğimi',passage:'Bir doğru A(1,−2) ve B(5,4) noktalarından geçmektedir.',question:'Bu doğrunun eğimi kaçtır?',options:[
+ {text:'2/3',explanation:'Δx/Δy alır; oranı ters çevirir.'},{text:'1',explanation:'Farkları eşit sanır.'},{text:'3/2',explanation:'Δy=6, Δx=4; 6/4=3/2.'},{text:'2',explanation:'Yalnız koordinatları çıkarıp bölme hatası yapar.'},{text:'6',explanation:'Yalnız y farkıdır.'}],answer_index:2,stem_analysis:'Eğim y değişimi/x değişimidir.',critical_point:'Farklarda aynı nokta sırasını kullan.',takeaway:'Eğim 3/2.'}],
+ quizzes:[
+ {question:'(−2,−3) hangi bölgededir?',options:['I','II','III','IV'],answer_index:2,explanation:'İki koordinat negatifse III. bölge.',purpose:'concept'},
+ {question:'Yatay doğrunun eğimi?',options:['0','1','−1','Tanımsız'],answer_index:0,explanation:'y değişimi 0’dır.',purpose:'concept'},
+ {question:'Dikey doğrunun eğimi?',options:['0','1','−1','Tanımsız'],answer_index:3,explanation:'x değişimi 0 olduğundan bölme tanımsız.',purpose:'reason'},
+ {question:'(0,0) ile (3,4) uzaklığı?',options:['3','4','5','7'],answer_index:2,explanation:'√(9+16)=5.',purpose:'apply'},
+ {question:'(2,4) ve (6,8) orta noktası?',options:['(4,6)','(8,12)','(2,2)','(6,4)'],answer_index:0,explanation:'((2+6)/2,(4+8)/2)=(4,6).',purpose:'apply'},
+ ],
+ finalFacts:['Koordinat sırası x,y.','Uzaklık Pisagor’dan gelir.','Orta nokta koordinatları ayrı ortalanır.','Eğim Δy/Δx.','Yatay eğim 0, dikey eğim tanımsız.','Denklemi bulunan doğruyu verilen noktayla geri denetle.'],
+ next:{body:'Geometri başlıklarını tamamladın; sözel akıl yürütme için Türkçe notlarına geç.',topics:['Türkçe > Sözcükte Anlam']},
+})

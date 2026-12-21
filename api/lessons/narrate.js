@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 import { getTtsProvider } from '../_lib/tts/index.js'
 import { lessonBySlug } from '../../src/content/lessons/index.js'
 import { buildNarrationItems, isNarrationEnabled } from '../../src/lib/lessonNarration.js'
@@ -17,7 +18,7 @@ const TIMEOUT_MS = 55_000
  * `public/lesson-assets/narration/` altına yazıldığında öğrenci doğrudan o
  * dosyayı çalar ve buraya hiç uğramaz.
  */
-export default async function handler(req, res) {
+export async function legacyHandler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET')
     return sendError(res, 405, 'method_not_allowed', 'Bu istek desteklenmiyor.')
@@ -84,3 +85,5 @@ function scalar(value) {
 function sendError(res, status, code, message) {
   return res.status(status).json({ error: { code, message } })
 }
+
+export default guardedModuleHandler('narration', legacyHandler)

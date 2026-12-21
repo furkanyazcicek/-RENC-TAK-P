@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Mutlak değer uzaklıktır</title><desc id="desc">Eksi üç ile üç sayıları sıfıra üçer birim uzaklıktadır.</desc>
+  <rect width="720" height="360" fill="#fff"/>
+  <path d="M112 225h496m-496 0 12-6v12zm496 0-12-6v12z" fill="none" stroke="#526071" stroke-width="2.5"/>
+  <path d="M230 225h260" fill="none" stroke="#d7dfed" stroke-width="7"/>
+  <circle cx="230" cy="225" r="7" fill="#4d65a1"/><circle cx="360" cy="225" r="7" fill="#263248"/><circle cx="490" cy="225" r="7" fill="#4d65a1"/>
+  <path d="M230 176q65-60 130 0m0 0q65-60 130 0" fill="none" stroke="#4d65a1" stroke-width="3"/>
+  <g font-family="Inter,Arial,sans-serif" text-anchor="middle" fill="#263248">
+    <text x="230" y="263" font-size="23">−3</text><text x="360" y="263" font-size="23">0</text><text x="490" y="263" font-size="23">3</text>
+    <text x="295" y="129" font-size="21" fill="#4d65a1">3 birim</text><text x="425" y="129" font-size="21" fill="#4d65a1">3 birim</text>
+    <text x="360" y="67" font-size="27" font-weight="700">|−3| = |3| = 3</text>
+  </g>
+</svg>

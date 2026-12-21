@@ -29,9 +29,14 @@ export default function LessonMasthead({
   narrationReady,
   onStartVoice,
 }) {
-  const breadcrumb = [subjectName, examType, topicName].filter(Boolean).join(' · ')
+  const workbook = String(examType).toUpperCase() === 'KPSS'
+  const breadcrumb = (workbook ? [examType, subjectName] : [subjectName, examType, topicName]).filter(Boolean).join(' · ')
   const figureCount = document.sections.reduce(
     (total, section) => total + section.blocks.filter((block) => block.type === 'figure').length,
+    0
+  )
+  const workedExampleCount = document.sections.reduce(
+    (total, section) => total + section.blocks.filter((block) => block.type === 'worked_example').length,
     0
   )
   const foundation = lesson.learning_mode === 'foundation' || lesson.learningMode === 'foundation'
@@ -52,12 +57,14 @@ export default function LessonMasthead({
             <p className={`m-0 mt-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] ${foundation ? 'text-aqua-700' : 'text-brand-700'}`}>
               {goldStandard
                 ? goldStandardEtiketi
-                : foundation
-                  ? '1. aşama · temel öğrenme notu'
-                  : '2. aşama · etkileşimli pekiştirme notu'}
+                : workbook
+                  ? 'Konu anlatımı'
+                  : foundation
+                  ? 'Temel konu anlatımı'
+                  : 'Konu anlatımı · örnekler · alıştırmalar'}
             </p>
 
-            <h1 className="m-0 mt-2 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[2.5rem]">
+            <h1 className="lesson-masthead-title m-0 mt-2 font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-[2.5rem]">
               <Inline text={lesson.title} />
             </h1>
 
@@ -67,10 +74,16 @@ export default function LessonMasthead({
               </p>
             )}
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line pt-4 text-[0.875rem] text-ink/50">
+            <div className="lesson-masthead-meta mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line pt-4 text-[0.875rem] text-ink/50">
               <span>{document.estimated_minutes} dakikalık ders</span>
               <span className="text-ink/20" aria-hidden="true">·</span>
               <span>{document.sections.length} bölüm</span>
+              {workedExampleCount > 0 && (
+                <>
+                  <span className="text-ink/20" aria-hidden="true">·</span>
+                  <span>{workedExampleCount} çözümlü örnek</span>
+                </>
+              )}
               {figureCount > 0 && (
                 <>
                   <span className="text-ink/20" aria-hidden="true">·</span>

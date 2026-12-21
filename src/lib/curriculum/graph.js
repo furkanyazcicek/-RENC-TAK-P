@@ -819,12 +819,12 @@ const KPSS = {
       rep: 'yüksek',
     }),
     t('Yasama', ['Temel Hak ve Ödevler'], 5, 4, { d: 3, rep: 'yüksek' }),
-    t('Yürütme (Cumhurbaşkanı ve Bakanlar Kurulu)', ['Yasama'], 5, 4, {
+    t('Yürütme (Cumhurbaşkanı)', ['Yasama'], 5, 4, {
       d: 3,
       rep: 'yüksek',
-      alias: ['Yürütme'],
+      alias: ['Yürütme', 'Yürütme (Cumhurbaşkanı ve Bakanlar Kurulu)'],
     }),
-    t('Yargı', ['Yürütme (Cumhurbaşkanı ve Bakanlar Kurulu)'], 5, 4, { d: 3, rep: 'yüksek' }),
+    t('Yargı', ['Yürütme (Cumhurbaşkanı)'], 5, 4, { d: 3, rep: 'yüksek' }),
     t('İdare Hukukuna Giriş ve Türk İdari Teşkilatı', ['Yargı'], 4, 3, {
       d: 3,
       rep: 'yüksek',

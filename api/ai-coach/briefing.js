@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 /**
  * GET /api/ai-coach/briefing
  *
@@ -24,7 +25,7 @@ export async function loadModernBriefingIfEnabled(rollout, load) {
   return load()
 }
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET')
     return sendError(res, 405, 'invalid_request')
@@ -296,3 +297,5 @@ function buildSuggestion(facts) {
     hint: 'Yeni bir çalışma veya deneme kaydı eklediğinde rehber yeniden hesaplanır.',
   }
 }
+
+export default guardedModuleHandler('aiCoach', handler)

@@ -1,3 +1,4 @@
+import { moduleForPath, studentModuleEnabled } from './productScope.js'
 import {
   BookOpenText,
   CalendarCheck2,
@@ -28,21 +29,13 @@ import {
  * "Menü" çekmecesine düşer.
  */
 
-export const STUDENT_NAV = [
+export const ALL_STUDENT_NAV = [
   // Anasayfa kasten ilk sırada: öğrenci girişte grafik duvarına değil,
   // "bugün ne yapmalıyım" sorusunun yanıtına düşer. Grafikler /analiz'de.
   { to: '/anasayfa', label: 'Anasayfa', short: 'Anasayfa', Icon: House, tone: 'coral', primary: true },
-  // Soru Çöz bilinçli olarak Analiz'den önce ve alt çubukta: öğrencinin
-  // GÜN İÇİNDE en sık ihtiyaç duyduğu şey "şu soruda takıldım". Grafik
-  // haftada bir bakılır, takıldığı soru her akşam vardır.
   { to: '/soru-coz', label: 'AI Soru Çöz', short: 'Soru Çöz', Icon: ScanSearch, tone: 'sky', primary: true },
   { to: '/ai-koc', label: 'AI Koç', short: 'AI Koç', Icon: WandSparkles, tone: 'amber', primary: true },
   { to: '/analiz', label: 'Analiz', short: 'Analiz', Icon: ChartNoAxesCombined, tone: 'teal', primary: true },
-  // NOT: Mobil alt çubuk yalnızca İLK 4 `primary` öğeyi gösterir (bkz.
-  // MobileNav). Soru Çöz eklenince Günlük Takip çubuktan "Menü"
-  // çekmecesine indi; Anasayfa'daki hızlı işlemler kartından tek
-  // dokunuşla açılmaya devam ediyor. Çubuğa geri almak isterseniz
-  // buradaki `primary: true` değerlerini yer değiştirin.
   {
     to: '/gunluk-takip',
     label: 'Günlük Çalışma Takibi',
@@ -50,15 +43,20 @@ export const STUDENT_NAV = [
     Icon: CalendarCheck2,
     tone: 'sage',
   },
-  // Canlı Dersler bilinçli olarak `primary` DEĞİL: mobil alt çubuk yalnız
-  // ilk dört primary öğeyi gösteriyor ve oradaki dördü (Anasayfa, Soru Çöz,
-  // AI Koç, Analiz) günlük kullanımda daha sık. Yaklaşan veya devam eden
-  // ders olduğunda katılım düğmesi Anasayfa'nın en üstünde görünür, yani
-  // öğrenci dersi menüde aramak zorunda kalmaz.
   { to: '/canli-dersler', sectionPaths: ['/canli-ders'], label: 'Canlı Derslerim', short: 'Canlı Ders', Icon: RadioTower, tone: 'rose' },
   { to: '/denemeler', label: 'Denemeler', short: 'Deneme', Icon: Crosshair, tone: 'orange' },
   { to: '/odevler', label: 'Ödevler', short: 'Ödev', Icon: ClipboardCheck, tone: 'mint' },
-  { to: '/kutuphane', label: 'Ders Kütüphanesi', short: 'Kütüphane', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/kutuphane', label: 'Kütüphane', short: 'Kütüphane', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/kutuphane/notlar', label: 'Ders Kütüphanesi', short: 'Dersler', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/kutuphane/sorular', label: 'Soru Kütüphanesi', short: 'Testler', Icon: CircleHelp, tone: 'sky' },
+  { to: '/tarih-atlasi', label: 'Tarih Atlası', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/osmanli-padisahlari', label: 'Osmanlı Padişahları', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/geometri-pilot', label: 'Geometri Pilotu', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/kimya-atlasi', label: 'Kimya Atlası', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/fizik-atlasi', label: 'Fizik Atlası', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/biyoloji-atlasi', label: 'Biyoloji Atlası', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/cografya-atlasi', label: 'Coğrafya Atlası', Icon: BookOpenText, tone: 'indigo' },
+  { to: '/deneyim', label: 'Etkileşimli Deneyim', Icon: BookOpenText, tone: 'indigo' },
   { to: '/defterim', label: 'Defterim', short: 'Defterim', Icon: NotebookPen, tone: 'sage' },
   // Diller arama ve rota erişimi için bu kaynakta ayrı kalır; menü
   // sunumunda `navGroup` ile tek bir "Diller" açılır başlığında toplanır.
@@ -71,6 +69,21 @@ export const STUDENT_NAV = [
   { to: '/sorular', label: 'Sorunlu Sorular', short: 'Sorular', Icon: CircleHelp, tone: 'raspberry' },
   { to: '/mesajlar', label: 'Mesajlar', short: 'Mesaj', Icon: MessageSquareText, tone: 'aqua' },
 ]
+
+const STUDENT_CORE_PATHS = ['/anasayfa', '/gunluk-takip', '/analiz', '/sorular', '/defterim']
+const studentCore = STUDENT_CORE_PATHS.map(to => ({
+  ...ALL_STUDENT_NAV.find(item => item.to === to),
+  primary: true,
+  ...(to === '/analiz' ? { sectionPaths: ['/denemeler'] } : {}),
+}))
+
+// Tek modülün kapsamı açıldığında, mevcut çekirdek sırasını değiştirmeden
+// gezinmeye ikincil öğe olarak eklenir. Denemeler Analiz altında kalır.
+export const STUDENT_NAV = [
+  ...studentCore,
+  ...ALL_STUDENT_NAV.filter(item => !STUDENT_CORE_PATHS.includes(item.to) && item.to !== '/denemeler')
+    .map(item => ({ ...item, primary: false })),
+].filter(item => studentModuleEnabled(moduleForPath(item.to)))
 
 export const TEACHER_NAV = [
   { to: '/ogretmen', label: 'Öğrencilerim', short: 'Öğrenci', Icon: Users, tone: 'teal', primary: true },
@@ -114,6 +127,11 @@ export function activeNavPath(items, pathname) {
 /** Menüleri masaüstü sidebar ve mobil çekmecede aynı bölümlere ayırır. */
 export function groupNavItems(items, role) {
   if (role === 'parent') return [{ label: 'Takip', items }]
+  if (role === 'student') {
+    const core = items.filter(item => STUDENT_CORE_PATHS.includes(item.to))
+    const extra = items.filter(item => !STUDENT_CORE_PATHS.includes(item.to))
+    return [{ label: 'Çalışma alanı', items: core }, ...(extra.length ? [{ label: 'Diğer araçlar', items: extra }] : [])]
+  }
 
   const sections = role === 'teacher'
     ? [

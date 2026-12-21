@@ -3,30 +3,31 @@ import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import { homePathForRole } from './lib/navigation'
 import { isProductCapture } from './lib/productCapture'
+import ModuleBoundary from './components/ModuleBoundary'
 import { isLessonPreview } from './lib/liveLesson/preview'
-import LandingPage from './pages/LandingPage'
-import Login from './pages/Login'
-import Register from './pages/Register';
-import UpdatePassword from './pages/UpdatePassword';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import ParentDashboard from './pages/ParentDashboard';
-import TeacherDashboard from './pages/TeacherDashboard'
-import StudentDetail from './pages/StudentDetail'
-import Home from './pages/Home'
-import Profile from './pages/Profile'
-import Analytics from './pages/Analytics'
-import DailyTracking from './pages/DailyTracking'
-import Homeworks from './pages/Homeworks'
-import MockExams from './pages/MockExams'
-import Questions from './pages/Questions'
-import Messages from './pages/Messages'
-import Library from './pages/Library'
-import LibraryGateway from './pages/LibraryGateway'
-import AICoach from './pages/AICoach'
-import AISolve from './pages/AISolve'
-import AISolveHistory from './pages/AISolveHistory'
-import LessonReader from './components/lessons/LessonReader'
-import LessonPreview from './pages/LessonPreview'
+const LandingPage = lazy(() => import('./pages/LandingPage'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const UpdatePassword = lazy(() => import('./pages/UpdatePassword'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
+const ParentDashboard = lazy(() => import('./pages/ParentDashboard'))
+const TeacherDashboard = lazy(() => import('./pages/TeacherDashboard'))
+const StudentDetail = lazy(() => import('./pages/StudentDetail'))
+const Home = lazy(() => import('./pages/Home'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Analytics = lazy(() => import('./pages/Analytics'))
+const DailyTracking = lazy(() => import('./pages/DailyTracking'))
+const Homeworks = lazy(() => import('./pages/Homeworks'))
+const MockExams = lazy(() => import('./pages/MockExams'))
+const Questions = lazy(() => import('./pages/Questions'))
+const Messages = lazy(() => import('./pages/Messages'))
+const Library = lazy(() => import('./pages/Library'))
+const LibraryGateway = lazy(() => import('./pages/LibraryGateway'))
+const AICoach = lazy(() => import('./pages/AICoach'))
+const AISolve = lazy(() => import('./pages/AISolve'))
+const AISolveHistory = lazy(() => import('./pages/AISolveHistory'))
+const LessonReader = lazy(() => import('./components/lessons/LessonReader'))
+const LessonPreview = lazy(() => import('./pages/LessonPreview'))
 
 import { PageLoader } from './components/ui'
 import { StudentTheme } from './components/ui/studentTheme'
@@ -117,6 +118,7 @@ const TeacherInvitePage = lazy(() => import('./pages/liveLesson/TeacherInvitePag
 const QuestionBankReview = lazy(() => import('./pages/QuestionBankReview'))
 
 /** Kişisel defter yalnız açıldığında yüklenir. */
+const PrivateLessons = lazy(() => import('./pages/PrivateLessons'))
 const Defterim = lazy(() => import('./pages/Defterim'))
 
 /**
@@ -131,6 +133,7 @@ const TopicTestResult = lazy(() => import('./pages/TopicTestResult'))
 
 /** Giriş gerektirmeyen, yalnız sentetik verilerle çalışan ürün deneyimi. */
 const ExperienceRoutes = lazy(() => import('./pages/experience/ExperienceRoutes'))
+const CommunityDesignPreview = import.meta.env.DEV ? lazy(() => import('./pages/community/CommunityDesignPreview')) : null
 
 /** Tarih haritası ve MapLibre motoru da yalnız atlas açıldığında indirilir. */
 const TarihAtlasi = lazy(() => import('./pages/TarihAtlasi'))
@@ -172,9 +175,10 @@ export default function App() {
   const { session, role, loading } = useAuth()
 
   return (
-    <Routes>
+    <ModuleBoundary><Suspense fallback={<FullPageLoader />}><Routes>
       <Route path="/defterim/:defterId?" element={<ProtectedRoute allow={['student', 'teacher']}><Suspense fallback={<FullPageLoader />}><Defterim /></Suspense></ProtectedRoute>} />
       {import.meta.env.DEV && <Route path="/defterim-onizleme/:defterId?" element={<Suspense fallback={<FullPageLoader />}><Defterim preview /></Suspense>} />}
+      {import.meta.env.DEV && <Route path="/topluluk-onizleme" element={<CommunityDesignPreview />} />}
       <Route
         path="/"
         element={
@@ -401,7 +405,7 @@ export default function App() {
         }
       />
       <Route
-        path="/denemeler"
+        path="/analiz/denemeler"
         element={
           <ProtectedRoute allow="student">
             <MockExams />
@@ -416,6 +420,8 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+      <Route path="/denemeler" element={<Navigate to="/analiz/denemeler" replace />} />
+      <Route path="/ozel-ders" element={<ProtectedRoute allow="student"><PrivateLessons /></ProtectedRoute>} />
       {/* AI Koç — ilk sürümde yalnızca öğrenci deneyimi (sunucu tarafında da
           `role !== 'student'` reddedilir, bkz. api/_lib/auth.js) */}
       <Route
@@ -582,6 +588,6 @@ export default function App() {
       <Route path="/notlar/test/:topicSlug/:testId" element={<LegacyTestRedirect />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    </Routes></Suspense></ModuleBoundary>
   )
 }

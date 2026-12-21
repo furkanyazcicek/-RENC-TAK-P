@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 /**
  * POST /api/ai-coach/chat
  *
@@ -75,7 +76,7 @@ const LEGACY_CONTEXT_TOOLS = new Set([
   'complete_study_task',
 ])
 
-export default async function handler(req, res) {
+export async function legacyHandler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     return res.status(405).json({ error: { code: 'invalid_request', message: userMessage('invalid_request') } })
@@ -452,3 +453,5 @@ async function loadHistory(supabase, conversation) {
 
   return ordered
 }
+
+export default guardedModuleHandler('aiCoach', legacyHandler)

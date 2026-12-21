@@ -8,6 +8,7 @@ import Avatar from './Avatar'
 import Badge from './Badge'
 import Logo from './Logo'
 import SoftIcon from './SoftIcon'
+import { sidebarGlyphFor } from './SidebarGlyphs'
 import UnreadBadge from './UnreadBadge'
 import { captureStudentProfile, isProductCapture } from '../../lib/productCapture'
 
@@ -90,6 +91,8 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
             </div>
             <ul className="flex flex-col gap-0.5">
               {group.items.map(({ id, to, label, Icon, mark, tone, children }) => {
+                const SidebarIcon = sidebarGlyphFor(to, id, Icon)
+
                 if (children) {
                   const childActive = children.some((child) => activePath === child.to)
                   const isOpen = Boolean(openGroups[id])
@@ -109,7 +112,7 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
                           childActive ? 'panel-nav-active font-extrabold' : 'font-bold'
                         )}
                       >
-                        <SoftIcon icon={Icon} tone={tone} size="sm" active={childActive} />
+                        <SoftIcon icon={SidebarIcon} tone={tone} size="sm" active={childActive} />
                         <span className={collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate text-left'}>{label}</span>
                         {!collapsed && (
                           <ChevronDown
@@ -165,7 +168,7 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
                       )}
                     >
                       <span className="relative shrink-0">
-                        <SoftIcon icon={Icon} mark={mark} tone={tone} size="sm" active={active} />
+                        <SoftIcon icon={SidebarIcon} mark={mark} tone={tone} size="sm" active={active} />
                         {showsUnread && <UnreadBadge count={unreadMessageCount} />}
                       </span>
                       <span className={collapsed ? 'sr-only' : 'truncate'}>{label}</span>

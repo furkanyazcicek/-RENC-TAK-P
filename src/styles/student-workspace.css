@@ -226,3 +226,9 @@
   .study-plot--line { --axis-width: 1.4rem; margin-inline: -0.22rem; }
   .study-plot-label { padding-inline: 0.12rem; }
 }
+
+/* Aşama 1: çalışma grafiği ilk odak; Koç alanı boş sütun bırakmaz. */
+.study-main-grid--tracking { grid-template-areas: "activity" "pending"; }
+@media (min-width: 48rem) {
+  .study-main-grid--tracking { grid-template-areas: "activity pending"; grid-template-rows: auto; align-items: start; }
+}

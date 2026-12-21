@@ -358,7 +358,6 @@ export function createLgsHistoryLesson(config) {
     id: `${slug}-uygulama`,
     kind: 'practice',
     title: 'Öğrendiğini uygula',
-    lead: 'Şimdi bilgiyi bir durumun içinde çalıştır. Tarihi değil, tarihin arkasındaki gerekçeyi yakala.',
     blocks: [
       ...workedExamples.map((example, index) => ({
         id: blockId(slug, 'uygulama', `cozum-${index + 1}`),
@@ -398,7 +397,7 @@ export function createLgsHistoryLesson(config) {
     id: `${slug}-sinav`,
     kind: 'practice',
     title: 'LGS’de bu konu nasıl ölçülüyor?',
-    lead: 'Aşağıdaki uygulama DRKOÇ için özgün yazılmıştır; çıkmış soru kopyası değildir. Amaç soruyu ezberlemek değil, soru mantığını görmektir.',
+    lead: 'Özgün soru; çıkmış soru değildir.',
     blocks: [
       {
         id: blockId(slug, 'sinav', 'olcum'),
@@ -440,7 +439,6 @@ export function createLgsHistoryLesson(config) {
     id: `${slug}-kapanis`,
     kind: 'close',
     title: 'Son kontrol',
-    lead: 'Soru çözmeye geçmeden önce aşağıdaki ilişkileri kendi cümlenle kurabildiğinden emin ol.',
     blocks: [
       {
         id: blockId(slug, 'kapanis', 'donem'),

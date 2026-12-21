@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" role="img" aria-labelledby="title desc">
+  <title id="title">Döngüsel hane makinesi</title>
+  <desc id="desc">abc sayısı makineye girer, rakamlar bir basamak sola döndürülerek bca ve ardından cab sayıları oluşturulur.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="#475569"/></marker>
+    <style>
+      .machine{fill:#f8fafc;stroke:#334155;stroke-width:3}.screen{fill:#fff;stroke:#635bdb;stroke-width:3}.label{font:600 18px Arial,sans-serif;fill:#475569}.value{font:700 40px Arial,sans-serif;fill:#172033}.digit-a{fill:#e0e7ff}.digit-b{fill:#dcfce7}.digit-c{fill:#ffedd5}.digit{font:700 34px Arial,sans-serif;fill:#172033}.arrow{stroke:#475569;stroke-width:4;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="25" y="70" width="235" height="210" rx="26" class="machine"/>
+  <text x="142" y="108" text-anchor="middle" class="label">giriş</text>
+  <rect x="58" y="135" width="54" height="70" rx="13" class="digit-a"/><text x="85" y="181" text-anchor="middle" class="digit">a</text>
+  <rect x="115" y="135" width="54" height="70" rx="13" class="digit-b"/><text x="142" y="181" text-anchor="middle" class="digit">b</text>
+  <rect x="172" y="135" width="54" height="70" rx="13" class="digit-c"/><text x="199" y="181" text-anchor="middle" class="digit">c</text>
+  <text x="142" y="248" text-anchor="middle" class="label">abc</text>
+
+  <line x1="263" y1="175" x2="349" y2="175" class="arrow"/>
+  <text x="306" y="151" text-anchor="middle" class="label">sola döndür</text>
+
+  <rect x="354" y="70" width="235" height="210" rx="26" class="machine"/>
+  <text x="471" y="108" text-anchor="middle" class="label">1. çıktı</text>
+  <rect x="387" y="135" width="54" height="70" rx="13" class="digit-b"/><text x="414" y="181" text-anchor="middle" class="digit">b</text>
+  <rect x="444" y="135" width="54" height="70" rx="13" class="digit-c"/><text x="471" y="181" text-anchor="middle" class="digit">c</text>
+  <rect x="501" y="135" width="54" height="70" rx="13" class="digit-a"/><text x="528" y="181" text-anchor="middle" class="digit">a</text>
+  <text x="471" y="248" text-anchor="middle" class="label">bca</text>
+
+  <line x1="592" y1="175" x2="678" y2="175" class="arrow"/>
+  <text x="635" y="151" text-anchor="middle" class="label">sola döndür</text>
+
+  <rect x="683" y="70" width="252" height="210" rx="26" class="machine"/>
+  <text x="809" y="108" text-anchor="middle" class="label">2. çıktı</text>
+  <rect x="716" y="135" width="54" height="70" rx="13" class="digit-c"/><text x="743" y="181" text-anchor="middle" class="digit">c</text>
+  <rect x="773" y="135" width="54" height="70" rx="13" class="digit-a"/><text x="800" y="181" text-anchor="middle" class="digit">a</text>
+  <rect x="830" y="135" width="54" height="70" rx="13" class="digit-b"/><text x="857" y="181" text-anchor="middle" class="digit">b</text>
+  <text x="809" y="248" text-anchor="middle" class="label">cab</text>
+</svg>

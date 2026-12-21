@@ -184,8 +184,7 @@ export default function PrivacyPolicy() {
               altyapı.
             </li>
             <li>
-              <span className="font-semibold text-ink">OpenAI</span> — yalnızca AI Koç özelliği
-              için. Ayrıntısı aşağıda.
+              <span className="font-semibold text-ink">OpenAI</span> — geçmiş AI Koç özelliğinin sağlayıcısıdır. İlk öğrenci sürümünde yapay zekâ servisleri kapalıdır.
             </li>
             <li>
               <span className="font-semibold text-ink">Tarayıcı bildirim servisleri</span> — bildirim
@@ -201,18 +200,13 @@ export default function PrivacyPolicy() {
 
         <Section id="ai" title="AI Koç ve yapay zekâ">
           <p>
-            AI Koç kullandığınızda, size anlamlı cevap verebilmesi için çalışma durumunuzun bir
-            özeti OpenAI'ın sunucularına gönderilir. Bu özet; son haftalardaki çalışma süreniz,
-            çözdüğünüz soru sayıları, deneme netleriniz ve varsa hedef sınavınız gibi bilgileri
-            içerir.
+            İlk öğrenci sürümünde AI Koç, AI Soru Çöz ve harici yapay zekâ servisleri
+            kullanıma kapalıdır. Akademik analizler mevcut çalışma ve sınav kayıtlarının
+            matematiksel ve istatistiksel hesaplamalarıyla yapılır.
           </p>
           <p>
-            Tüm veritabanınız her mesajda gönderilmez. Gönderilen şey sınırlı ve özetlenmiş bir
-            durum raporudur; koçun daha fazlasına ihtiyacı olursa ilgili kaydı ayrıca ister.
-          </p>
-          <p>
-            Bu özelliği kullanmak zorunda değilsiniz. AI Koç sekmesini hiç açmazsanız verileriniz
-            OpenAI'a gönderilmez.
+            Önceki AI Koç sohbetleri ve soru çözüm kayıtları silinmez. Gelecekte bu özellikler
+            yeniden açılırsa veri işleme koşulları ve sağlayıcılar ayrıca güncellenecektir.
           </p>
         </Section>
 

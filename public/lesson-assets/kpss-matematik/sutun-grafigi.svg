@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Örnek sütun grafiği</title><desc id="desc">Öğrenci sayısı A grubunda dört, B grubunda sekiz, C grubunda altıdır.</desc>
+  <rect width="720" height="360" fill="#fff"/>
+  <path d="M116 62v239h530" fill="none" stroke="#526071" stroke-width="2.5"/>
+  <g stroke="#d6dbe5" stroke-width="1.5"><path d="M116 250h530M116 200h530M116 150h530M116 100h530"/></g>
+  <g font-family="Inter,Arial,sans-serif" font-size="18" fill="#526071" text-anchor="end"><text x="103" y="306">0</text><text x="103" y="255">2</text><text x="103" y="205">4</text><text x="103" y="155">6</text><text x="103" y="105">8</text></g>
+  <path d="M192 200h80v100h-80zm152-100h80v200h-80zm152 50h80v150h-80z" fill="#dce5f4" stroke="#4d65a1" stroke-width="2.5"/>
+  <g font-family="Inter,Arial,sans-serif" fill="#263248" text-anchor="middle" font-size="22" font-weight="700"><text x="232" y="189">4</text><text x="384" y="89">8</text><text x="536" y="139">6</text><text x="232" y="333">A</text><text x="384" y="333">B</text><text x="536" y="333">C</text></g>
+  <text x="125" y="47" font-family="Inter,Arial,sans-serif" font-size="18" fill="#263248">Öğrenci sayısı · örnek veri</text>
+</svg>

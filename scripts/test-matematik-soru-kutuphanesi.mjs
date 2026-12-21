@@ -7,6 +7,7 @@ import {
   withMathQuestionBankSubjects,
   withMathQuestionBankTopics,
 } from '../src/content/tests/matematik/question-bank.js'
+import { splitQuestionMedia } from '../src/lib/questionMedia.js'
 
 const emptyCatalogSubjects = withMathQuestionBankSubjects([])
 assert.deepEqual(
@@ -83,6 +84,9 @@ try {
     'tyt-matematik-01_temel_kavramlar_ve_sayi_kumeleri-test-01'
   )
   const last = await loadMathQuestionSet('tyt-matematik-32_kati_cisimler-test-50')
+  const visual = await loadMathQuestionSet(
+    'tyt-matematik-01_temel_kavramlar_ve_sayi_kumeleri-test-47'
+  )
 
   for (const test of [first, last]) {
     assert.ok(test, 'Test dosyası yüklenebilmeli.')
@@ -93,6 +97,18 @@ try {
       assert.ok(question.explanation, 'Çözüm metni boş olmamalı.')
     })
   }
+
+  const visualContent = splitQuestionMedia(
+    visual.questions[0].question,
+    visual.questions[0].assetBasePath
+  )
+  assert.equal(visualContent.media.length, 1, 'Markdown soru görseli ayrıştırılmalı.')
+  assert.equal(
+    visualContent.media[0].src,
+    '/TYT_Matematik_Soru_Bankasi/01_temel_kavramlar_ve_sayi_kumeleri/visuals/test_47_islem_akisi.svg',
+    'Göreli soru görseli, soru bankasının kök yoluna bağlanmalı.'
+  )
+  assert.doesNotMatch(visualContent.text, /!\[/, 'Görsel bağlantısı öğrenciye ham metin olarak gösterilmemeli.')
 } finally {
   globalThis.fetch = originalFetch
 }

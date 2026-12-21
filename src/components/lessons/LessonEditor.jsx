@@ -1,3 +1,4 @@
+import { moduleApiEnabled } from '../../lib/productScope'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
@@ -389,7 +390,7 @@ export default function LessonEditor({ topicId, lesson, onSaved, onCancel }) {
                     </Button>
                   </div>
 
-                  <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row">
+                  {moduleApiEnabled('lessonGeneration') && <><div className="mt-3 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row">
                     <Input
                       value={aiCommand[section.id] ?? ''}
                       onChange={(event) => setAiCommand((previous) => ({ ...previous, [section.id]: event.target.value }))}
@@ -407,7 +408,7 @@ export default function LessonEditor({ topicId, lesson, onSaved, onCancel }) {
                       Yenile
                     </Button>
                   </div>
-                  {!lesson?.id && <p className="mt-1 text-2xs text-ink/45">AI ile bölüm yenileme, ilk taslak kaydedildikten sonra açılır.</p>}
+                  {!lesson?.id && <p className="mt-1 text-2xs text-ink/45">AI ile bölüm yenileme, ilk taslak kaydedildikten sonra açılır.</p>}</>}
                 </div>
               )}
             </section>

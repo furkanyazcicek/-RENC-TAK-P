@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+  <title id="title">Yarı açık aralık</title><desc id="desc">Eksi iki dâhil, üç hariç; sayı doğrusunda aradaki bölüm vurgulanır.</desc>
+  <rect width="720" height="360" fill="#fff"/>
+  <path d="M89 183h552m-552 0 12-6v12zm552 0-12-6v12z" fill="none" stroke="#526071" stroke-width="2.5"/>
+  <path d="M220 183h280" fill="none" stroke="#4d65a1" stroke-width="9"/>
+  <g stroke="#526071" stroke-width="2">
+    <path d="M108 173v20m56-20v20m56-20v20m56-20v20m56-20v20m56-20v20m56-20v20m56-20v20m56-20v20m56-20v20"/>
+  </g>
+  <circle cx="220" cy="183" r="9" fill="#4d65a1"/><circle cx="500" cy="183" r="9" fill="#fff" stroke="#4d65a1" stroke-width="3"/>
+  <g font-family="Inter,Arial,sans-serif" text-anchor="middle" fill="#263248" font-size="19">
+    <text x="108" y="225">−4</text><text x="164" y="225">−3</text><text x="220" y="225">−2</text><text x="276" y="225">−1</text><text x="332" y="225">0</text><text x="388" y="225">1</text><text x="444" y="225">2</text><text x="500" y="225">3</text><text x="556" y="225">4</text><text x="612" y="225">5</text>
+  </g>
+  <text x="360" y="112" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="27" fill="#263248">−2 ≤ x &lt; 3</text>
+  <text x="220" y="279" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" fill="#4d65a1">dâhil</text>
+  <text x="500" y="279" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="19" fill="#4d65a1">hariç</text>
+</svg>

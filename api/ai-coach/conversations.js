@@ -1,3 +1,4 @@
+import { guardedModuleHandler } from '../_lib/moduleGate.js'
 /**
  * /api/ai-coach/conversations
  *
@@ -16,7 +17,7 @@ import { hydrateCoachingHistory } from '../_lib/coachingHistory.js'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store')
   const auth = await authenticate(req)
   if (!auth.ok) return sendError(res, auth.status, auth.code)
@@ -92,3 +93,5 @@ async function getMessages(res, supabase, studentId, conversationId) {
   const messages = await hydrateCoachingHistory(supabase, studentId, data ?? [])
   return res.status(200).json({ conversation, messages })
 }
+
+export default guardedModuleHandler('aiCoach', handler)

@@ -199,7 +199,7 @@ function ExamProgress({ exams }) {
   const [selectedKey, setSelectedKey] = useState(null)
   const [compareFirst, setCompareFirst] = useState(false)
   if (!latestType) {
-    return <ActivityEmpty icon={ClipboardList} title="Henüz neti olan bir genel denemen yok" description="İlk genel denemeni kaydettiğinde ders netlerin burada görünür." to="/denemeler" action="Denemelere git" />
+    return <ActivityEmpty icon={ClipboardList} title="Henüz neti olan bir genel denemen yok" description="İlk genel denemeni kaydettiğinde ders netlerin burada görünür." to="/analiz/denemeler" action="Denemelere git" />
   }
 
   const type = series.has(selectedType) ? selectedType : latestType
@@ -240,7 +240,7 @@ function ExamProgress({ exams }) {
         <ul className="study-exam-details">
           {exam.subjects.map((subject, index) => <li key={`${subject.subject}-${index}`}><strong>{subject.subject}</strong><span>{formatNumber(subject.net)} net</span></li>)}
         </ul>
-        <Link className="study-text-link" to="/denemeler">Denemelere git <ArrowRight aria-hidden="true" /></Link>
+        <Link className="study-text-link" to="/analiz/denemeler">Denemelere git <ArrowRight aria-hidden="true" /></Link>
       </Selection>
     </>
   )

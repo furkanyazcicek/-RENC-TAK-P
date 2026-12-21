@@ -16,7 +16,6 @@ import {
 } from 'lucide-react'
 
 import PanelPreview from '../components/landing/PanelPreview'
-import InteractiveLearningStage from '../components/landing/editorial/InteractiveLearningStage'
 import BookHomeHero, { BookExperience } from '../components/landing/book/BookHomeHero'
 import BookProductTour from '../components/landing/book/BookProductTour'
 import LandingInfoDialogs from '../components/landing/product/LandingInfoDialogs'
@@ -123,17 +122,15 @@ function EditorialNavbar({ onAbout, onContact }) {
 }
 
 function HeroSection() {
-  const { hero, sahneler } = ANASAYFA_ICERIGI
 
   return (
     <>
       <BookHomeHero />
       <BookExperience>
-        <InteractiveLearningStage
-          sahneler={sahneler}
-          baslik={hero.sahneBasligi}
-          yardim={hero.sahneYardim}
-        />
+        <div className="mx-auto max-w-3xl rounded-card border border-line bg-surface p-4 sm:p-6">
+          <p className="mb-4 text-sm font-semibold text-ink/70">Örnek akademik gelişim</p>
+          <PanelPreview variant="student" />
+        </div>
       </BookExperience>
     </>
   )

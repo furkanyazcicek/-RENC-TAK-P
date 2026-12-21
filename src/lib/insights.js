@@ -729,7 +729,7 @@ export function buildQuestionInsights(questions = [], role = 'student') {
     out.push({
       tone: 'info',
       direction: 'flat',
-      text: `${s.reviewing.length} sorun öğretmeninde inceleniyor.`,
+      text: `${s.reviewing.length} sorun çözüm bekliyor.`,
     })
   }
 
@@ -770,7 +770,7 @@ export function buildQuestionInsights(questions = [], role = 'student') {
       direction: 'up',
       text: teacher
         ? `Bu hafta ${s.thisWeek.length} yeni soru geldi.`
-        : `Bu hafta ${s.thisWeek.length} soru gönderdin.`,
+        : `Bu hafta ${s.thisWeek.length} soru kaydettin.`,
     })
   }
 

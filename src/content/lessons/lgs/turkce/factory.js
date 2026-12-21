@@ -209,7 +209,6 @@ export function createLgsTurkishLesson(config) {
     id: `${slug}-uygulama`,
     kind: 'practice',
     title: 'Örnek üzerinde uygula',
-    lead: 'Şimdi kuralı metnin içinde çalıştır. Sonuca değil, sonuca götüren kanıta dikkat et.',
     blocks: [
       ...workedExamples.map((example, index) => ({
         id: blockId(slug, 'uygulama', `cozum-${index + 1}`),
@@ -249,7 +248,7 @@ export function createLgsTurkishLesson(config) {
     id: `${slug}-sinav`,
     kind: 'practice',
     title: 'LGS’de bu konu nasıl ölçülüyor?',
-    lead: 'Aşağıdaki uygulama DRKOÇ için özgün yazılmıştır; çıkmış soru kopyası değildir. Amaç soruyu ezberlemek değil, soru mantığını görmektir.',
+    lead: 'Özgün soru; çıkmış soru değildir.',
     blocks: [
       {
         id: blockId(slug, 'sinav', 'olcum'),
@@ -291,7 +290,6 @@ export function createLgsTurkishLesson(config) {
     id: `${slug}-kapanis`,
     kind: 'close',
     title: 'Son kontrol',
-    lead: 'Soru çözmeye geçmeden önce aşağıdaki ayrımları kendi cümlenle kurabildiğinden emin ol.',
     blocks: [
       {
         id: blockId(slug, 'kapanis', 'ozet'),

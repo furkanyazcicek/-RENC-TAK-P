@@ -1,0 +1,16 @@
+import temelKavramlar from './temel-kavramlar.js'
+import sayiBasamaklari from './sayi-basamaklari.js'
+import bolmeVeBolunebilme from './bolme-ve-bolunebilme.js'
+import obebOkek from './obeb-okek.js'
+import rasyonelSayilar from './rasyonel-sayilar.js'
+import basitEsitsizlikler from './basit-esitsizlikler.js'
+import mutlakDeger from './mutlak-deger.js'
+import usluKokluSayilar from './uslu-koklu-sayilar.js'
+import carpanlaraAyirma from './carpanlara-ayirma.js'
+import oranOranti from './oran-oranti.js'
+import problemler from './problemler.js'
+import kumeler from './kumeler.js'
+import permutasyonKombinasyonOlasilik from './permutasyon-kombinasyon-olasilik.js'
+import istatistikVeGrafikYorumlama from './istatistik-ve-grafik-yorumlama.js'
+
+export const KPSS_MATEMATIK_DERSLERI = [temelKavramlar, sayiBasamaklari, bolmeVeBolunebilme, obebOkek, rasyonelSayilar, basitEsitsizlikler, mutlakDeger, usluKokluSayilar, carpanlaraAyirma, oranOranti, problemler, kumeler, permutasyonKombinasyonOlasilik, istatistikVeGrafikYorumlama]

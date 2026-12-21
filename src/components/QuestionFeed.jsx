@@ -69,8 +69,8 @@ export default function QuestionFeed({ questions = [], className }) {
     return (
       <EmptyState
         icon={MessageSquareQuote}
-        title="Henüz soru göndermedin"
-        description="Çözemediğin bir soruyu gönderdiğinde, öğretmeninin çözümüyle yan yana burada birikir."
+        title="Henüz soru kaydetmedin"
+        description="Çözemediğin soruları burada saklayabilir, varsa öğretmen yanıtını görebilirsin."
         compact
         className={className}
       />

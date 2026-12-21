@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { buildVoiceInstructions, createTtsProvider } from '../api/_lib/tts/index.js'
-import narrateHandler from '../api/lessons/narrate.js'
+import { legacyHandler as narrateHandler } from '../api/lessons/narrate.js'
 import pilotLesson from '../src/content/lessons/biyoloji/canlilar-ve-cevre.js'
 import mitokondriLesson from '../src/content/lessons/biyoloji/hucresel-solunum.js'
 import { normalizeLessonDocument } from '../src/lib/lesson/schema.js'

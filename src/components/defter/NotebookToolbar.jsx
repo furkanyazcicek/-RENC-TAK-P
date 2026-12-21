@@ -25,7 +25,7 @@ const TOOL_HINTS = {
  * Kalem, fosforlu ve şekil seçiliyken ikinci satırda renk ve kalınlık açılır.
  * Telefonda araç satırı yatay kayar; hiçbir düğme 44 px'ten küçük değildir.
  */
-export default function NotebookToolbar({
+export default function NotebookToolbar({ allowLibrary = false,
   backTo, onBack, tool, onTool, onShape, color, onColor, width, onWidth, finger, onFinger,
   onInsert, audio, canUndo, canRedo, onUndo, onRedo, shareItems, onPages, onSettings,
 }) {
@@ -43,7 +43,7 @@ export default function NotebookToolbar({
           </button>
         })}
         <span className="defter-bar-sep" aria-hidden="true"/>
-        <button type="button" className="defter-tool" aria-label="Ekle: PDF, fotoğraf, şekil, kütüphane" title="Ekle" onClick={onInsert}><Plus size={22} aria-hidden="true"/></button>
+        <button type="button" className="defter-tool" aria-label={allowLibrary ? 'Ekle: PDF, fotoğraf, şekil, kütüphane' : 'Ekle: PDF, fotoğraf, şekil'} title="Ekle" onClick={onInsert}><Plus size={22} aria-hidden="true"/></button>
         <button type="button" className="defter-tool" aria-pressed={audio.open} aria-label={audio.label} title={audio.label} onClick={audio.onToggle}>
           <Mic size={22} aria-hidden="true"/>{audio.badge && <span className="defter-tool-badge">{audio.badge}</span>}
         </button>
