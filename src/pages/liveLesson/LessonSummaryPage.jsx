@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import {
   CalendarPlus,
   CheckCircle2,
@@ -22,6 +22,7 @@ import {
   Field,
   Input,
   PageSection,
+  PageLoader,
   Textarea,
   useToast,
 } from '../../components/ui'
@@ -36,14 +37,17 @@ import {
   fetchParticipants,
   fetchPrivateNote,
   fetchSummary,
+  hasLessonBoardPages,
   isSchemaMissing,
   savePrivateNote,
   saveSummary,
   submitStudentFeedback,
 } from '../../lib/liveLesson/api'
-import { FEEDBACK_OPTIONS, feedbackLabel, materialKindLabel } from '../../lib/liveLesson/status'
+import { FEEDBACK_OPTIONS, feedbackLabel, isArchivedLesson, isClosedStatus, materialKindLabel } from '../../lib/liveLesson/status'
 import { formatDuration, formatLessonDateTime } from '../../lib/liveLesson/time'
 import useProtectedQuestionMedia from '../../hooks/useProtectedQuestionMedia'
+
+const LessonBoard = lazy(() => import('../../components/liveLesson/LessonBoard'))
 
 function MaterialLink({ reference }) {
   const { url, loading } = useProtectedQuestionMedia(reference)
@@ -67,10 +71,9 @@ function MaterialLink({ reference }) {
  * tablosuna yazılır, öğrenci görünümünde o tabloyu okuyan hiçbir sorgu
  * yoktur.
  */
-export default function LessonSummaryPage() {
+export default function LessonSummaryPage({ archiveOnly = false }) {
   const { sessionId } = useParams()
   const { user, role } = useLessonAuth()
-  const navigate = useNavigate()
   const toast = useToast()
   const isTeacher = role === 'teacher'
 
@@ -85,6 +88,9 @@ export default function LessonSummaryPage() {
   const [error, setError] = useState(null)
   const [schemaMissing, setSchemaMissing] = useState(false)
   const [feedbackSaving, setFeedbackSaving] = useState(false)
+  const [boardAvailable, setBoardAvailable] = useState(false)
+  const [boardOpen, setBoardOpen] = useState(false)
+  const { url: boardImageUrl, loading: boardImageLoading } = useProtectedQuestionMedia(summary?.board_image_url)
 
   const [form, setForm] = useState({ covered: '', publicNote: '', nextGoal: '' })
   const [homework, setHomework] = useState({ title: '', description: '', dueDate: '' })
@@ -92,24 +98,29 @@ export default function LessonSummaryPage() {
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
+    setSession(null)
+    setBoardAvailable(false)
+    setBoardOpen(false)
     try {
       const lesson = await fetchLesson(sessionId)
-      if (!lesson) {
+      if (!lesson || (archiveOnly && (role !== 'student' || lesson.student_id !== user?.id || !isArchivedLesson(lesson)))) {
         setError('not_found')
         return
       }
       setSession(lesson)
 
-      const [sum, parts, mats, hws] = await Promise.all([
+      const [sum, parts, mats, hws, boardPages] = await Promise.all([
         fetchSummary(sessionId).catch(() => null),
         fetchParticipants(sessionId).catch(() => []),
         fetchMaterials(sessionId).catch(() => []),
         fetchLessonHomeworks(sessionId).catch(() => []),
+        hasLessonBoardPages(sessionId).catch(() => null),
       ])
       setSummary(sum)
       setParticipants(parts)
       setMaterials(mats)
       setHomeworks(hws)
+      setBoardAvailable(boardPages)
       if (sum) {
         setForm({
           covered: sum.covered_topics ?? '',
@@ -130,7 +141,7 @@ export default function LessonSummaryPage() {
     } finally {
       setLoading(false)
     }
-  }, [sessionId, role])
+  }, [sessionId, role, archiveOnly, user?.id])
 
   useEffect(() => {
     load()
@@ -211,7 +222,7 @@ export default function LessonSummaryPage() {
           title="Ders bulunamadı"
           description="Bu ders silinmiş olabilir ya da bu derse erişim yetkin yok."
           action={
-            <Button as={Link} to={isTeacher ? '/ogretmen/canli-dersler' : '/canli-dersler'}>
+            <Button as={Link} to={archiveOnly ? '/ders-gecmisi' : isTeacher ? '/ogretmen/canli-dersler' : '/canli-dersler'}>
               Derslerime dön
             </Button>
           }
@@ -254,7 +265,9 @@ export default function LessonSummaryPage() {
                     {session.topic ? ` · ${session.topic}` : ''}
                   </p>
                 </div>
-                <LessonStatusBadge status={session.status} />
+                {archiveOnly && !isClosedStatus(session.status)
+                  ? <Badge tone="neutral">Geçmiş kayıt</Badge>
+                  : <LessonStatusBadge status={session.status} />}
               </div>
 
               <p className="flex items-center gap-1.5 text-sm tabular-nums text-ink/65">
@@ -282,7 +295,7 @@ export default function LessonSummaryPage() {
                       {row.label}
                     </p>
                     <p className="mt-1.5 font-display text-lg font-bold tabular-nums leading-tight text-ink">
-                      {row.data?.attended ? formatDuration(row.data.total_seconds) : 'Katılmadı'}
+                      {row.data ? (row.data.attended ? formatDuration(row.data.total_seconds) : 'Katılmadı') : 'Kayıt yok'}
                     </p>
                     {row.data?.reconnect_count > 1 && (
                       <p className="text-2xs text-ink/50">{row.data.reconnect_count} kez bağlandı</p>
@@ -304,15 +317,30 @@ export default function LessonSummaryPage() {
             <PageSection title="Tahta çıktısı" description="Dersin son tahta görüntüsü">
               <Card>
                 <CardBody>
-                  <img
-                    src={summary.board_image_url}
-                    alt="Ders tahtasının son hâli"
-                    className="w-full rounded-card border border-line"
-                  />
+                  {boardImageUrl ? (
+                    <img src={boardImageUrl} alt="Ders tahtasının son hâli" className="w-full rounded-card border border-line" />
+                  ) : (
+                    <p className="text-sm text-ink/65" role="status">{boardImageLoading ? 'Tahta görüntüsü yükleniyor…' : 'Tahta görüntüsüne erişilemedi.'}</p>
+                  )}
                 </CardBody>
               </Card>
             </PageSection>
           )}
+
+          {boardAvailable && (
+            <PageSection title="Ders tahtası" description="Derste kaydedilen sayfaları incele">
+              <Button variant="secondary" onClick={() => setBoardOpen((open) => !open)} aria-expanded={boardOpen}>
+                {boardOpen ? 'Tahtayı kapat' : 'Tahta sayfalarını aç'}
+              </Button>
+              {boardOpen && (
+                <Suspense fallback={<PageLoader label="Tahta yükleniyor…" />}>
+                  <LessonBoard key={sessionId} sessionId={sessionId} userId={user?.id} canEdit={false}
+                    isTeacher={false} className="mt-3 h-[min(65vh,660px)] min-h-[320px] flex-none" />
+                </Suspense>
+              )}
+            </PageSection>
+          )}
+          {boardAvailable === null && <Alert tone="warning" title="Tahta sayfaları kontrol edilemedi" />}
 
           {/* Kullanılan materyaller */}
           {materials.length > 0 && (
@@ -549,7 +577,7 @@ export default function LessonSummaryPage() {
                     </PageSection>
                   )}
 
-                  <PageSection
+                  {!archiveOnly && <PageSection
                     title="Dersi nasıl anladın?"
                     description="Yanıtın öğretmenine gider, sonraki dersi buna göre planlar."
                   >
@@ -581,7 +609,7 @@ export default function LessonSummaryPage() {
                         )
                       })}
                     </div>
-                  </PageSection>
+                  </PageSection>}
                 </>
               ) : (
                 <EmptyState
@@ -591,7 +619,7 @@ export default function LessonSummaryPage() {
                 />
               )}
 
-              <Button as={Link} to="/canli-dersler" variant="ghost">
+              <Button as={Link} to={archiveOnly ? '/ders-gecmisi' : '/canli-dersler'} variant="ghost">
                 Derslerime dön
               </Button>
             </>

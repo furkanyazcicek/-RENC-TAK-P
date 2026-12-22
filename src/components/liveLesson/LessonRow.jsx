@@ -3,7 +3,7 @@ import { ChevronRight, DoorOpen, Pencil, Video } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { Avatar, Button } from '../ui'
 import LessonStatusBadge from './LessonStatusBadge'
-import { canJoin, isClosedStatus } from '../../lib/liveLesson/status'
+import { canJoin, isArchivedLesson, isClosedStatus } from '../../lib/liveLesson/status'
 import { durationMinutes, formatLessonTime } from '../../lib/liveLesson/time'
 
 /**
@@ -17,10 +17,11 @@ import { durationMinutes, formatLessonTime } from '../../lib/liveLesson/time'
  * rayda, tabular rakamla, tek hizada. Öğretmen ekrana baktığında önce
  * "kaçta" sorusunu yanıtlıyor.
  */
-export default function LessonRow({ session, role, counterpartName, onEdit, compact = false }) {
-  const joinable = canJoin(session, role)
+export default function LessonRow({ session, role, counterpartName, onEdit, compact = false, archiveOnly = false }) {
+  const historical = archiveOnly || isArchivedLesson(session)
+  const joinable = !historical && canJoin(session, role)
   const minutes = durationMinutes(session.scheduled_start, session.scheduled_end)
-  const isLive = session.status === 'live' || session.status === 'lobby_open'
+  const isLive = !historical && (session.status === 'live' || session.status === 'lobby_open')
 
   return (
     <div
@@ -41,7 +42,9 @@ export default function LessonRow({ session, role, counterpartName, onEdit, comp
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h3 className="min-w-0 font-display text-base font-semibold text-ink">{session.title}</h3>
-          <LessonStatusBadge status={session.status} size="sm" />
+          {historical && !isClosedStatus(session.status)
+            ? <span className="text-xs font-medium text-ink/60">Geçmiş kayıt</span>
+            : <LessonStatusBadge status={session.status} size="sm" />}
           {isLive && (
             <span
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-success-500 animate-pulse-soft"
@@ -75,7 +78,11 @@ export default function LessonRow({ session, role, counterpartName, onEdit, comp
             · henüz açılmadı         → bekleme odasına bak (öğrenci burada
               "Özet" görmemeli; ders daha yapılmadı ki özeti olsun)
             · ders kapandı           → özet */}
-        {joinable ? (
+        {archiveOnly ? (
+          <Button as={Link} to={`/ders-gecmisi/${session.id}`} size="sm" variant="ghost" iconRight={ChevronRight}>
+            Ders kaydı
+          </Button>
+        ) : joinable ? (
           <Button
             as={Link}
             to={`/canli-ders/${session.id}`}
@@ -85,7 +92,7 @@ export default function LessonRow({ session, role, counterpartName, onEdit, comp
           >
             {isLive ? 'Derse Katıl' : 'Odayı Aç'}
           </Button>
-        ) : isClosedStatus(session.status) ? (
+        ) : historical ? (
           <Button as={Link} to={`/canli-ders/${session.id}/ozet`} size="sm" variant="ghost" iconRight={ChevronRight}>
             Özet
           </Button>
@@ -94,7 +101,7 @@ export default function LessonRow({ session, role, counterpartName, onEdit, comp
             Bekleme odası
           </Button>
         )}
-        {onEdit && session.status === 'scheduled' && (
+        {onEdit && session.status === 'scheduled' && !historical && (
           <Button size="sm" variant="ghost" icon={Pencil} onClick={() => onEdit(session)}>
             <span className="sr-only sm:not-sr-only">Düzenle</span>
           </Button>

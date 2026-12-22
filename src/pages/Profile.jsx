@@ -29,6 +29,8 @@ import {
   unsubscribeFromPush,
 } from '../lib/push'
 import { hasPrivateLessonAccess } from '../lib/productScope'
+import { hasStudentLessonHistory } from '../lib/liveLesson/api'
+import { readAllRows } from '../lib/readAllRows'
 import { ROLE_LABELS, ROLE_TONES } from '../lib/navigation'
 import { formatMinutes } from '../lib/insights'
 import {
@@ -44,15 +46,10 @@ import { CountdownRing, DashboardHero, MetricTile, Panel } from '../components/d
 
 // Rozetler tüm çalışma geçmişinden hesaplandığından sorgu sayfa sınırında kesilmez.
 async function readStudyRows(table, columns, studentId, signal) {
-  const pageSize = 500
-  const rows = []
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await supabase.from(table).select(columns)
-      .eq('student_id', studentId).order('id').range(from, from + pageSize - 1).abortSignal(signal)
-    if (error) throw error
-    rows.push(...data)
-    if (data.length < pageSize) return rows
-  }
+  const { data, error } = await readAllRows(() => supabase.from(table).select(columns)
+    .eq('student_id', studentId).order('id').abortSignal(signal))
+  if (error) throw error
+  return data
 }
 
 /**
@@ -94,12 +91,16 @@ export default function Profile() {
 
   const isStudent = role === 'student'
   const [privateLessonAccount, setPrivateLessonAccount] = useState(null)
+  const [lessonArchiveAccount, setLessonArchiveAccount] = useState(null)
   useEffect(() => {
     if (!isStudent || !user?.id || isProductCapture()) return
     let current = true
     supabase.rpc('student_teacher_list').then(({ data, error }) => {
       if (current) setPrivateLessonAccount(!error && hasPrivateLessonAccess(data) ? user.id : null)
     }).catch(() => { if (current) setPrivateLessonAccount(null) })
+    hasStudentLessonHistory(user.id).then((hasHistory) => {
+      if (current) setLessonArchiveAccount(hasHistory ? user.id : null)
+    }).catch(() => { if (current) setLessonArchiveAccount(null) })
     return () => { current = false }
   }, [isStudent, user?.id])
 
@@ -417,6 +418,12 @@ export default function Profile() {
         <Panel title="Özel ders">
           <p className="mb-3 text-sm text-ink/70">Bağlı öğretmeninle canlı derslere, ödevlere ve mesajlara buradan ulaşabilirsin.</p>
           <Button as={Link} to="/ozel-ders" variant="secondary">Özel ders alanını aç</Button>
+        </Panel>
+      )}
+      {isStudent && privateLessonAccount !== user?.id && lessonArchiveAccount === user?.id && (
+        <Panel title="Geçmiş dersler">
+          <p className="mb-3 text-sm text-ink/70">Geçmiş özel ders kayıtlarına, paylaşılan materyallere ve tahta sayfalarına ulaşabilirsin.</p>
+          <Button as={Link} to="/ders-gecmisi" variant="secondary">Ders geçmişimi aç</Button>
         </Panel>
       )}
 

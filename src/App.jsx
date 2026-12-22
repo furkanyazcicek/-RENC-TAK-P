@@ -357,6 +357,14 @@ export default function App() {
         }
       />
       <Route
+        path="/ders-gecmisi"
+        element={<ProtectedRoute allow="student"><Suspense fallback={<FullPageLoader />}><StudentLessons archiveOnly /></Suspense></ProtectedRoute>}
+      />
+      <Route
+        path="/ders-gecmisi/:sessionId"
+        element={<ProtectedRoute allow="student"><Suspense fallback={<FullPageLoader />}><LessonSummaryPage archiveOnly /></Suspense></ProtectedRoute>}
+      />
+      <Route
         path="/canli-ders/:sessionId"
         element={
           <ProtectedRoute allow={['student', 'teacher']}>

@@ -7,22 +7,44 @@ const web = 'http://127.0.0.1:43167'
 const api = 'http://127.0.0.1:43168'
 const student = '44000000-0000-4000-8000-000000000001'
 const other = '44000000-0000-4000-8000-000000000002'
+const teacher = '44000000-0000-4000-8000-000000000010'
+const parent = '44000000-0000-4000-8000-000000000020'
+const bulkStudents = ['44000000-0000-4000-8000-000000000031','44000000-0000-4000-8000-000000000032']
 const profiles = [
   { id: student, full_name: 'Deniz Test', email: 'ogrenci@example.test', role: 'student', grade: 12, target_exam: 'YKS', exam_year: 2027 },
   { id: other, full_name: 'Ada Test', email: 'ikinci@example.test', role: 'student', grade: 12, target_exam: 'YKS', exam_year: 2027 },
+  { id: teacher, full_name: 'Örnek Öğretmen', email: 'ogretmen@example.test', role: 'teacher' },
+  { id: parent, full_name: 'Örnek Veli', email: 'veli@example.test', role: 'parent' },
+  { id: bulkStudents[0], full_name: 'Çalışkan Öğrenci A', role: 'student', target_exam: 'YKS' },
+  { id: bulkStudents[1], full_name: 'Çalışkan Öğrenci B', role: 'student', target_exam: 'YKS' },
 ]
 const today = new Date().toISOString().slice(0, 10)
 const timestamp = new Date().toISOString()
 const row = (owner, data) => ({ id:randomUUID(), student_id:owner, created_at:timestamp, ...data })
+const formerLesson = '44000000-0000-4000-8000-000000000101'
+const otherLesson = '44000000-0000-4000-8000-000000000102'
+const oldStart = new Date(Date.now() - 120 * 86400000).toISOString()
+const oldEnd = new Date(Date.parse(oldStart) + 45 * 60000).toISOString()
+const fixtureTeacher = { id: teacher, full_name: 'Örnek Öğretmen' }
+const teacherLinks = bulkStudents.map((id) => ({link_id:randomUUID(),student_id:id,teacher_id:teacher,student_name:profiles.find(p=>p.id===id).full_name,status:'active'}))
+const parentLinks = [{link_id:randomUUID(),student_id:bulkStudents[0],parent_id:parent,student_name:profiles.find(p=>p.id===bulkStudents[0]).full_name,status:'active'}]
 const tables = {
   profiles,
   daily_logs: [
     row(student, { study_date: today, topic:'Matematik - Problemler',duration_minutes:45,correct:18,incorrect:3,empty:1,notes:'Yerel örnek' }),
     row(other, { study_date:today, topic:'Diğer hesap kaydı',duration_minutes:99,correct:90,incorrect:0,empty:0 }),
+    ...bulkStudents.flatMap(id=>Array.from({length:808},()=>row(id,{study_date:today,topic:'Matematik - Problemler',duration_minutes:1,correct:1,incorrect:0,empty:0}))),
   ],
   mock_exams:[row(student,{exam_date:today,exam_type:'TYT',exam_name:'Örnek TYT',duration_minutes:165,mock_exam_subjects:[{subject:'Matematik',correct:30,incorrect:6,empty:4,net:28.5},{subject:'Türkçe',correct:32,incorrect:5,empty:3,net:30.75}]})],
   exams:[row(student,{exam_date:today,exam_name:'Örnek Branş',subject:'Fizik',topic:'Hareket',correct:9,incorrect:2,empty:1,net:8.5,duration_minutes:40})],
   questions:[row(student,{subject:'Matematik',topic:'Denklem',content:'Örnek soru kaydı',status:'Çözüldü',origin:'student_submitted',teacher_reply:'Örnek öğretmen açıklaması'})],
+  lesson_sessions:[
+    row(student,{id:formerLesson,teacher_id:fixtureTeacher.id,teacher:fixtureTeacher,title:'Eski matematik dersi',subject:'Matematik',topic:'Denklemler',status:'completed',scheduled_start:oldStart,scheduled_end:oldEnd}),
+    row(other,{id:otherLesson,teacher_id:fixtureTeacher.id,teacher:fixtureTeacher,title:'Diğer öğrencinin dersi',status:'completed',scheduled_start:oldStart,scheduled_end:oldEnd}),
+  ],
+  lesson_board_pages:[row(student,{lesson_session_id:formerLesson,page_index:0,background:{kind:'blank'},content:{v:1,items:[{id:'sample-text',kind:'text',text:'2x + 4 = 10',x:180,y:160,size:48,c:'#131329'}]}})],
+  lesson_materials:[row(student,{lesson_session_id:formerLesson,kind:'lesson_note',title:'Paylaşılan denklem notu',visible_to_student:true})],
+  lesson_participants:[],lesson_summaries:[],homeworks:[],
   library_subjects:[],library_topics:[],student_notebooks:[],student_notebook_folders:[],account_notifications:[],
 }
 const counts = {}
@@ -55,7 +77,11 @@ const server = http.createServer(async (req,res) => {
   const name=url.pathname.split('/').at(-1)
   if(url.pathname.startsWith('/rest/v1/rpc/')){
     const payload=Object.fromEntries(Object.entries(body).map(([k,v])=>[k.replace(/^p_/,''),v]))
-    if(name==='student_teacher_list')return send([])
+    if(name==='student_teacher_list')return send(teacherLinks.filter(l=>l.student_id===uid))
+    if(name==='teacher_student_list')return send(teacherLinks.filter(l=>l.teacher_id===uid))
+    if(name==='parent_linked_students')return send(parentLinks.filter(l=>l.parent_id===uid))
+    if(name==='student_parent_links')return send(parentLinks.filter(l=>l.student_id===uid))
+    if(name==='teacher_unlinked_students')return send([])
     if(name==='create_academic_daily_log'){
       const record=row(uid,{study_date:payload.study_date,topic:payload.topic,duration_minutes:payload.duration_minutes,correct:payload.correct,incorrect:payload.incorrect,empty:payload.empty,notes:payload.notes})
       tables.daily_logs.push(record); return send({status:'created',record_id:record.id})
@@ -82,9 +108,24 @@ const server = http.createServer(async (req,res) => {
   }
   if(!(name in tables))return send({code:'PGRST205',message:'Sentetik fixture: tablo yok'},404)
   if(!['GET','HEAD'].includes(req.method))return send({code:'42501',message:'Sentetik fixture: tablo yazımı kapalı'},403)
-  let rows=tables[name].filter(r=>name==='profiles'?r.id===uid:r.student_id?r.student_id===uid:r.owner_id?r.owner_id===uid:true)
-  for(const [key,val] of url.searchParams)if(val.startsWith('eq.'))rows=rows.filter(r=>String(r[key])===val.slice(3))
-  res.setHeader('Content-Range',rows.length?'0-'+(rows.length-1)+'/'+rows.length:'*/0')
+  const allowedStudents=profile.role==='teacher'?teacherLinks.filter(l=>l.teacher_id===uid).map(l=>l.student_id):profile.role==='parent'?parentLinks.filter(l=>l.parent_id===uid).map(l=>l.student_id):[uid]
+  let rows=tables[name].filter(r=>{
+    if(name==='profiles')return r.id===uid||r.role==='teacher'||allowedStudents.includes(r.id)
+    if(name.startsWith('lesson_'))return r.student_id===uid||r.teacher_id===uid
+    if(r.student_id)return allowedStudents.includes(r.student_id)&&(name!=='questions'||profile.role!=='parent')
+    return !r.owner_id||r.owner_id===uid
+  })
+  for(const [key,val] of url.searchParams){
+    if(val.startsWith('eq.'))rows=rows.filter(r=>String(r[key])===val.slice(3))
+    if(val.startsWith('in.('))rows=rows.filter(r=>val.slice(4,-1).split(',').includes(String(r[key])))
+  }
+  const order=url.searchParams.get('order')
+  if(order?.startsWith('id.'))rows.sort((a,b)=>a.id.localeCompare(b.id))
+  const total=rows.length
+  const offset=Number(url.searchParams.get('offset')??0)
+  const limit=Number(url.searchParams.get('limit')??1000)
+  rows=rows.slice(offset,offset+limit)
+  res.setHeader('Content-Range',rows.length?offset+'-'+(offset+rows.length-1)+'/'+total:'*/'+total)
   return send(req.headers.accept?.includes('vnd.pgrst.object')?rows[0]??null:rows)
 })
 await new Promise(resolve=>server.listen(43168,'127.0.0.1',resolve))

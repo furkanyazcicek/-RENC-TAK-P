@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { MODULES, moduleForPath, moduleAccess, hasPrivateLessonAccess, moduleApiEnabled, studentNotificationKinds } from '../src/lib/productScope.js'
+import { MODULES, moduleForPath, moduleAccess, hasPrivateLessonAccess, lessonArchiveRedirect, moduleApiEnabled, studentNotificationKinds } from '../src/lib/productScope.js'
+import { isArchivedLesson } from '../src/lib/liveLesson/status.js'
+import { readAllRows } from '../src/lib/readAllRows.js'
 import { STUDENT_NAV, activeNavPath, navForRole } from '../src/lib/navigation.js'
 import { guardedModuleHandler } from '../api/_lib/moduleGate.js'
 
@@ -35,6 +37,35 @@ assert.equal(moduleForPath('/soru-coz-extra'), null)
 assert.equal(hasPrivateLessonAccess([{teacher_id:'t',status:'pending'}]), false)
 assert.equal(hasPrivateLessonAccess([{teacher_id:'t',status:'active'}]), true)
 assert.equal(hasPrivateLessonAccess(null), false)
+assert.equal(moduleAccess(moduleForPath('/ders-gecmisi/eski-ders'), 'student'), 'normal')
+assert.equal(moduleAccess(moduleForPath('/ders-gecmisi/eski-ders'), 'parent'), 'blocked')
+assert.equal(lessonArchiveRedirect('/canli-dersler'), '/ders-gecmisi')
+assert.equal(lessonArchiveRedirect('/canli-ders/eski-ders/ozet'), '/ders-gecmisi/eski-ders')
+assert.equal(lessonArchiveRedirect('/canli-ders/eski-ders/studyo'), null)
+assert.equal(lessonArchiveRedirect('/canli-ders/eski-ders'), null)
+const now = Date.parse('2026-12-22T12:00:00Z')
+assert.equal(isArchivedLesson({ status: 'completed', scheduled_end: '2026-09-10T10:00:00Z' }, now), true)
+assert.equal(isArchivedLesson({ status: 'live', scheduled_end: '2026-09-10T10:00:00Z' }, now), true)
+assert.equal(isArchivedLesson({ status: 'live', scheduled_end: '2026-12-22T13:00:00Z' }, now), false)
+assert.equal(isArchivedLesson({ status: 'scheduled', scheduled_end: '2026-12-23T12:00:00Z' }, now), false)
+
+// Canlı API'nin 1.000 satır sınırını aşan mevcut öğretmen geçmişi.
+const history = Array.from({ length: 1616 }, (_, id) => ({ id }))
+const requestedRanges = []
+const allRows = await readAllRows(() => ({
+  async range(from, to) {
+    requestedRanges.push([from, to])
+    return { data: history.slice(from, to + 1), error: null }
+  },
+}))
+assert.deepEqual(allRows.data, history)
+assert.deepEqual(requestedRanges, [[0,499],[500,999],[1000,1499],[1500,1999]])
+const failedPage = await readAllRows(() => ({
+  async range(from, to) {
+    return from === 500 ? { error: 'bağlantı kesildi' } : { data: history.slice(from, to + 1), error: null }
+  },
+}))
+assert.deepEqual(failedPage, { data: null, error: 'bağlantı kesildi' })
 for (const id of ['messages','homework','liveLessons','lessonLibrary','questionLibrary','notebooks','questions']) {
   assert.equal(moduleAccess(id, 'teacher'), 'normal', id)
 }

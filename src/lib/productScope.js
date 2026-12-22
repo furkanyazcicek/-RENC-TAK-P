@@ -24,6 +24,7 @@ export const MODULES = Object.freeze({
   geographyAtlas: { paths: ['/cografya-atlasi'], student: false, teacher: true },
   sultanAtlas: { paths: ['/osmanli-padisahlari'], student: false, teacher: true },
   liveLessons: { paths: ['/canli-dersler', '/canli-ders'], student: false, teacher: true, privateLesson: true },
+  lessonArchive: { paths: ['/ders-gecmisi'], student: true },
   homework: { paths: ['/odevler'], student: false, teacher: true, parent: true, privateLesson: true },
   messages: { paths: ['/mesajlar'], student: false, teacher: true, parent: true, privateLesson: true },
   privateLessons: { paths: ['/ozel-ders'], student: false, privateLesson: true },
@@ -60,6 +61,12 @@ export function studentModuleEnabled(id) {
 
 export function hasPrivateLessonAccess(rows) {
   return Array.isArray(rows) && rows.some(row => row?.status === 'active' && Boolean(row.teacher_id))
+}
+
+export function lessonArchiveRedirect(pathname) {
+  if (/^\/canli-dersler\/?$/i.test(pathname)) return '/ders-gecmisi'
+  const summary = pathname.match(/^\/canli-ders\/([^/]+)\/ozet\/?$/i)
+  return summary ? `/ders-gecmisi/${summary[1]}` : null
 }
 
 // Bilinmeyen yol bir modül hakkı değildir; normal rota/rol koruması çalışır.

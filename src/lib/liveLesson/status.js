@@ -88,6 +88,13 @@ export function isClosedStatus(status) {
   return CLOSED_STATUSES.includes(status)
 }
 
+// Daha önce kapatılmamış bir dersin geçmiş kaydı da okunabilir. Ders odasına
+// katılma hakkı bu arşiv ölçütünden ayrı kalır.
+export function isArchivedLesson(session, now = Date.now()) {
+  return Boolean(session && (isClosedStatus(session.status) ||
+    new Date(session.scheduled_end).getTime() <= now - 60 * 60 * 1000))
+}
+
 /**
  * Bu kişi şu anda odaya girebilir mi?
  * Sunucudaki `is_lesson_joinable()` ile AYNI kuralı taşır; buradaki kopya

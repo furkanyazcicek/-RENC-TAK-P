@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
-import { hasPrivateLessonAccess, moduleAccess, moduleForPath } from '../lib/productScope'
+import { hasPrivateLessonAccess, lessonArchiveRedirect, moduleAccess, moduleForPath } from '../lib/productScope'
 import { homePathForRole } from '../lib/navigation'
 import { PageLoader } from './ui'
 import { isLessonPreview } from '../lib/liveLesson/preview'
@@ -27,7 +27,7 @@ function PrivateLessonBoundary({ children }) {
 
   if (!user?.id) return <Navigate to="/login" replace />
   if (result?.key !== user.id + ':' + pathname) return <PageLoader label="Özel ders bağlantısı doğrulanıyor…" />
-  if (!result.allowed) return <Navigate to="/anasayfa" replace />
+  if (!result.allowed) return <Navigate to={lessonArchiveRedirect(pathname) ?? '/anasayfa'} replace />
   return children
 }
 

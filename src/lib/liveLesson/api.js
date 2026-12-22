@@ -16,6 +16,8 @@
  * İngilizce hata yerine.
  */
 import { supabase } from '../supabaseClient'
+import { readAllRows } from '../readAllRows'
+import { CLOSED_STATUSES } from './status'
 import {
   joinLessonWithCompatibility,
   leaveLessonWithCompatibility,
@@ -196,30 +198,42 @@ const SESSION_COLUMNS = `
 /** Öğretmenin dersleri; karşı taraf öğrencinin adıyla birlikte. */
 export async function fetchTeacherLessons({ from, to, limit = 100 } = {}) {
   if (isLessonPreview()) return previewTeacherLessons()
-  let query = supabase
-    .from('lesson_sessions')
-    .select(`${SESSION_COLUMNS}, student:profiles!lesson_sessions_student_id_fkey(id, full_name)`)
-    .order('scheduled_start', { ascending: true })
-    .limit(limit)
-
-  if (from) query = query.gte('scheduled_start', from)
-  if (to) query = query.lte('scheduled_start', to)
-
-  return unwrap(await query, 'Dersler alınamadı.') ?? []
+  return fetchLessonList('student', from, to, limit)
 }
 
 export async function fetchStudentLessons({ from, to, limit = 100 } = {}) {
   if (isLessonPreview()) return previewStudentLessons()
-  let query = supabase
-    .from('lesson_sessions')
-    .select(`${SESSION_COLUMNS}, teacher:profiles!lesson_sessions_teacher_id_fkey(id, full_name)`)
-    .order('scheduled_start', { ascending: true })
-    .limit(limit)
+  return fetchLessonList('teacher', from, to, limit)
+}
 
-  if (from) query = query.gte('scheduled_start', from)
-  if (to) query = query.lte('scheduled_start', to)
+async function fetchLessonList(counterpart, from, to, limit) {
+  const createQuery = () => {
+    let query = supabase.from('lesson_sessions')
+      .select(`${SESSION_COLUMNS}, ${counterpart}:profiles!lesson_sessions_${counterpart}_id_fkey(id, full_name)`)
+      .order('scheduled_start', { ascending: true }).order('id')
+    if (from) query = query.gte('scheduled_start', from)
+    if (to) query = query.lte('scheduled_start', to)
+    return query
+  }
+  const result = limit === null ? await readAllRows(createQuery) : await createQuery().limit(limit)
+  return unwrap(result, 'Dersler alınamadı.') ?? []
+}
 
-  return unwrap(await query, 'Dersler alınamadı.') ?? []
+export async function hasStudentLessonHistory(studentId) {
+  const cutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  const rows = unwrap(await supabase.from('lesson_sessions').select('id')
+    .eq('student_id', studentId)
+    .or(`status.in.(${CLOSED_STATUSES.join(',')}),scheduled_end.lte.${cutoff}`)
+    .limit(1), 'Ders geçmişi alınamadı.')
+  return Boolean(rows?.length)
+}
+
+export async function hasLessonBoardPages(sessionId) {
+  if (isLessonPreview()) return Boolean(previewBoardPages(sessionId)?.length)
+  const { count, error } = await supabase.from('lesson_board_pages')
+    .select('page_index', { count: 'exact', head: true }).eq('lesson_session_id', sessionId)
+  if (error) throw error
+  return count > 0
 }
 
 /** Tek ders — her iki rol de çağırabilir, RLS zaten sınırlar. */

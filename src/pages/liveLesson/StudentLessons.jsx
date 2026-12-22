@@ -6,11 +6,11 @@ import LessonRow from '../../components/liveLesson/LessonRow'
 import NextLessonPanel from '../../components/liveLesson/NextLessonPanel'
 import SchemaMissingNotice from '../../components/liveLesson/SchemaMissingNotice'
 import { fetchStudentLessons, isSchemaMissing } from '../../lib/liveLesson/api'
-import { isActiveStatus } from '../../lib/liveLesson/status'
+import { isActiveStatus, isArchivedLesson, isClosedStatus } from '../../lib/liveLesson/status'
 import { istanbulDayKey, relativeDayLabel } from '../../lib/liveLesson/time'
 
 /** Öğrencinin canlı ders takvimi. */
-export default function StudentLessons() {
+export default function StudentLessons({ archiveOnly = false }) {
   const [lessons, setLessons] = useState([])
   const [loading, setLoading] = useState(true)
   const [schemaMissing, setSchemaMissing] = useState(false)
@@ -20,8 +20,7 @@ export default function StudentLessons() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const from = new Date(Date.now() - 45 * 86400000).toISOString()
-      setLessons(await fetchStudentLessons({ from, limit: 200 }))
+      setLessons(await fetchStudentLessons({ limit: null }))
     } catch (err) {
       if (isSchemaMissing(err.cause ?? err)) setSchemaMissing(true)
       else setError(err.message)
@@ -41,14 +40,14 @@ export default function StudentLessons() {
       .filter((l) => new Date(l.scheduled_end).getTime() > now - 60 * 60 * 1000)
       .sort((a, b) => new Date(a.scheduled_start) - new Date(b.scheduled_start))
     const rest = lessons
-      .filter((l) => !active.includes(l))
+      .filter((l) => isArchivedLesson(l, now))
       .sort((a, b) => new Date(b.scheduled_start) - new Date(a.scheduled_start))
     const live = active.find((l) => l.status === 'live' || l.status === 'lobby_open')
     return { upcoming: active, past: rest, next: live ?? active[0] ?? null }
   }, [lessons])
 
   const grouped = useMemo(() => {
-    const source = tab === 'upcoming' ? upcoming : past
+    const source = !archiveOnly && tab === 'upcoming' ? upcoming : past
     const map = new Map()
     for (const lesson of source) {
       const key = istanbulDayKey(lesson.scheduled_start)
@@ -56,12 +55,12 @@ export default function StudentLessons() {
       map.get(key).items.push(lesson)
     }
     return [...map.values()]
-  }, [tab, upcoming, past])
+  }, [archiveOnly, tab, upcoming, past])
 
   return (
     <AppShell
-      title="Canlı Derslerim"
-      subtitle="Öğretmeninle birebir dersler"
+      title={archiveOnly ? 'Ders Geçmişim' : 'Canlı Derslerim'}
+      subtitle={archiveOnly ? 'Önceden kaydedilmiş özel derslerin' : 'Öğretmeninle birebir dersler'}
       loading={loading}
       loadingLabel="Dersler yükleniyor…"
     >
@@ -75,23 +74,23 @@ export default function StudentLessons() {
             </Alert>
           )}
 
-          <NextLessonPanel session={next} role="student" counterpartName={next?.teacher?.full_name} />
+          {!archiveOnly && <NextLessonPanel session={next} role="student" counterpartName={next?.teacher?.full_name} />}
 
-          <Tabs
+          {!archiveOnly && <Tabs
             items={[
               { value: 'upcoming', label: 'Yaklaşan', count: upcoming.length },
               { value: 'past', label: 'Geçmiş', count: past.length },
             ]}
             value={tab}
             onChange={setTab}
-          />
+          />}
 
           {grouped.length === 0 ? (
             <EmptyState
-              icon={tab === 'upcoming' ? Video : CalendarX2}
-              title={tab === 'upcoming' ? 'Yaklaşan dersin yok' : 'Geçmiş ders yok'}
+              icon={!archiveOnly && tab === 'upcoming' ? Video : CalendarX2}
+              title={!archiveOnly && tab === 'upcoming' ? 'Yaklaşan dersin yok' : 'Geçmiş ders yok'}
               description={
-                tab === 'upcoming'
+                !archiveOnly && tab === 'upcoming'
                   ? 'Öğretmenin ders planladığında burada görürsün ve tek dokunuşla katılırsın.'
                   : 'Tamamlanan derslerin ve özetleri burada birikir.'
               }
@@ -107,6 +106,7 @@ export default function StudentLessons() {
                         session={lesson}
                         role="student"
                         counterpartName={lesson.teacher?.full_name}
+                        archiveOnly={archiveOnly || (isArchivedLesson(lesson) && !isClosedStatus(lesson.status))}
                       />
                     ))}
                   </CardBody>
@@ -118,7 +118,7 @@ export default function StudentLessons() {
           {past.length > 0 && (
             <p className="text-sm text-ink/55">
               <GraduationCap className="mr-1.5 inline h-4 w-4 align-text-bottom" aria-hidden="true" />
-              Tamamlanan bir dersin özetini görmek için satırındaki <strong>Özet</strong> düğmesine dokun.
+              {archiveOnly ? 'Ders kaydını açarak paylaşılan materyalleri ve tahta sayfalarını inceleyebilirsin.' : 'Tamamlanan bir dersin özetini görmek için satırındaki Özet düğmesine dokun.'}
             </p>
           )}
         </>

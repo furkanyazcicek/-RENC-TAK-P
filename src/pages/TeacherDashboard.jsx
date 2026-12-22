@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { hydrateAcademicQuestionMedia } from '../lib/learning/academicActivity/media'
+import { readAllRows } from '../lib/readAllRows'
 import { CalendarPlus, Clock, HelpCircle, Inbox, Radio, Settings2, TrendingUp, Users } from 'lucide-react'
 
 import StudentList from '../components/StudentList'
@@ -107,12 +108,12 @@ export default function TeacherDashboard() {
         .catch(() => setNextLesson(null))
       const [dailyLogsRes, questionsRes] = studentIds.length && !isLessonPreview()
         ? await Promise.all([
-            supabase.from('daily_logs').select('*').in('student_id', studentIds),
-            supabase
+            readAllRows(() => supabase.from('daily_logs').select('*').in('student_id', studentIds).order('id')),
+            readAllRows(() => supabase
               .from('questions')
               .select('*, profiles!questions_student_id_fkey(full_name)')
               .in('student_id', studentIds)
-              .order('created_at', { ascending: false }),
+              .order('created_at', { ascending: false }).order('id')),
           ])
         : [{ data: [], error: null }, { data: [], error: null }]
 

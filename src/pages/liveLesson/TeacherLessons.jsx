@@ -34,8 +34,7 @@ export default function TeacherLessons() {
     setLoading(true)
     setError(null)
     try {
-      const from = new Date(Date.now() - 45 * 86400000).toISOString()
-      setLessons(await fetchTeacherLessons({ from, limit: 200 }))
+      setLessons(await fetchTeacherLessons({ limit: null }))
     } catch (err) {
       if (isSchemaMissing(err.cause ?? err)) setSchemaMissing(true)
       else setError(err.message)
