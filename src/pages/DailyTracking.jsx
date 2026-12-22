@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   CalendarRange,
+  CircleHelp,
+  NotebookPen,
   CheckCircle2,
   Clock,
   Flame,
@@ -8,6 +11,7 @@ import {
   Target,
 } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
+import { readAllRows } from '../lib/readAllRows'
 import { useAuth } from '../context/AuthContext'
 import { captureStudentProfile, isProductCapture } from '../lib/productCapture'
 import { buildTopicOptions, resolveCurriculumExamTypes } from '../lib/topicHelpers'
@@ -28,7 +32,7 @@ import DailyLogForm from '../components/DailyLogForm'
 import DailyStudyStopwatch from '../components/study/DailyStudyStopwatch'
 import DailyLogsList from '../components/DailyLogsList'
 import DailyLogEditModal from '../components/DailyLogEditModal'
-import { AppShell } from '../components/ui'
+import { AppShell, Button } from '../components/ui'
 import {
   ActivityStrip,
   DashboardHero,
@@ -49,6 +53,7 @@ export default function DailyTracking() {
   const [libraryTopics, setLibraryTopics] = useState([]) // müfredat konuları
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [editingLog, setEditingLog] = useState(null)
 
   const load = useCallback(async () => {
@@ -69,27 +74,28 @@ export default function DailyTracking() {
       libraryTopicsRes,
       profileRes,
     ] = await Promise.all([
-      supabase
+      readAllRows(() => supabase
         .from('daily_logs')
         .select('*')
         .eq('student_id', user.id)
-        .order('study_date', { ascending: false }),
+        .order('study_date', { ascending: false }).order('id')),
       // Sınav türünü belirlemenin yanı sıra artık istatistiklere de
       // giriyorlar; alt ders satırları ve süre bu yüzden gerekli.
-      supabase
+      readAllRows(() => supabase
         .from('mock_exams')
         .select('exam_type, exam_date, exam_name, duration_minutes, mock_exam_subjects(*)')
         .eq('student_id', user.id)
-        .order('exam_date', { ascending: false }),
-      supabase
+        .order('exam_date', { ascending: false }).order('id')),
+      readAllRows(() => supabase
         .from('exams')
         .select('*')
         .eq('student_id', user.id)
-        .order('exam_date', { ascending: false }),
-      supabase.from('library_subjects').select('*'),
-      supabase.from('library_topics').select('*'),
+        .order('exam_date', { ascending: false }).order('id')),
+      readAllRows(() => supabase.from('library_subjects').select('*').order('id')),
+      readAllRows(() => supabase.from('library_topics').select('*').order('id')),
       supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
     ])
+    setLoadError(Boolean(logsRes.error || mockExamsRes.error || branchExamsRes.error))
     setDailyLogs(logsRes.data ?? [])
     setMockExams(mockExamsRes.data ?? [])
     setBranchExams(branchExamsRes.data ?? [])
@@ -170,9 +176,15 @@ export default function DailyTracking() {
 
   const firstName = profile?.full_name?.split(' ')[0]
 
+  if (loadError) return (
+    <AppShell title="Çalışmalarım"><div className="card p-5" role="status">
+      <p>Çalışma kayıtların yüklenemedi.</p><Button onClick={load}>Yeniden dene</Button>
+    </div></AppShell>
+  )
+
   return (
     <AppShell
-      title="Günlük Takip"
+      title="Çalışmalarım"
       subtitle="Her gün ne çalıştığını kaydet, gelişimini izle"
       loading={loading}
       loadingLabel="Çalışma kayıtların yükleniyor…"
@@ -203,6 +215,11 @@ export default function DailyTracking() {
         }
       />
 
+      <nav className="liquid-work-links" aria-label="Çalışma araçları">
+        <Link to="/sorular"><CircleHelp size={20} aria-hidden="true" /> Soru arşivim</Link>
+        <Link to="/defterim"><NotebookPen size={20} aria-hidden="true" /> Defterim</Link>
+        <Link to="/analiz/denemeler"><Target size={20} aria-hidden="true" /> Denemelerim</Link>
+      </nav>
       <div className="student-record-grid grid items-start gap-5">
         <div className="grid min-w-0 gap-5">
           <DailyStudyStopwatch topicOptions={topicOptions} onSubmitted={load} />

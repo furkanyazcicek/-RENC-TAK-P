@@ -568,7 +568,7 @@ function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, onFilter 
   </section>
 }
 
-export function AnalysisView({ onFilter, data, topicOptions = [], initialTab = 'study' }) {
+export function AnalysisView({ onFilter, data, topicOptions = [], initialTab = 'study', actions }) {
   const { dailyLogs, mockExams, branchExams } = data
   const today = toKey(new Date())
   const dayDetailRef = useRef(null)
@@ -627,6 +627,7 @@ export function AnalysisView({ onFilter, data, topicOptions = [], initialTab = '
   }
   return <>
     <PageHeading title="Analiz" subtitle="Akademik gelişimini takip et" />
+    {actions}
     {tab !== 'comparison' && tab !== 'topics' && <div className="cd-metric-row cd-study-metrics"><div><small>Çalışma</small><strong>{durationLabel(summary.minutes, estimated)}</strong></div><div><small>Toplam soru</small><strong>{number(summary.solved)}</strong></div><div><small>İsabet</small><strong>{accurate == null ? '—' : `%${accurate}`}</strong></div></div>}
     <div className="cd-analysis-tabs"><Segmented label="Analiz grafiği" choices={[["study", "Çalışma"], ["answers", "Soru"], ["exams", "Deneme"], ["branch", "Branş"], ["comparison", "Kıyasla"], ["topics", "Konular"]]} value={tab} onChange={setTab} /></div>
     {tab === 'comparison' && <ComparisonView entries={entries} mockExams={mockExams} today={today} />}

@@ -1,0 +1,115 @@
+/* Liquid Glass, öğrenciye ait gerçek çalışma alanının ortak görünümü. */
+.student-liquid-shell {
+  --c-paper: 234 235 236;
+  --c-surface: 253 253 253;
+  --c-surface-muted: 248 248 248;
+  --c-surface-sunken: 241 242 243;
+  --c-line: 220 223 228;
+  --student-radius: 1.5rem;
+  --student-control-radius: 1rem;
+  --student-shadow: var(--cd-shadow);
+}
+.dark :is(.student-liquid-shell,.student-layer) {
+  --c-paper: 0 0 0;
+  --c-ink: 245 245 245;
+  --c-surface: 18 18 18;
+  --c-surface-muted: 23 23 23;
+  --c-surface-sunken: 29 29 29;
+  --c-line: 52 52 52;
+  --c-line-strong: 90 90 90;
+  --student-muted: #c7c7c7;
+}
+.student-liquid-shell .liquid-shell {
+  max-width: 1480px;
+  grid-template-columns: 228px minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 40px);
+  padding: 26px 30px 0;
+}
+.student-liquid-shell .cd-sidebar { overflow: auto; min-height: 0; }
+.liquid-brand-mark { object-fit: contain; padding: 3px; }
+.student-liquid-shell .cd-desktop-nav { margin-top: 35px; }
+.liquid-sidebar-links { display: grid; margin-top: 24px; padding-top: 15px; border-top: 1px solid var(--cd-line); }
+.liquid-sidebar-links .cd-context-row { min-height: 42px; color: var(--cd-muted); font-size: 13px; padding: 7px 10px; border-radius: 13px; }
+.liquid-sidebar-links .cd-context-row:is(:hover,[aria-current=page]) { background: var(--cd-glass-hover); color: var(--cd-ink); }
+.liquid-sidebar-links .cd-context-row > span { flex: 1; }
+.liquid-side-footer { display: flex; align-items: center; gap: 5px; padding-top: 15px; }
+.liquid-account-link { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; color: var(--cd-muted); font-size: 12px; }
+.liquid-account-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.student-liquid-shell .liquid-main > .panel-topbar {
+  top: 12px;
+  border: 1px solid var(--cd-glass-border);
+  border-radius: 28px;
+  padding: 0;
+  background: var(--cd-glass-sheen) var(--cd-glass);
+  box-shadow: var(--cd-glass-edge), var(--cd-glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+.student-liquid-shell .panel-topbar-row { min-height: 62px; padding: 7px 14px; }
+.student-liquid-shell .panel-search { border-radius: 100px; background: var(--cd-glass-fill); border-color: var(--cd-glass-border); box-shadow: var(--cd-glass-control-shadow); }
+.student-liquid-shell .liquid-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 30px 0 56px;
+}
+.student-liquid-shell .liquid-content--narrow { max-width: 790px; }
+.student-liquid-shell .liquid-content > .cd-page-title { margin: 0; }
+.student-liquid-shell .cd-mobile-nav[data-no-active]::before { display: none; }
+.student-liquid-shell .liquid-main .liquid-theme-button { display: none; }
+.student-liquid-shell .cd-nav-item:focus-visible { outline-color: var(--cd-accent); }
+.student-liquid-shell .liquid-work-links { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.liquid-work-links a { display:flex; align-items:center; gap:10px; padding:12px; min-height:50px; border-radius:16px; background:var(--cd-glass-sheen) var(--cd-glass); border:1px solid var(--cd-glass-border); box-shadow: var(--cd-glass-control-shadow); font-size:13px; font-weight:650; color:var(--cd-ink); }
+.liquid-work-links a:hover { background-color:var(--cd-glass-hover); }
+.liquid-work-links a svg { flex:none; color:var(--cd-accent); }
+@media (max-width: 1023px) {
+  .student-liquid-shell .liquid-shell { grid-template-columns: 200px minmax(0,1fr); padding-inline:20px; gap:20px; }
+}
+@media (max-width: 760px) {
+  .student-liquid-shell .liquid-shell { display:block; max-width: 760px; padding:0; }
+  .student-liquid-shell .liquid-main > .panel-topbar { top:8px; margin:8px 10px 0; border-radius:100px; }
+  .student-liquid-shell .panel-topbar-row { min-height:56px; padding:4px 7px; gap:2px; }
+  .student-liquid-shell .liquid-main .liquid-theme-button { display:grid; width:36px;height:40px; }
+  .student-liquid-shell .panel-account-actions { gap:0; }
+  .student-liquid-shell .student-search-toggle { width:36px; }
+  .student-liquid-shell .liquid-content { padding:24px 14px 120px; gap:18px; }
+  .student-liquid-shell .cd-mobile-nav .cd-nav-item small { display:block; font-size:9px; line-height:1.05; margin-top:2px; }
+  .student-liquid-shell .cd-mobile-nav .cd-nav-item { gap:2px; min-height:55px; }
+  .student-liquid-shell .cd-mobile-nav .cd-nav-plus small { display:none; }
+  .student-liquid-shell .cd-mobile-nav .cd-nav-plus > span { width:46px;height:46px; }
+  .student-liquid-shell .liquid-work-links { grid-template-columns:1fr; }
+  .student-liquid-shell .liquid-work-links a { min-height:44px; padding:9px 12px; }
+}
+@media (max-width: 390px) {
+  .student-liquid-shell .panel-topbar .panel-title > span:last-child { font-size:11px; max-width:55px; }
+  .student-liquid-shell .panel-topbar .panel-title { gap:3px; }
+  .student-liquid-shell .panel-account-actions > :last-child button { padding-inline:2px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .student-liquid-shell .liquid-main > .panel-topbar { background:var(--cd-surface); backdrop-filter:none; }
+}
+.liquid-analysis-actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-start; }
+.liquid-analysis-actions .cd-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.liquid-question-filter { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.liquid-question-filter p { color:var(--cd-muted); font-size:13px; margin-top:4px; }
+
+.student-liquid-shell .liquid-question-feed .cd-post { border-radius:24px; }
+.student-liquid-shell :is(.study-card,.study-activity,.study-section) { border-radius:var(--student-radius); }
+.student-liquid-shell .study-segmented { border-radius:100px; }
+.student-liquid-shell .study-segmented button { border-radius:100px; }
+.student-liquid-shell .study-segmented button[aria-pressed="true"] { background:var(--cd-glass-sheen) var(--cd-glass-selected); box-shadow:var(--cd-glass-control-shadow); border-color:var(--cd-glass-border); }
+@media (max-width: 480px) {
+  .liquid-analysis-actions { justify-content: stretch; }
+  .liquid-analysis-actions .cd-secondary { flex:1; font-size:12px; min-height:44px; }
+}
+
+@media (min-width: 72rem) {
+  .student-liquid-shell .student-record-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+}
+@media (max-width: 760px) {
+  .student-liquid-shell .panel-title > span:last-child { max-width: 90px; }
+  .student-liquid-shell .liquid-content > .cd-page-title { margin-bottom:0; }
+}

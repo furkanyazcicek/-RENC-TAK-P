@@ -3,6 +3,7 @@ import { cn } from '../../lib/cn'
 import Navbar from '../Navbar'
 import MobileNav from './MobileNav'
 import Sidebar from './Sidebar'
+import StudentLiquidShell from './StudentLiquidShell'
 import { PageLoader } from './Spinner'
 import { useStudentTheme } from './studentTheme'
 import useUnreadMessageCount from '../../hooks/useUnreadMessageCount'
@@ -68,8 +69,14 @@ export default function AppShell({
 
   if (loading) return <PageLoader label={loadingLabel} />
 
+  if (studentTheme) return (
+    <StudentLiquidShell {...{ title, subtitle, headerAction, width, showPageIntro, className }}>
+      {children}
+    </StudentLiquidShell>
+  )
+
   return (
-    <div className={cn('panel-workspace-bg relative min-h-screen', studentTheme ? 'student-theme student-panel-shell' : 'app-soft-panel-theme')}>
+    <div className="panel-workspace-bg relative min-h-screen app-soft-panel-theme">
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggle={toggleSidebar}
@@ -78,10 +85,9 @@ export default function AppShell({
 
       <div className={cn(
         'relative transition-[padding-left] duration-200 ease-out motion-reduce:transition-none',
-        studentTheme && 'student-panel-shell-content',
         sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-[16.875rem]'
-      )} data-sidebar-collapsed={studentTheme ? sidebarCollapsed : undefined}>
-        <Navbar title={title} subtitle={subtitle} action={headerAction} compact={studentTheme} />
+      )}>
+        <Navbar title={title} subtitle={subtitle} action={headerAction} />
 
         <main
           className={cn(
@@ -90,15 +96,13 @@ export default function AppShell({
             'pb-28 lg:pb-12',
             'animate-fade-in',
             WIDTHS[width] ?? WIDTHS.default,
-            studentTheme && 'student-panel-main',
-            studentTheme && width === 'wide' && 'student-panel-main--wide',
             className
           )}
         >
           {showPageIntro && (
             <div className="panel-page-intro flex flex-wrap items-end justify-between gap-3">
               <div>
-                {!studentTheme && <p className="panel-page-kicker">Çalışma alanı</p>}
+                <p className="panel-page-kicker">Çalışma alanı</p>
                 <h1>{title}</h1>
                 {subtitle && <p>{subtitle}</p>}
               </div>

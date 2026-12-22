@@ -12,6 +12,7 @@ import {
   Target,
 } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
+import { readAllRows } from '../lib/readAllRows'
 import { hydrateAcademicQuestionMedia } from '../lib/learning/academicActivity/media'
 import { useAuth } from '../context/AuthContext'
 import { splitSubjectTopic } from '../lib/subjectSplit'
@@ -29,7 +30,7 @@ const TODAY = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', 
 const SHORTCUTS = [
   { to: '/gunluk-takip', label: 'Çalışma Kaydet', Icon: CalendarDays },
   { to: '/analiz/denemeler', label: 'Deneme Kaydet', Icon: Target },
-  { to: '/sorular', label: 'Soru Kaydet', Icon: HelpCircle },
+  { to: '/sorular?ekle=1', label: 'Soru Kaydet', Icon: HelpCircle },
   { to: '/defterim', label: 'Defterim', Icon: NotebookPen },
 ]
 
@@ -46,11 +47,11 @@ async function loadRecords(studentId, signal) {
   }
   const order = { daily_logs: 'study_date', mock_exams: 'exam_date', exams: 'exam_date', questions: 'created_at' }
   const sources = Object.keys(columns)
-  const results = await Promise.allSettled(sources.map((source) => {
+  const results = await Promise.allSettled(sources.map((source) => readAllRows(() => {
     let query = supabase.from(source).select(columns[source]).eq('student_id', studentId).abortSignal(signal)
     if (order[source]) query = query.order(order[source], { ascending: false })
-    return query
-  }))
+    return query.order('id')
+  })))
   const rows = {}
   const unavailable = new Set()
   sources.forEach((source, index) => {
@@ -201,7 +202,7 @@ export default function Home() {
         <div className="study-section-title"><h2>Sorularım</h2><Link className="study-text-link" to="/sorular">Tüm sorular <ArrowRight aria-hidden="true" /></Link></div>
         {unavailable?.has('questions') ? (
           <div className="study-retry" role="status"><p>Soruların yüklenemedi.</p><button type="button" onClick={retry}>Yeniden dene</button></div>
-        ) : <QuestionFeed questions={feed} />}
+        ) : <QuestionFeed questions={feed} stacked className="liquid-question-feed" />}
       </section>
     </AppShell>
   )

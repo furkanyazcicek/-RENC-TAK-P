@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { AnalysisView } from './community/CommunityStudyPanels'
+import { readAllRows } from '../lib/readAllRows'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -47,6 +49,8 @@ import {
   buildSubjectDistribution,
   buildSubjectTopicHierarchy,
   buildTopicStats,
+  buildCurriculumTopicOptions,
+  resolveCurriculumExamTypes,
 } from '../lib/topicHelpers'
 import { buildSubjectPerformance } from '../lib/examHelpers'
 import {
@@ -108,6 +112,11 @@ export default function Analytics() {
   const { user, profile } = useAuth()
   const captureMode = isProductCapture()
   const visibleProfile = profile ?? (captureMode ? captureStudentProfile() : null)
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const [loadError, setLoadError] = useState(false)
+  const [librarySubjects, setLibrarySubjects] = useState([])
+  const [libraryTopics, setLibraryTopics] = useState([])
   const [dailyLogs, setDailyLogs] = useState([])
   const [mockExams, setMockExams] = useState([]) // genel denemeler (LGS/TYT/AYT/KPSS)
   const [branchExams, setBranchExams] = useState([]) // branş denemeleri (`exams` tablosu)
@@ -137,23 +146,29 @@ export default function Analytics() {
       return
     }
     if (!user) return
-    const [logsRes, mockRes, branchRes] = await Promise.all([
-      supabase
+    setLoadError(false)
+    const [logsRes, mockRes, branchRes, subjectsRes, topicsRes] = await Promise.all([
+      readAllRows(() => supabase
         .from('daily_logs')
         .select('*')
         .eq('student_id', user.id)
-        .order('study_date', { ascending: false }),
-      supabase
+        .order('study_date', { ascending: false }).order('id')),
+      readAllRows(() => supabase
         .from('mock_exams')
         .select('*, mock_exam_subjects(*)')
         .eq('student_id', user.id)
-        .order('exam_date', { ascending: false }),
-      supabase
+        .order('exam_date', { ascending: false }).order('id')),
+      readAllRows(() => supabase
         .from('exams')
         .select('*')
         .eq('student_id', user.id)
-        .order('created_at', { ascending: false }),
+        .order('created_at', { ascending: false }).order('id')),
+      readAllRows(() => supabase.from('library_subjects').select('id, name, exam_type').order('id')),
+      readAllRows(() => supabase.from('library_topics').select('id, name, subject_id').order('id')),
     ])
+    setLoadError(Boolean(logsRes.error || mockRes.error || branchRes.error))
+    setLibrarySubjects(subjectsRes.data ?? [])
+    setLibraryTopics(topicsRes.data ?? [])
     setDailyLogs(logsRes.data ?? [])
     setMockExams(mockRes.data ?? [])
     setBranchExams(branchRes.data ?? [])
@@ -340,6 +355,27 @@ export default function Analytics() {
 
   if (loading) return <PageLoader label="Analizin hazırlanıyor…" />
 
+  if (loadError) return (
+    <AppShell title="Analiz">
+      <div className="cd-section" role="status">
+        <p>Çalışma kayıtların yüklenemedi.</p>
+        <Button onClick={loadData}>Yeniden dene</Button>
+      </div>
+    </AppShell>
+  )
+
+  if (searchParams.get('gorunum') !== 'ayrintili') return (
+    <AppShell title="Analiz" showPageIntro={false} width="narrow">
+      <AnalysisView data={{ dailyLogs, mockExams, branchExams }}
+        actions={<div className="liquid-analysis-actions">
+          <Link to="/analiz/denemeler" className="cd-secondary"><Target size={17} aria-hidden="true" /> Deneme kaydet</Link>
+          <Link to="/analiz?gorunum=ayrintili" className="cd-secondary">Ayrıntılı analiz</Link>
+        </div>}
+        topicOptions={buildCurriculumTopicOptions(librarySubjects, libraryTopics, resolveCurriculumExamTypes(mockExams))}
+        onFilter={(subject, topic) => navigate({ pathname: '/sorular', search: new URLSearchParams({ ders: subject, konu: topic }).toString() })} />
+    </AppShell>
+  )
+
   const lastExamOfType = examsForType[0]
   const lastExamNet = lastExamOfType
     ? Math.round(
@@ -395,9 +431,7 @@ export default function Analytics() {
       width="default"
       showPageIntro={false}
       headerAction={
-        <Button as={Link} to="/anasayfa" variant="ghost" size="sm" icon={Home} aria-label="Anasayfaya dön">
-          <span className="hidden sm:inline">Anasayfa</span>
-        </Button>
+        <Button as={Link} to="/analiz" variant="ghost" size="sm" icon={Home}>Analize dön</Button>
       }
     >
       {/* ---------- KARŞILAMA ---------- */}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   Archive,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   Presentation,
 } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
+import { readAllRows } from '../lib/readAllRows'
 import { useAuth } from '../context/AuthContext'
 import { buildQuestionInsights, questionStats } from '../lib/insights'
 import { hydrateAcademicQuestionMedia } from '../lib/learning/academicActivity/media'
@@ -32,8 +34,22 @@ export default function Questions() {
   const [questions, setQuestions] = useState([])
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [tab, setTab] = useState('active')
+  const [loadError, setLoadError] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedSubject = role === 'student' ? searchParams.get('ders') : null
+  const requestedTopic = requestedSubject ? searchParams.get('konu') : null
+  const [tab, setTab] = useState(requestedSubject ? 'all' : 'active')
   const [formOpen, setFormOpen] = useState(() => isProductCaptureState('form'))
+  const captureRequested = role === 'student' && searchParams.get('ekle') === '1'
+  function closeForm() {
+    setFormOpen(false)
+    if (captureRequested) {
+      const next = new URLSearchParams(searchParams)
+      next.delete('ekle')
+      setSearchParams(next, { replace: true })
+    }
+  }
+  useEffect(() => { if (requestedSubject) setTab('all') }, [requestedSubject, requestedTopic])
 
   const isTeacher = role === 'teacher'
 
@@ -47,23 +63,24 @@ export default function Questions() {
       ])
       setProfile(captureStudentProfile()); setLoading(false); return
     }
-    const query = isTeacher
+    const query = () => isTeacher
       ? supabase
           .from('questions')
           .select('*, profiles!questions_student_id_fkey(full_name)')
-          .order('created_at', { ascending: false })
+          .order('created_at', { ascending: false }).order('id')
       : supabase
           .from('questions')
           .select('*')
           .eq('student_id', user.id)
-          .order('created_at', { ascending: false })
+          .order('created_at', { ascending: false }).order('id')
 
-    const [{ data }, profileRes] = await Promise.all([
-      query,
+    const [{ data, error }, profileRes] = await Promise.all([
+      readAllRows(query),
       supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
     ])
 
-    setQuestions(await hydrateAcademicQuestionMedia(data ?? []))
+    setLoadError(Boolean(error))
+    if (!error) setQuestions(await hydrateAcademicQuestionMedia(data ?? []))
     setProfile(profileRes.data ?? null)
     setLoading(false)
   }, [user, isTeacher])
@@ -80,8 +97,14 @@ export default function Questions() {
   // Aktif = henüz çözülmemiş, arşiv = çözülmüş. Filtre yalnızca görünen
   // listeye uygulanır; üstteki metrikler her zaman tümünü özetler.
   const currentList = useMemo(
-    () => (tab === 'active' ? questions.filter((q) => q.status !== 'Çözüldü') : stats.solved),
-    [questions, stats.solved, tab]
+    () => {
+      const rows = tab === 'active' ? questions.filter(q => q.status !== 'Çözüldü') : tab === 'archive' ? stats.solved : questions
+      if (!requestedSubject) return rows
+      const normalized = value => String(value ?? '').trim().toLocaleLowerCase('tr-TR')
+      return rows.filter(q => normalized(q.subject) === normalized(requestedSubject)
+        && (!requestedTopic || normalized(q.topic) === normalized(requestedTopic)))
+    },
+    [questions, stats.solved, tab, requestedSubject, requestedTopic]
   )
 
   const { subject, topic, subjects, topics, filtered, selectSubject, selectTopic, reset } =
@@ -126,11 +149,18 @@ export default function Questions() {
       count: questions.length - stats.solved.length,
     },
     { value: 'archive', label: 'Arşiv', count: stats.solved.length },
+    ...(!isTeacher ? [{ value: 'all', label: 'Tümü', count: questions.length }] : []),
   ]
+
+  if (loadError) return (
+    <AppShell title="Sorularım"><div className="card p-5" role="status">
+      <p>Soru kayıtları yüklenemedi.</p><Button onClick={load}>Yeniden dene</Button>
+    </div></AppShell>
+  )
 
   return (
     <AppShell
-      title="Sorunlu Sorular"
+      title={isTeacher ? "Sorunlu Sorular" : "Sorularım"}
       subtitle={
         isTeacher ? 'Öğrencilerinden gelen sorular ve yanıtların' : 'Çözemediğin soruları kaydet ve takip et'
       }
@@ -256,10 +286,18 @@ export default function Questions() {
         </div>
       )}
 
+      {requestedSubject && <div className="cd-section liquid-question-filter">
+        <div><strong>{requestedSubject}{requestedTopic && ` · ${requestedTopic}`}</strong><p>{currentList.length} ilgili soru</p></div>
+        <Button variant="secondary" size="sm" onClick={() => {
+          const next = new URLSearchParams(searchParams)
+          next.delete('ders'); next.delete('konu')
+          setSearchParams(next, { replace: true })
+        }}>Filtreyi kaldır</Button>
+      </div>}
       <Panel
         title={isTeacher ? 'Gelen Kutusu' : 'Sorularım'}
         description={
-          tab === 'archive'
+          tab === 'all' ? 'Tüm kişisel soru kayıtların' : tab === 'archive'
             ? 'Yanıtlanmış sorular — sınav öncesi tekrar için burada duruyor'
             : isTeacher
               ? 'Yanıt bekleyen ve derste çözülecek sorular'
@@ -290,14 +328,14 @@ export default function Questions() {
               onChanged={load}
               filterable={false}
               emptyTitle={
-                subject
+                subject || requestedSubject
                   ? 'Bu ders/konuda soru yok'
                   : tab === 'archive'
                     ? 'Arşivde soru yok'
                     : 'Gelen kutunuz boş'
               }
               emptyDescription={
-                subject
+                requestedSubject ? 'Filtreyi kaldırarak diğer soruları görebilirsin.' : subject
                   ? 'Filtreyi "Tümü" yaparak diğer soruları görebilirsiniz.'
                   : tab === 'archive'
                     ? 'Bir soruyu yanıtlayıp çözüldü olarak işaretlediğinizde buraya taşınır.'
@@ -309,14 +347,14 @@ export default function Questions() {
               questions={filtered}
               bare
               emptyTitle={
-                subject
+                subject || requestedSubject
                   ? 'Bu ders/konuda soru yok'
                   : tab === 'archive'
                     ? 'Arşivin henüz boş'
                     : 'Bekleyen sorun yok'
               }
               emptyDescription={
-                subject
+                requestedSubject ? 'Filtreyi kaldırarak diğer soruları görebilirsin.' : subject
                   ? 'Filtreyi "Tümü" yaparak diğer sorularını görebilirsin.'
                   : tab === 'archive'
                     ? 'Öğretmenin bir soruyu yanıtladığında buraya taşınır.'
@@ -328,16 +366,16 @@ export default function Questions() {
       </Panel>
 
       <Modal
-        open={formOpen}
-        onClose={() => setFormOpen(false)}
+        open={formOpen || captureRequested}
+        onClose={closeForm}
         title={isTeacher ? 'Öğrenciye sorunlu soru gönder' : 'Çözemediğin bir soru mu var?'}
         description={isTeacher ? 'Aktif bağın olan öğrenciyle ders için bir soru paylaş.' : 'Sorunu yaz ya da fotoğrafını ekle. Bağlı öğretmenin varsa sorunu görebilir.'}
         maxWidth="max-w-xl"
       >
         {isTeacher ? (
-          <TeacherQuestionForm onSubmitted={() => { load(); setFormOpen(false) }} />
+          <TeacherQuestionForm onSubmitted={() => { load(); closeForm() }} />
         ) : (
-          <QuestionForm bare onSubmitted={() => { load(); setFormOpen(false) }} />
+          <QuestionForm bare onSubmitted={() => { load(); closeForm() }} />
         )}
       </Modal>
     </AppShell>

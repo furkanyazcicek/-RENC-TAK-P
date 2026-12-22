@@ -29,7 +29,7 @@ import { EmptyState } from './ui'
  * Kaydırma yatay `scroll-snap` ile yapılır; dokunmatikte parmakla,
  * masaüstünde yanlardaki oklarla veya alttaki noktalarla.
  */
-export default function QuestionFeed({ questions = [], className }) {
+export default function QuestionFeed({ questions = [], className, stacked = false }) {
   const scrollerRef = useRef(null)
   const [active, setActive] = useState(0)
   const [lightbox, setLightbox] = useState(null) // { items, index }
@@ -81,15 +81,14 @@ export default function QuestionFeed({ questions = [], className }) {
     <div className={cn('relative', className)}>
       <div
         ref={scrollerRef}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2
-                   [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={stacked ? 'grid gap-4 min-w-0' : 'flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'}
       >
         {questions.map((q) => (
-          <QuestionSlide key={q.id} question={q} onOpen={setLightbox} />
+          <QuestionSlide key={q.id} question={q} onOpen={setLightbox} stacked={stacked} />
         ))}
       </div>
 
-      {questions.length > 1 && (
+      {!stacked && questions.length > 1 && (
         <>
           <FeedArrow side="left" onClick={() => goTo(active - 1)} disabled={active === 0} />
           <FeedArrow
@@ -140,7 +139,7 @@ function solutionHint(q, answered) {
   return 'Öğretmenin çözümü henüz gelmedi.'
 }
 
-function QuestionSlide({ question: q, onOpen }) {
+function QuestionSlide({ question: q, onOpen, stacked }) {
   const answered = Boolean(q.teacher_reply || q.teacher_reply_image_url)
 
   // Katmanda gezilebilecek görseller — yalnızca gerçekten var olanlar.
@@ -156,8 +155,7 @@ function QuestionSlide({ question: q, onOpen }) {
 
   return (
     <article
-      className="w-[min(100%,44rem)] shrink-0 snap-center overflow-hidden rounded-card border border-line
-                 bg-surface shadow-card"
+      className={cn('shrink-0 overflow-hidden', stacked ? 'cd-post w-full min-w-0' : 'w-[min(100%,44rem)] snap-center rounded-card border border-line bg-surface shadow-card')}
     >
       {/* ---------- Başlık ---------- */}
       <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
@@ -173,9 +171,9 @@ function QuestionSlide({ question: q, onOpen }) {
               {q.topic ? ` · ${q.topic}` : ''}
             </span>
           )}
-          <p className="truncate text-sm font-semibold text-ink">
+          {(!stacked || q.image_url) && <p className={cn('text-sm font-semibold text-ink', !stacked && 'truncate')}>
             {q.content || 'Fotoğraf ile gönderildi'}
-          </p>
+          </p>}
           <p className="text-2xs text-ink/55">
             {new Date(q.created_at).toLocaleDateString('tr-TR', {
               day: 'numeric',
@@ -188,13 +186,14 @@ function QuestionSlide({ question: q, onOpen }) {
       </header>
 
       {/* ---------- İkili görsel ---------- */}
-      <div className="grid grid-cols-2 divide-x divide-line">
+      <div className={cn("grid divide-line", stacked ? "grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0" : "grid-cols-2 divide-x")}>
         <Pane
           label="Sorun"
           src={q.image_url}
           fallbackText={q.content}
           fallbackHint="Bu soru fotoğrafsız gönderildi."
           onOpen={open}
+          stacked={stacked}
         />
         <Pane
           label="Öğretmen çözümü"
@@ -204,11 +203,12 @@ function QuestionSlide({ question: q, onOpen }) {
           fallbackHint={solutionHint(q, answered)}
           pending={!answered}
           onOpen={open}
+          stacked={stacked}
         />
       </div>
 
       {/* ---------- Yazılı yanıt ---------- */}
-      {answered && q.teacher_reply && (
+      {answered && q.teacher_reply && (!stacked || q.teacher_reply_image_url) && (
         <div className="border-t border-line bg-success-50/50 px-4 py-3">
           <p className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-success-700">
             <MessageSquareQuote className="h-3.5 w-3.5" aria-hidden="true" />
@@ -221,7 +221,7 @@ function QuestionSlide({ question: q, onOpen }) {
   )
 }
 
-function Pane({ label, src, fallbackText, fallbackHint, pending = false, tone, onOpen }) {
+function Pane({ label, src, fallbackText, fallbackHint, pending = false, tone, onOpen, stacked }) {
   return (
     <div className="flex min-w-0 flex-col">
       <p
@@ -259,8 +259,8 @@ function Pane({ label, src, fallbackText, fallbackHint, pending = false, tone, o
         </button>
       ) : (
         <div
-          className="m-2 flex h-[15rem] flex-col items-center justify-center gap-2 rounded-xl border
-                     border-dashed border-line bg-surface-muted px-3 text-center sm:h-[20rem] lg:h-[24rem]"
+          className={cn('m-2 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-surface-muted px-3 text-center',
+            stacked ? 'min-h-[7rem] py-4' : 'h-[15rem] sm:h-[20rem] lg:h-[24rem]')}
         >
           {pending ? (
             <Clock3 className="h-6 w-6 text-ink/30" strokeWidth={1.8} aria-hidden="true" />
@@ -268,7 +268,7 @@ function Pane({ label, src, fallbackText, fallbackHint, pending = false, tone, o
             <ImageOff className="h-6 w-6 text-ink/30" strokeWidth={1.8} aria-hidden="true" />
           )}
           {fallbackText && (
-            <p className="line-clamp-6 text-sm leading-relaxed text-ink/70">{fallbackText}</p>
+            <p className={cn("text-sm leading-relaxed text-ink/70", !stacked && "line-clamp-6")}>{fallbackText}</p>
           )}
           <p className="text-2xs text-ink/50">{fallbackHint}</p>
         </div>

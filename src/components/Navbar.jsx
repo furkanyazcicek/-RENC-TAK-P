@@ -12,7 +12,7 @@ import { captureStudentProfile, isProductCapture } from '../lib/productCapture'
 import { resolveExamCountdown } from '../lib/examProfile'
 
 /** Panel üst çubuğu. Arama, kullanıcının rolüne açık sayfalarda gezinir. */
-export default function Navbar({ title, action, compact = false }) {
+export default function Navbar({ title, action, compact = false, appearanceAction }) {
   const { profile } = useAuth()
   const { pathname } = useLocation()
   const privateArea = MODULES[moduleForPath(pathname)]?.privateLesson === true
@@ -138,6 +138,7 @@ export default function Navbar({ title, action, compact = false }) {
             <CalendarDays className="h-4 w-4 text-[#e88b36]" strokeWidth={2.2} aria-hidden="true" />
             <span className="capitalize">{today}</span>
           </div>
+          {appearanceAction}
           {!compact && action}
           {['teacher', 'student'].includes(visibleProfile?.role) && <AccountNotificationCenter key={privateArea ? 'private' : 'core'} privateArea={privateArea} />}
           <ProfileMenu />

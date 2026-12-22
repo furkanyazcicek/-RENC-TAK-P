@@ -105,6 +105,7 @@ export default function ProfileMenu() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-label="Hesap menüsü"
         aria-haspopup="menu"
         aria-expanded={open}
         className={cn(
