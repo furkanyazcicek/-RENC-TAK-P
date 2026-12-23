@@ -10,6 +10,7 @@ import {
   NotebookPen,
   MessageCircle,
   Target,
+  UsersRound,
 } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
 import { readAllRows } from '../lib/readAllRows'
@@ -160,6 +161,11 @@ export default function Home() {
           </Link>
         )}
       </header>
+      <Link to="/topluluk" className="liquid-community-entry">
+        <span className="liquid-community-icon"><UsersRound size={24} aria-hidden="true"/></span>
+        <span><strong>Topluluk</strong><small>Soru paylaş, çözümleri keşfet ve arkadaşlarınla öğren.</small></span>
+        <ArrowRight size={20} aria-hidden="true"/>
+      </Link>
       {needsExamSetup(profile) && !setupSnoozed && (
         <ExamSetupCard onSaved={() => setSetupSnoozed(false)} onSnooze={() => setSetupSnoozed(true)} />
       )}

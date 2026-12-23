@@ -8,7 +8,7 @@ const number = value => Number(value).toLocaleString('tr-TR')
 const dateLabel = date => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 const formatMetric = (row, metric) => metric === 'minutes' ? `${row.estimated ? '≈ ' : ''}${displayStudyMinutes(row.minutes)}` : `${number(row.solved)} soru`
 
-function PeriodBars({ metric, rows, selected, onSelect }) {
+export function PeriodBars({ metric, rows, selected, onSelect }) {
   const Icon = metric === 'minutes' ? Clock3 : Target
   const title = metric === 'minutes' ? 'Çalışma süresi' : 'Toplam soru'
   const maximum = Math.max(1, ...rows.map(row => row[metric]))

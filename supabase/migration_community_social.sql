@@ -27,9 +27,10 @@ create table if not exists community_private.direct_messages (
   id uuid primary key default gen_random_uuid(), sender_id uuid not null references community_private.members(account_id),
   receiver_id uuid not null references community_private.members(account_id),
   content text not null check(char_length(btrim(content)) between 1 and 1000),
-  created_at timestamptz not null default now(), read_at timestamptz,
+  created_at timestamptz not null default now(), read_at timestamptz, hidden_at timestamptz,
   check(sender_id <> receiver_id)
 );
+alter table community_private.direct_messages add column if not exists hidden_at timestamptz;
 create index if not exists community_dm_sender on community_private.direct_messages(sender_id,receiver_id,created_at desc,id desc);
 create index if not exists community_dm_receiver on community_private.direct_messages(receiver_id,sender_id,created_at desc,id desc);
 create index if not exists community_friend_reverse on community_private.friendships(member_high,member_low);
@@ -180,14 +181,14 @@ begin
       return result || community_private.social_study_profile(actor,peer);
     end if;
     if peer is null or community_private.social_relationship(actor,peer)<>'friend' then raise exception 'Sohbet erişimi yok.' using errcode='42501'; end if;
-    select coalesce(jsonb_agg(jsonb_build_object('id',m.id,'own',m.sender_id=actor,'text',m.content,'at',m.created_at,'read',m.read_at is not null) order by m.created_at,m.id),'[]'::jsonb) into result
+    select coalesce(jsonb_agg(jsonb_build_object('id',m.id,'own',m.sender_id=actor,'text',case when m.hidden_at is null then m.content else 'Moderasyon tarafından kaldırıldı.' end,'hidden',m.hidden_at is not null,'at',m.created_at,'read',m.read_at is not null) order by m.created_at,m.id),'[]'::jsonb) into result
     from (select * from community_private.direct_messages where (sender_id=actor and receiver_id=peer) or (sender_id=peer and receiver_id=actor) order by created_at desc,id desc limit p_limit) m;
     return result;
   elsif p_kind in ('directory','friends','requests','inbox') then
     select coalesce(jsonb_agg(rows.profile order by rows.alias),'[]'::jsonb) into result from (
       select m.alias,community_private.social_profile(actor,m.account_id) || case when p_kind='inbox' then jsonb_build_object(
-        'last',(select jsonb_build_object('text',d.content,'own',d.sender_id=actor,'at',d.created_at) from community_private.direct_messages d where (d.sender_id=actor and d.receiver_id=m.account_id) or (d.sender_id=m.account_id and d.receiver_id=actor) order by d.created_at desc,d.id desc limit 1),
-        'unread',(select count(*) from community_private.direct_messages d where d.sender_id=m.account_id and d.receiver_id=actor and d.read_at is null)) else '{}'::jsonb end profile
+        'last',(select jsonb_build_object('text',case when d.hidden_at is null then d.content else 'Moderasyon tarafından kaldırıldı.' end,'own',d.sender_id=actor,'at',d.created_at) from community_private.direct_messages d where (d.sender_id=actor and d.receiver_id=m.account_id) or (d.sender_id=m.account_id and d.receiver_id=actor) order by d.created_at desc,d.id desc limit 1),
+        'unread',(select count(*) from community_private.direct_messages d where d.sender_id=m.account_id and d.receiver_id=actor and d.read_at is null and d.hidden_at is null)) else '{}'::jsonb end profile
       from community_private.members m left join community_private.social_profiles s on s.account_id=m.account_id
       where m.account_id<>actor and community_private.social_active(m.account_id) and not community_private.blocked(actor,m.account_id) and
         ((p_kind='directory' and coalesce(s.discoverable,false)) or (p_kind in ('friends','inbox') and community_private.social_relationship(actor,m.account_id)='friend') or (p_kind='requests' and community_private.social_relationship(actor,m.account_id) in ('incoming','outgoing')))
@@ -227,10 +228,10 @@ begin
   end if;
   if p_action='profile_update' then
     v_text:=lower(btrim(p_payload->>'username')); v_visibility:=p_payload->>'visibility'; v_study_visibility:=p_payload->>'studyVisibility'; v_compare:=(p_payload->>'compareWithFriends')::boolean;
-    if v_text is null or v_text !~ '^[a-z0-9_]{3,24}$' or v_visibility is null or v_visibility not in ('community','friends','private') or (v_study_visibility is not null and v_study_visibility not in ('community','friends','private')) then raise exception 'Geçersiz profil.' using errcode='22023'; end if;
+    if v_text is null or v_text !~ '^[a-z0-9_]{3,24}$' or v_text ~ '^[0-9_]+$' or v_text ~ '[0-9]{7}' or v_visibility is null or v_visibility not in ('community','friends','private') or (v_study_visibility is not null and v_study_visibility not in ('community','friends','private')) then raise exception 'Geçersiz profil.' using errcode='22023'; end if;
     update community_private.members set alias=v_text where account_id=actor;
-    insert into community_private.social_profiles(account_id,discoverable,achievement_visibility,study_visibility,compare_with_friends) values(actor,coalesce((p_payload->>'discoverable')::boolean,true),v_visibility,coalesce(v_study_visibility,'private'),coalesce(v_compare,false))
-      on conflict(account_id) do update set discoverable=excluded.discoverable,achievement_visibility=excluded.achievement_visibility,study_visibility=coalesce(v_study_visibility,community_private.social_profiles.study_visibility),compare_with_friends=coalesce(v_compare,community_private.social_profiles.compare_with_friends);
+    insert into community_private.social_profiles(account_id,discoverable,achievement_visibility,study_visibility,compare_with_friends) values(actor,coalesce((p_payload->>'discoverable')::boolean,false),v_visibility,coalesce(v_study_visibility,'private'),coalesce(v_compare,false))
+      on conflict(account_id) do update set discoverable=coalesce((p_payload->>'discoverable')::boolean,community_private.social_profiles.discoverable),achievement_visibility=excluded.achievement_visibility,study_visibility=coalesce(v_study_visibility,community_private.social_profiles.study_visibility),compare_with_friends=coalesce(v_compare,community_private.social_profiles.compare_with_friends);
   elsif p_action='report_message' then
     v_id:=(p_payload->>'messageId')::uuid;
     if not exists(select 1 from community_private.direct_messages where id=v_id and receiver_id=actor) then raise exception 'Mesaj bulunamadı.' using errcode='42501'; end if;
@@ -238,6 +239,7 @@ begin
   else
     relation:=community_private.social_relationship(actor,peer);
     if p_action='request' and relation='none' then
+      if (select count(*) from community_private.action_receipts where actor_id=actor and action='social_request' and created_at>now()-interval '24 hours')>=20 then raise exception 'Günlük arkadaşlık isteği sınırı doldu.' using errcode='22023'; end if;
       if not exists(select 1 from community_private.social_profiles where account_id=actor and discoverable) then raise exception 'Önce topluluk profilini aç.' using errcode='42501'; end if;
       insert into community_private.friendships(member_low,member_high,requester) values(least(actor,peer),greatest(actor,peer),actor);
     elsif p_action='accept' and relation='incoming' then

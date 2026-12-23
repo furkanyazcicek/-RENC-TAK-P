@@ -86,6 +86,7 @@ export const STUDENT_NAV = [
 ].filter(item => studentModuleEnabled(moduleForPath(item.to)))
 
 export const TEACHER_NAV = [
+  { to: '/topluluk', label: 'Topluluk moderasyonu', short: 'Topluluk', Icon: Users, tone: 'teal' },
   { to: '/ogretmen', label: 'Öğrencilerim', short: 'Öğrenci', Icon: Users, tone: 'teal', primary: true },
   { to: '/defterim', label: 'Defterim', short: 'Defterim', Icon: NotebookPen, tone: 'sage' },
   { to: '/odevler', label: 'Ödevler', short: 'Ödev', Icon: ClipboardCheck, tone: 'mint', primary: true },
@@ -136,7 +137,7 @@ export function groupNavItems(items, role) {
   const sections = role === 'teacher'
     ? [
         { label: 'Öğretmen alanı', paths: ['/ogretmen', '/odevler', '/sorular', '/mesajlar'] },
-        { label: 'Ders araçları', paths: ['/ogretmen/canli-dersler', '/kutuphane', '/defterim'] },
+        { label: 'Ders araçları', paths: ['/ogretmen/canli-dersler', '/kutuphane', '/defterim', '/topluluk'] },
       ]
     : [
         { label: 'Öğrenme alanı', paths: ['/anasayfa', '/soru-coz', '/ai-koc', '/analiz', '/gunluk-takip'] },

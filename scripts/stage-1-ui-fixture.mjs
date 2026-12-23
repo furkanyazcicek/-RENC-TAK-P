@@ -47,6 +47,7 @@ const tables = {
   lesson_participants:[],lesson_summaries:[],homeworks:[],
   library_subjects:[],library_topics:[],student_notebooks:[],student_notebook_folders:[],account_notifications:[],
 }
+const communityFixture = process.env.DRKOC_COMMUNITY_FIXTURE === '1' ? await (await import('./community-ui-fixture-db.mjs')).createCommunityFixture(tables,teacher) : null
 const counts = {}
 const jwt = (uid) => [Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url'),Buffer.from(JSON.stringify({sub:uid,role:'authenticated',aud:'authenticated',exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'local-fixture'].join('.')
 const authUser = (profile) => ({ id:profile.id, aud:'authenticated', role:'authenticated', email:profile.email, app_metadata:{provider:'email'},user_metadata:{},created_at:timestamp })
@@ -76,6 +77,10 @@ const server = http.createServer(async (req,res) => {
   if(!profile)return send({code:'42501',message:'Sentetik test oturumu gerekli'},401)
   const name=url.pathname.split('/').at(-1)
   if(url.pathname.startsWith('/rest/v1/rpc/')){
+    if(communityFixture && name.startsWith('community_')) {
+      try { return send(await communityFixture.call(name,body,uid)) }
+      catch(error) { return send({code:error.code||'fixture_error',message:error.message},error.code==='42501'?403:400) }
+    }
     const payload=Object.fromEntries(Object.entries(body).map(([k,v])=>[k.replace(/^p_/,''),v]))
     if(name==='student_teacher_list')return send(teacherLinks.filter(l=>l.student_id===uid))
     if(name==='teacher_student_list')return send(teacherLinks.filter(l=>l.teacher_id===uid))
@@ -131,6 +136,6 @@ const server = http.createServer(async (req,res) => {
 await new Promise(resolve=>server.listen(43168,'127.0.0.1',resolve))
 console.log('Yerel sentetik Supabase:',api)
 const vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','43167','--strictPort'],{stdio:'inherit',env:{...process.env,VITE_SUPABASE_URL:api,VITE_SUPABASE_ANON_KEY:'local-fixture-no-real-secret',VITE_NOTEBOOK_CLOUD_ENABLED:'true'}})
-function stop(){vite.kill('SIGTERM');server.close();process.exit(0)}
+function stop(){vite.kill('SIGTERM');server.close();communityFixture?.close();process.exit(0)}
 process.on('SIGINT',stop);process.on('SIGTERM',stop)
 vite.on('exit',()=>{server.close();process.exit(0)})

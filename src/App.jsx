@@ -133,6 +133,7 @@ const TopicTestResult = lazy(() => import('./pages/TopicTestResult'))
 
 /** Giriş gerektirmeyen, yalnız sentetik verilerle çalışan ürün deneyimi. */
 const ExperienceRoutes = lazy(() => import('./pages/experience/ExperienceRoutes'))
+const CommunityLivePage = lazy(() => import('./pages/community/CommunityLivePage'))
 const CommunityDesignPreview = import.meta.env.DEV ? lazy(() => import('./pages/community/CommunityDesignPreview')) : null
 
 /** Tarih haritası ve MapLibre motoru da yalnız atlas açıldığında indirilir. */
@@ -179,6 +180,7 @@ export default function App() {
       <Route path="/defterim/:defterId?" element={<ProtectedRoute allow={['student', 'teacher']}><Suspense fallback={<FullPageLoader />}><Defterim /></Suspense></ProtectedRoute>} />
       {import.meta.env.DEV && <Route path="/defterim-onizleme/:defterId?" element={<Suspense fallback={<FullPageLoader />}><Defterim preview /></Suspense>} />}
       {import.meta.env.DEV && <Route path="/topluluk-onizleme" element={<CommunityDesignPreview />} />}
+      <Route path="/topluluk" element={<ProtectedRoute allow={['student','teacher']}><CommunityLivePage /></ProtectedRoute>} />
       <Route
         path="/"
         element={

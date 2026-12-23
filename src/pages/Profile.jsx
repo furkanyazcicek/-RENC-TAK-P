@@ -413,6 +413,7 @@ export default function Profile() {
       {/* ---------- VELİ DOĞRULAMA (yalnızca öğrenci) ----------
           Veli–öğrenci eşleşmesinin başladığı yer burasıdır; veli kendi
           kayıt ekranından öğrenci seçemez. */}
+      {isStudent && <Panel title="Topluluk"><p className="mb-3 text-sm text-ink/70">Topluluk kullanıcı adı, arkadaşlar ve paylaşım izinlerin.</p><Button as={Link} to="/topluluk" variant="secondary">Topluluğu aç</Button></Panel>}
       {isStudent && <StudentParentLinkPanel />}
       {isStudent && privateLessonAccount === user?.id && (
         <Panel title="Özel ders">

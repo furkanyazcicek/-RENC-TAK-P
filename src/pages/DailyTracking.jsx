@@ -9,6 +9,7 @@ import {
   Flame,
   PieChart,
   Target,
+  UsersRound,
 } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
 import { readAllRows } from '../lib/readAllRows'
@@ -216,6 +217,7 @@ export default function DailyTracking() {
       />
 
       <nav className="liquid-work-links" aria-label="Çalışma araçları">
+        <Link to="/topluluk"><UsersRound size={20} aria-hidden="true" /> Topluluk</Link>
         <Link to="/sorular"><CircleHelp size={20} aria-hidden="true" /> Soru arşivim</Link>
         <Link to="/defterim"><NotebookPen size={20} aria-hidden="true" /> Defterim</Link>
         <Link to="/analiz/denemeler"><Target size={20} aria-hidden="true" /> Denemelerim</Link>

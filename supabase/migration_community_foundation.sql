@@ -41,6 +41,9 @@ create table if not exists community_private.questions (
   anonymous boolean not null default true,
   body text not null check (char_length(btrim(body)) between 1 and 2000),
   caption text not null default '' check (char_length(caption) <= 1000),
+  difficulty text not null default 'Belirtilmemiş' check (difficulty in ('Belirtilmemiş','Kolay','Orta','Zor')),
+  expects_media boolean not null default false,
+  media_ready boolean not null default false,
   visibility text not null default 'pending' check (visibility in ('pending','published','hidden','rejected','withdrawn')),
   created_at timestamptz not null default now(),
   published_at timestamptz
@@ -51,12 +54,19 @@ create table if not exists community_private.solutions (
   author_id uuid not null references community_private.members(account_id),
   anonymous boolean not null default true,
   body text not null check (char_length(btrim(body)) between 1 and 3000),
+  expects_media boolean not null default false,
+  media_ready boolean not null default false,
   visibility text not null default 'pending' check (visibility in ('pending','published','hidden','rejected','withdrawn')),
   verified boolean not null default false,
   created_at timestamptz not null default now(),
   unique(question_id, author_id),
   unique(question_id, id)
 );
+alter table community_private.questions add column if not exists difficulty text not null default 'Belirtilmemiş' check (difficulty in ('Belirtilmemiş','Kolay','Orta','Zor'));
+alter table community_private.questions add column if not exists expects_media boolean not null default false;
+alter table community_private.questions add column if not exists media_ready boolean not null default false;
+alter table community_private.solutions add column if not exists expects_media boolean not null default false;
+alter table community_private.solutions add column if not exists media_ready boolean not null default false;
 create table if not exists community_private.accepted_solutions (
   question_id uuid primary key references community_private.questions(id),
   solution_id uuid not null,
@@ -164,6 +174,8 @@ begin
     'anonymous',q.anonymous,'own',q.author_id=p_actor,'subject',t.subject,'topic',t.name,
     'topicId',t.id,'context',t.context,'grade',q.grade,'question',q.body,'caption',q.caption,
     'status',q.visibility,'publishedAt',q.published_at,'createdAt',q.created_at,
+    'difficulty',q.difficulty,'hasMedia',q.media_ready,'expectsMedia',q.expects_media,
+    'solved',exists(select 1 from community_private.accepted_solutions a join community_private.solutions s on s.id=a.solution_id join community_private.members sm on sm.account_id=s.author_id where a.question_id=q.id and s.visibility='published' and sm.admission='active' and not community_private.blocked(p_actor,s.author_id)),
     'likes',(select count(*) from community_private.question_reactions r join community_private.members rm on rm.account_id=r.actor_id and rm.admission='active' where r.question_id=q.id and not community_private.blocked(p_actor,r.actor_id)),
     'liked',exists(select 1 from community_private.question_reactions r where r.question_id=q.id and r.actor_id=p_actor),
     'saved',exists(select 1 from community_private.saved_questions r where r.question_id=q.id and r.owner_id=p_actor),
@@ -173,6 +185,7 @@ begin
     select coalesce(jsonb_agg(jsonb_build_object(
       'id',s.id,'author',case when s.anonymous then 'Anonim öğrenci' else m.alias end,
       'anonymous',s.anonymous,'own',s.author_id=p_actor,'text',s.body,'status',s.visibility,'verified',s.verified,
+      'hasMedia',s.media_ready,'expectsMedia',s.expects_media,
       'best',exists(select 1 from community_private.accepted_solutions a where a.question_id=s.question_id and a.solution_id=s.id),
       'votes',(select count(*) from community_private.solution_votes v join community_private.members vm on vm.account_id=v.actor_id and vm.admission='active' where v.solution_id=s.id and not community_private.blocked(p_actor,v.actor_id)),
       'voted',exists(select 1 from community_private.solution_votes v where v.solution_id=s.id and v.actor_id=p_actor)
@@ -210,6 +223,13 @@ declare v_actor uuid := community_private.assert_member(true); v_member communit
   v_question community_private.questions%rowtype; v_solution community_private.solutions%rowtype; v_id uuid; v_result jsonb; v_target uuid; v_enabled boolean;
 begin
   if p_request is null or p_payload is null or jsonb_typeof(p_payload)<>'object' or octet_length(p_payload::text)>16000 then raise exception 'Geçersiz istek.' using errcode='22023'; end if;
+  -- Anonim içerikten engelleme, arkadaşlık ve mesaj ile aynı üye çiftini kilitler.
+  if p_action='block' then
+    select coalesce(s.author_id,q.author_id) into v_target from community_private.questions q
+      left join community_private.solutions s on s.question_id=q.id and s.id=(p_payload->>'solutionId')::uuid
+      where q.id=(p_payload->>'questionId')::uuid;
+    perform 1 from community_private.members where account_id in (v_actor,v_target) order by account_id for update;
+  end if;
   select * into v_member from community_private.members where account_id=v_actor for update;
   if v_member.admission<>'active' then raise exception 'Topluluk erişimi yok.' using errcode='42501'; end if;
   select * into v_receipt from community_private.action_receipts where actor_id=v_actor and request_id=p_request;
@@ -219,23 +239,26 @@ begin
   end if;
   if p_action='create_question' then
     if (select count(*) from community_private.questions where author_id=v_actor and created_at>now()-interval '24 hours')>=3 then raise exception 'Günlük soru sınırı doldu.' using errcode='22023'; end if;
-    insert into community_private.questions(author_id,topic_id,grade,anonymous,body,caption)
-    values(v_actor,p_payload->>'topicId',v_member.grade,coalesce((p_payload->>'anonymous')::boolean,true),btrim(p_payload->>'question'),coalesce(p_payload->>'caption','')) returning id into v_id;
+    insert into community_private.questions(author_id,topic_id,grade,anonymous,body,caption,difficulty,expects_media)
+    values(v_actor,p_payload->>'topicId',v_member.grade,coalesce((p_payload->>'anonymous')::boolean,true),btrim(p_payload->>'question'),coalesce(p_payload->>'caption',''),coalesce(p_payload->>'difficulty','Belirtilmemiş'),coalesce((p_payload->>'hasMedia')::boolean,false)) returning id into v_id;
     v_result := jsonb_build_object('id',v_id,'status','pending');
   else
     select * into v_question from community_private.questions where id=(p_payload->>'questionId')::uuid for update;
     if not found or not community_private.visible_question(v_question.id,v_actor) then raise exception 'Soru bulunamadı.' using errcode='42501'; end if;
     if p_payload ? 'solutionId' then
       select * into v_solution from community_private.solutions where id=(p_payload->>'solutionId')::uuid and question_id=v_question.id for update;
-      if not found or v_solution.visibility<>'published' or community_private.blocked(v_actor,v_solution.author_id) or not exists(select 1 from community_private.members where account_id=v_solution.author_id and admission='active') then raise exception 'Çözüm bulunamadı.' using errcode='42501'; end if;
+      if not found or (v_solution.visibility<>'published' and not (p_action='withdraw_solution' and v_solution.author_id=v_actor)) or community_private.blocked(v_actor,v_solution.author_id) or not exists(select 1 from community_private.members where account_id=v_solution.author_id and admission='active') then raise exception 'Çözüm bulunamadı.' using errcode='42501'; end if;
     end if;
     if p_action='withdraw' and v_question.author_id=v_actor then
       update community_private.questions set visibility='withdrawn' where id=v_question.id;
       delete from community_private.accepted_solutions where question_id=v_question.id;
+    elsif p_action='withdraw_solution' and v_solution.author_id=v_actor then
+      update community_private.solutions set visibility='withdrawn',verified=false where id=v_solution.id;
+      delete from community_private.accepted_solutions where solution_id=v_solution.id;
     elsif v_question.visibility<>'published' then raise exception 'Soru yayında değil.' using errcode='42501';
     elsif p_action='create_solution' then
       if (select count(*) from community_private.solutions where author_id=v_actor and created_at>now()-interval '24 hours')>=5 then raise exception 'Günlük çözüm sınırı doldu.' using errcode='22023'; end if;
-      insert into community_private.solutions(question_id,author_id,anonymous,body) values(v_question.id,v_actor,coalesce((p_payload->>'anonymous')::boolean,true),btrim(p_payload->>'text')) returning id into v_id;
+      insert into community_private.solutions(question_id,author_id,anonymous,body,expects_media) values(v_question.id,v_actor,coalesce((p_payload->>'anonymous')::boolean,true),btrim(p_payload->>'text'),coalesce((p_payload->>'hasMedia')::boolean,false)) returning id into v_id;
       v_result := jsonb_build_object('id',v_id,'status','pending');
     elsif p_action='like' then
       if v_question.author_id=v_actor then raise exception 'Kendi soruna oy veremezsin.' using errcode='42501'; end if;
@@ -278,7 +301,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare v_actor uuid:=auth.uid(); v_mod community_private.moderators%rowtype; v_q community_private.questions%rowtype; v_s community_private.solutions%rowtype;
 begin
   if v_actor is null then raise exception 'Oturum gerekli.' using errcode='42501'; end if;
-  select * into v_mod from community_private.moderators where account_id=v_actor;
+  select * into v_mod from community_private.moderators where account_id=v_actor and exists(select 1 from public.profiles p where p.id=v_actor and p.role='teacher');
   if not found then raise exception 'Moderasyon yetkisi yok.' using errcode='42501'; end if;
   if p_reason is null or char_length(btrim(p_reason)) not between 1 and 1000 then raise exception 'Gerekçe gerekli.' using errcode='22023'; end if;
   select * into v_q from community_private.questions where id=p_question for update;
@@ -292,10 +315,12 @@ begin
     update community_private.solutions set verified=(p_decision='verify') where id=p_solution;
   elsif p_decision in ('published','hidden','rejected') and v_mod.can_review then
     if p_solution is null then
+      if p_decision='published' and v_q.expects_media and not v_q.media_ready then raise exception 'Görsel henüz hazır değil.' using errcode='22023'; end if;
       if v_q.visibility='withdrawn' then raise exception 'Geri çekilen içerik açılamaz.' using errcode='42501'; end if;
       update community_private.questions set visibility=p_decision,published_at=case when p_decision='published' then coalesce(published_at,now()) else published_at end where id=p_question;
       if p_decision<>'published' then delete from community_private.accepted_solutions where question_id=p_question; end if;
     else
+      if p_decision='published' and v_s.expects_media and not v_s.media_ready then raise exception 'Görsel henüz hazır değil.' using errcode='22023'; end if;
       if v_s.visibility='withdrawn' or (p_decision='published' and v_q.visibility<>'published') then raise exception 'İçerik yayınlanamaz.' using errcode='42501'; end if;
       update community_private.solutions set visibility=p_decision,verified=case when p_decision='published' then verified else false end where id=p_solution;
       if p_decision<>'published' then delete from community_private.accepted_solutions where question_id=p_question and solution_id=p_solution; end if;

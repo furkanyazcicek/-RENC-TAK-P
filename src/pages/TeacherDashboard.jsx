@@ -204,6 +204,7 @@ export default function TeacherDashboard() {
       loading={loading}
       loadingLabel="Panel hazırlanıyor…"
       showPageIntro={false}
+      headerAction={<Button as={Link} to="/topluluk" variant="secondary" size="sm">Topluluk moderasyonu</Button>}
     >
       <DashboardHero
         asPageHeader

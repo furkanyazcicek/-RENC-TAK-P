@@ -61,7 +61,7 @@ export default function PrivacyPolicy() {
             Gizlilik Politikası
           </h1>
           <p className="mt-3 text-sm text-ink/60">
-            Son güncelleme: 16 Ağustos 2026
+            Son güncelleme: 23 Aralık 2026
           </p>
           <p className="mt-4 text-sm leading-relaxed text-ink/75">
             Dr. Koç, öğrencilerin çalışma düzenini takip ettiği; öğretmen ve velilerin bu ilerlemeyi
@@ -169,6 +169,13 @@ export default function PrivacyPolicy() {
           </p>
         </Section>
 
+        <Section id="topluluk" title="Öğrenme topluluğu ve paylaşım izinleri">
+          <p>Topluluğa katılım isteğe bağlıdır. Katılım başvurunda seçtiğin kullanıcı adı, sınıf, kuralları kabul etme kaydı ve inceleme kararı saklanır. Yetkili moderatör öğrenci hesabını ve gerektiğinde veli iznini doğrular. Katılmadığında özel akademik çalışma alanını kullanmaya devam edebilirsin.</p>
+          <p>Topluluğa açık soru ve çözümler, fotoğraflar, beğeniler, kaydedilen içerikler ve bildirimler ayrı bir alanda saklanır. Yayın öncesi inceleme yapılır. Anonim içerik diğer öğrencilere hesabınla ilişkilendirilmeden sunulur. Yetkili moderatör inceleme için paylaşımı yapan hesabı görebilir.</p>
+          <p>Arkadaşlık karşılıklı onayla kurulur. Özel sohbet taraflara görünür. Bir mesaj bildirildiğinde yetkili moderatör yalnız bildirilen mesajı inceleyebilir. Engeller ve katılımı duraklatma, yeni topluluk erişimini sınırlar.</p>
+          <p>Topluluk profilinde katkı başarımları, çalışma serisi ve toplam soru gibi sınırlı özetlerin görünürlüğünü ayrı ayrı kontrol edersin. Arkadaşlarının son 7 ve 30 günlük çalışma sürelerini ve soru toplamlarını görebilmesi ayrıca izin gerektirir. Öğretmen yanıtları, veli bağlantıları, kişisel defterler ve özel soru arşivi kendiliğinden topluluğa açılmaz. Paylaşımını geri çekebilir, hesabının topluluk katılımını duraklatabilir ve yukarıdaki iletişim adresinden veri taleplerini iletebilirsin. İnceleme ve güvenlik kayıtları gerekli süreyle saklanır.</p>
+        </Section>
+
         <Section id="paylasim" title="Kimlerle paylaşıyoruz">
           <p>
             Verilerinizi satmıyoruz ve reklam amacıyla üçüncü taraflara aktarmıyoruz. Platformun
@@ -193,8 +200,7 @@ export default function PrivacyPolicy() {
             </li>
           </ul>
           <p>
-            Bunların dışında, yasal bir zorunluluk olmadıkça hiçbir kurum veya kişiyle veri
-            paylaşmayız.
+            Öğrencinin izin verdiği topluluk içeriği ve yetkili öğretmen-veli ilişkileri kapsamında yukarıda açıklanan kişilere ilgili veri sunulur. Yasal zorunluluklar dışında diğer üçüncü taraflarla kişisel veri paylaşımı yapılmaz.
           </p>
         </Section>
 

@@ -344,6 +344,7 @@ export default function Questions() {
             />
           ) : (
             <MyQuestionsList
+              allowCommunityShare
               questions={filtered}
               bare
               emptyTitle={

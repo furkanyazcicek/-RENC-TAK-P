@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ChartNoAxesCombined, ChevronRight, CircleHelp, House, Layers3, Moon, NotebookPen, Plus, Sun, Target, UserRound } from 'lucide-react'
+import { ChartNoAxesCombined, ChevronRight, CircleHelp, House, Layers3, Moon, NotebookPen, Plus, Sun, Target, UserRound, UsersRound } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/cn'
 import { STUDENT_NAV } from '../../lib/navigation'
@@ -10,7 +10,7 @@ import '../../styles/community-design.css'
 import '../../styles/student-liquid.css'
 
 const NAV = [
-  { to: '/anasayfa', label: 'Ana Sayfa', Icon: House, matches: ['/anasayfa'] },
+  { to: '/anasayfa', label: 'Ana Sayfa', Icon: House, matches: ['/anasayfa','/topluluk'] },
   { to: '/analiz', label: 'Analiz', Icon: ChartNoAxesCombined, matches: ['/analiz', '/denemeler'] },
   { to: '/sorular?ekle=1', label: 'Soru Kaydet', Icon: Plus, matches: ['/sorular'], capture: true },
   { to: '/gunluk-takip', label: 'Çalışmalarım', Icon: Layers3, matches: ['/gunluk-takip', '/defterim'] },
@@ -42,6 +42,7 @@ function ThemeButton({ dark, onClick }) {
 }
 
 const shortcuts = [
+  { to:'/topluluk',label:'Topluluk',Icon:UsersRound },
   { to: '/sorular', label: 'Soru arşivim', Icon: CircleHelp },
   { to: '/defterim', label: 'Defterim', Icon: NotebookPen },
   { to: '/analiz/denemeler', label: 'Denemelerim', Icon: Target },

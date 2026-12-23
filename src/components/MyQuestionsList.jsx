@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Inbox, MessageSquareQuote, ZoomIn } from 'lucide-react'
 import { cn } from '../lib/cn'
 import { colorForKey } from '../lib/chartTheme'
@@ -28,6 +29,7 @@ export default function MyQuestionsList({
   emptyTitle,
   emptyDescription,
   bare = false,
+  allowCommunityShare = false,
   title = 'Gönderdiğim sorular',
 }) {
   // Katman soru ve çözümü birlikte alır: öğrenci ikisi arasında ok
@@ -115,6 +117,7 @@ export default function MyQuestionsList({
                   <StatusBadge status={q.status} size="sm" className="shrink-0" />
                 </div>
 
+                {allowCommunityShare && q.origin !== 'teacher_shared' && <Link to={'/topluluk?paylas=1&kaynak='+encodeURIComponent(q.id)} className="mt-2 inline-flex min-h-10 items-center text-xs font-semibold text-brand-700">Toplulukta paylaş</Link>}
                 {answered && (
                   <div className="mt-3 rounded-xl border border-success-100 bg-success-50/60 px-3.5 py-3">
                     <p className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-success-700">

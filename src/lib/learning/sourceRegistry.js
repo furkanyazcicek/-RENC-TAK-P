@@ -58,7 +58,7 @@ const AUTHORITATIVE_SOURCES = Object.freeze({
   M34: 'IndexedDB:drkoc-kisisel-defter-v1 + koşullu student_notebooks',
   M35: 'messages + özel chat-attachments',
   M36: 'profiles + auth.users + doğrulanmış ilişki/davet kayıtları',
-  M37: 'statik demo/önizleme kaynakları',
+  M37: 'statik demo/önizleme ve ayrı topluluk kaynakları',
   M38: 'yetkili alan kaynakları M03–M07; rota kendisi yeni kanıt değildir',
 })
 
@@ -75,6 +75,7 @@ export const APP_ROUTE_SOURCE_MAP = Object.freeze([
   route('/deneyim/*', 'M37'),
   route('/ders-notu-onizleme', 'M37'),
   route('/topluluk-onizleme', 'M37'),
+  route('/topluluk', 'M37'),
   route('/soru-bankasi-onizleme', 'M37'),
   route('/sosyal/reels/sabit-ivmeli-atis', 'M37'),
   route('/sosyal/reels/sabit-ivmeli-hareket', 'M37'),
@@ -290,7 +291,7 @@ const DEFINITIONS = [
   d('M34', 'notebook_content', 'excluded', { module_owner: 'notebook', authority: 'owner', source_record_key: 'none', record_kinds: [], resolver: null, identity_scope: 'non_learning', mutation_semantics: 'excluded', target_phase: [1, 9], notes: 'Ham not, çizim ve ses otomatik öğrenme ölçümü değildir.' }),
   d('M35', 'private_messages', 'excluded', { module_owner: 'messages', authority: 'conversation_parties', source_record_key: 'none', record_kinds: [], resolver: null, identity_scope: 'non_learning', mutation_semantics: 'excluded', target_phase: [1, 9], notes: 'Özel mesaj ve ekleri öğrenme kanıtı kapsamı dışındadır.' }),
   d('M36', 'student_profile', 'conditional_emitter', { module_owner: 'identity_profile', authority: 'authenticated_account', source_record_key: 'profiles.id', record_kinds: ['snapshot', 'correction'], semantic_event_types: ['education_goal_snapshot'], adapter: 'adaptProfileSnapshot', identity_scope: 'context_only', default_evidence_class: 'student_self_report', mutation_semantics: 'snapshot_with_audit_event', allowed_measurements: [], allowed_metadata: ['target_exam', 'grade_level', 'exam_date_precision'], target_phase: [1, 2, 4], conditions: ['Profil hedefi akademik başarı değildir.'] }),
-  d('M37', 'public_demo_routes', 'excluded', { module_owner: 'public_and_preview', authority: 'product_content', source_record_key: 'none', record_kinds: [], resolver: null, identity_scope: 'non_learning', mutation_semantics: 'excluded', target_phase: [1], notes: 'Demo, önizleme ve açık rotalar gerçek öğrenci geçmişine katılmaz.' }),
+  d('M37', 'public_demo_routes', 'excluded', { module_owner: 'public_and_preview', authority: 'product_content', source_record_key: 'none', record_kinds: [], resolver: null, identity_scope: 'non_learning', mutation_semantics: 'excluded', target_phase: [1], notes: 'Demo, önizleme, açık rotalar ve topluluk etkileşimleri akademik öğrenme geçmişine katılmaz.' }),
   d('M38', 'teacher_parent_support_routes', 'excluded', { module_owner: 'teacher_parent_surfaces', authority: 'authorized_adult', source_record_key: 'none', record_kinds: [], resolver: null, identity_scope: 'non_learning', mutation_semantics: 'excluded', target_phase: [4, 9], notes: 'Bu rotalar yeni kanıt üretmez; yetkili alan yazıları M03–M07 kaynaklarında sınıflıdır.' }),
 ]
 

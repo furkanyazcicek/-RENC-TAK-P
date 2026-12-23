@@ -30,6 +30,7 @@ export const MODULES = Object.freeze({
   privateLessons: { paths: ['/ozel-ders'], student: false, privateLesson: true },
   experience: { paths: ['/deneyim'], student: false, teacher: true },
   social: { paths: ['/sosyal'], student: false, teacher: true },
+  community: { paths: ['/topluluk'], student: true, teacher: true },
   communityPreview: { paths: ['/topluluk-onizleme'], student: false },
   narration: { paths: [], api: false },
   lessonGeneration: { paths: [], api: false },
