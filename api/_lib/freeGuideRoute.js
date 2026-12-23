@@ -1,10 +1,10 @@
-import { guardedModuleHandler } from '../_lib/moduleGate.js'
+import { guardedModuleHandler } from './moduleGate.js'
 /** Ücretsiz, salt okunur çalışma rehberi. OpenAI çağrısı ve canlı veri yazısı yoktur. */
-import { authenticate } from '../_lib/auth.js'
-import { buildFacts } from '../_lib/context.js'
-import { buildFreeCoachGuide } from '../_lib/freeCoach.js'
-import { fetchFreeCoachData } from '../_lib/freeCoachData.js'
-import { logError, sendError } from '../_lib/errors.js'
+import { authenticate } from './auth.js'
+import { buildFacts } from './context.js'
+import { buildFreeCoachGuide } from './freeCoach.js'
+import { fetchFreeCoachData } from './freeCoachData.js'
+import { logError, sendError } from './errors.js'
 
 export function createFreeGuideHandler(dependencies = {}) {
   const verify = dependencies.authenticate ?? authenticate

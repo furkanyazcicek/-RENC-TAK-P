@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    {"source": "/api/ai-coach/free-guide", "destination": "/api/ai-coach/briefing?coachRoute=free-guide"},
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"

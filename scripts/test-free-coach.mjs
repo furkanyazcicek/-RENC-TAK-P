@@ -6,7 +6,7 @@ import { fetchFreeCoachData } from '../api/_lib/freeCoachData.js'
 import { buildFacts } from '../api/_lib/context.js'
 import { isPaidChatEnabled } from '../api/_lib/paidChatGate.js'
 import { legacyHandler as chatHandler } from '../api/ai-coach/chat.js'
-import { createFreeGuideHandler } from '../api/ai-coach/free-guide.js'
+import { createFreeGuideHandler } from '../api/_lib/freeGuideRoute.js'
 
 function facts(overrides = {}) {
   return {

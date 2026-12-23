@@ -92,10 +92,10 @@ const originalFetch = globalThis.fetch
 globalThis.fetch = async () => { network++; throw new Error('Dış ağ isteği yasak') }
 try {
   for (const file of files) {
-    const { default: handler } = await import('../api/'+file+'.js')
+    const { default: handler } = await import('../api/'+(file==='ai-coach/free-guide'?'ai-coach/briefing':file)+'.js')
     for (const method of ['GET','POST','DELETE','OPTIONS']) {
       const result = response()
-      await handler({ method, headers: {}, body: {}, query: {} }, result)
+      await handler({ method, headers: {}, body: {}, query: file==='ai-coach/free-guide'?{coachRoute:'free-guide'}:{} }, result)
       assert.equal(result.code, 403, file)
       assert.equal(result.body.error.code, 'module_disabled', file)
       assert.equal(result.headers['Cache-Control'], 'private, no-store')
@@ -103,6 +103,8 @@ try {
   }
   assert.equal(network, 0)
 } finally { globalThis.fetch = originalFetch }
+const deployment = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url),'utf8'))
+assert.ok(deployment.rewrites.some(rule=>rule.source==='/api/ai-coach/free-guide' && rule.destination==='/api/ai-coach/briefing?coachRoute=free-guide'))
 const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
 assert.match(app, /<ModuleBoundary><Suspense/)
 for (const route of ['/ai-koc','/soru-coz','/kutuphane','/ingilizce','/canli-dersler','/odevler','/mesajlar','/tarih-atlasi','/deneyim']) {

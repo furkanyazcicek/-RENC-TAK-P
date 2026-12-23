@@ -1,4 +1,5 @@
 import { guardedModuleHandler } from '../_lib/moduleGate.js'
+import freeGuideHandler from '../_lib/freeGuideRoute.js'
 /**
  * GET /api/ai-coach/briefing
  *
@@ -298,4 +299,6 @@ function buildSuggestion(facts) {
   }
 }
 
-export default guardedModuleHandler('aiCoach', handler)
+// İki salt okunur koç uç noktası aynı Vercel fonksiyonunu kullanır.
+export default guardedModuleHandler('aiCoach', (req, res) =>
+  req.query?.coachRoute === 'free-guide' ? freeGuideHandler(req, res) : handler(req, res))
