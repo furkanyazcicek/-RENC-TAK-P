@@ -47,7 +47,7 @@ function relativeTime(value) {
   return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
 }
 
-export default function AccountNotificationCenter({ privateArea = false } = {}) {
+export default function AccountNotificationCenter({ privateArea = false, className, socialRequests = 0 } = {}) {
   const { role } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -86,7 +86,7 @@ export default function AccountNotificationCenter({ privateArea = false } = {}) 
 
   // Göç henüz canlıya uygulanmadıysa mevcut panelde kırık/boş bir kontrol
   // göstermeyiz. Göç gelir gelmez aynı kod otomatik görünür hâle gelir.
-  if (available === false && !loading) return null
+  if (available === false && !loading && !className) return null
 
   function openNotification(item) {
     // Ağ gecikmesi hedef sayfaya geçişi bekletmesin; okundu kaydı arka
@@ -101,11 +101,11 @@ export default function AccountNotificationCenter({ privateArea = false } = {}) 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={unreadCount ? `Bildirimler, ${unreadCount} okunmamış` : 'Bildirimler'}
-        className="focus-ring relative grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-ink/62 shadow-xs transition-colors hover:bg-surface-muted hover:text-ink"
+        aria-label={socialRequests ? `Bildirimler, ${unreadCount+socialRequests} yeni` : unreadCount ? `Bildirimler, ${unreadCount} okunmamış` : 'Bildirimler'}
+        className={className || 'focus-ring relative grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-ink/62 shadow-xs transition-colors hover:bg-surface-muted hover:text-ink'}
       >
         <Bell className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-        <UnreadBadge count={unreadCount} className="-right-1 -top-1" />
+        <UnreadBadge count={unreadCount+socialRequests} className="-right-1 -top-1" />
       </button>
 
       <Drawer
@@ -113,7 +113,7 @@ export default function AccountNotificationCenter({ privateArea = false } = {}) 
         onClose={() => setOpen(false)}
         title="Bildirimler"
         description={
-          unreadCount
+          socialRequests ? `${socialRequests} arkadaşlık isteği` : unreadCount
             ? isTeacher
               ? `${unreadCount} yeni öğrenci hareketi`
               : `${unreadCount} yeni öğretmen bildirimi`
@@ -129,6 +129,7 @@ export default function AccountNotificationCenter({ privateArea = false } = {}) 
         }
       >
         <div className="flex min-h-full flex-col">
+          {socialRequests>0&&<Button variant="secondary" className="mb-4" onClick={()=>{setOpen(false);navigate('/anasayfa?bolum=arkadaslar&istek=1')}}>{socialRequests} arkadaşlık isteği</Button>}
           <div className="mb-4 flex items-center justify-between gap-3">
             <Tabs
               items={[
@@ -149,7 +150,9 @@ export default function AccountNotificationCenter({ privateArea = false } = {}) 
             </button>
           </div>
 
-          {loading ? (
+          {available === false && !loading ? (
+            <p role="status" className="py-8 text-center text-sm">Bildirimler şu anda kullanılamıyor.</p>
+          ) : loading ? (
             <div className="grid flex-1 place-items-center py-16" role="status">
               <span className="flex items-center gap-2 text-sm font-semibold text-ink/60">
                 <Spinner className="h-4 w-4" /> Bildirimler hazırlanıyor…

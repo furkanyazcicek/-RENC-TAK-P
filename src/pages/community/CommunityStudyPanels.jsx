@@ -73,13 +73,13 @@ function TopicLine({ row, onFilter }) {
   return <button className="cd-list-line" type="button" onClick={() => onFilter(row.subject,row.topic)}><span><strong>{row.topic}</strong><small>{row.subject} · {row.correct + row.incorrect + row.empty} soru · {number(calcNet(row.correct,row.incorrect))} net</small></span><b>{row.accuracy == null ? '—' : `%${row.accuracy}`}</b><ChevronRight size={17} /></button>
 }
 
-function DailyRecord({ row, showDate }) {
+function DailyRecord({ row, showDate, onEdit }) {
   const { subject, topic } = splitSubjectTopic(row.topic)
   const n = row.correct + row.incorrect + row.empty
-  return <article className="cd-log-row"><div className="cd-log-top"><div><strong>{subject}</strong><small>{topic}{showDate ? ` · ${dateLabel(row.study_date)}` : ''}</small></div><span className="cd-log-time"><Clock3 size={14} />{displayStudyMinutes(row.duration_minutes)}</span></div><dl className="cd-log-results"><div className="cd-result-correct"><dt>Doğru</dt><dd>{row.correct}</dd></div><div className="cd-result-incorrect"><dt>Yanlış</dt><dd>{row.incorrect}</dd></div><div><dt>Boş</dt><dd>{row.empty}</dd></div><div className="cd-log-net"><dt>Net</dt><dd>{n ? number(calcNet(row.correct,row.incorrect)) : '—'}</dd></div></dl></article>
+  return <article className="cd-log-row"><div className="cd-log-top"><div><strong>{subject}</strong><small>{topic}{showDate ? ` · ${dateLabel(row.study_date)}` : ''}</small></div><span className="cd-log-time"><Clock3 size={14} />{displayStudyMinutes(row.duration_minutes)}</span></div><dl className="cd-log-results"><div className="cd-result-correct"><dt>Doğru</dt><dd>{row.correct}</dd></div><div className="cd-result-incorrect"><dt>Yanlış</dt><dd>{row.incorrect}</dd></div><div><dt>Boş</dt><dd>{row.empty}</dd></div><div className="cd-log-net"><dt>Net</dt><dd>{n ? number(calcNet(row.correct,row.incorrect)) : '—'}</dd></div></dl>{onEdit&&<button className="cd-text-button" type="button" onClick={()=>onEdit(row)}>Kaydı düzenle</button>}</article>
 }
 
-export function WorkView({ onOpen, notebookItems, ownPosts, logs, timer, openManual, openTimed, onDiscard }) {
+export function WorkView({ onOpen, notebookItems = [], ownPosts = [], logs, timer, openManual, openTimed, onDiscard, stopwatchContent, workLinks, onEdit }) {
   const today = toKey(new Date())
   const [selectedDate, setSelectedDate] = useState(today)
   const [history, setHistory] = useState(false)
@@ -90,13 +90,13 @@ export function WorkView({ onOpen, notebookItems, ownPosts, logs, timer, openMan
   return <>
     <PageHeading title="Çalışmalarım" subtitle="Çalışma süren, soru kayıtların ve defterin" />
     <div className="cd-today-overview"><div><span>Bugün</span><strong>{displayStudyMinutes(todaySummary.minutes)}</strong></div><div><span>Çözülen soru</span><strong>{todaySummary.solved}</strong></div><div><span>Günlük net</span><strong>{todaySummary.solved ? number(calcNet(todaySummary.correct,todaySummary.incorrect)) : '—'}</strong></div></div>
-    <StudyStopwatchCard timer={timer} onFinish={openTimed} onSave={openTimed} onDiscard={onDiscard} />
+    {stopwatchContent || <StudyStopwatchCard timer={timer} onFinish={openTimed} onSave={openTimed} onDiscard={onDiscard} />}
     <section className="cd-section cd-daily-panel"><div className="cd-study-heading"><div><h2>Günlük çalışma takibi</h2><p>Tüm kendi çalışma kayıtların</p></div><button className="cd-primary cd-add-record" onClick={openManual}><Plus size={18} />Kayıt ekle</button></div>
       <div className="cd-daily-filter"><label><CalendarDays size={17} /><input aria-label="Kayıt tarihi" type="date" max={today} value={selectedDate} onChange={event => { setSelectedDate(event.target.value); setHistory(false) }} /></label><button className="cd-secondary" type="button" aria-pressed={history} onClick={() => setHistory(!history)}>{history ? 'Seçili gün' : 'Tüm kayıtlar'}</button></div>
       <div className="cd-daily-summary"><span>{shown.length} kayıt</span><strong>{displayStudyMinutes(summary.minutes)} · {summary.solved} soru</strong></div>
-      <div className="cd-log-list">{shown.length ? shown.map(row => <DailyRecord key={row.id} row={row} showDate={history} />) : <p>Bu gün için çalışma kaydı yok.</p>}</div>
+      <div className="cd-log-list">{shown.length ? shown.map(row => <DailyRecord key={row.id} row={row} showDate={history} onEdit={onEdit}/>) : <p>Bu gün için çalışma kaydı yok.</p>}</div>
     </section>
-    <div className="cd-work-list">{[{name:'Sorunlu sorular',value:`${ownPosts.length} soru`,Icon:CircleHelp,color:'mint',copy:'Çözüm takibi'},{name:'Defterim',value:`${notebookItems.length} çözüm`,Icon:NotebookPen,color:'peach',copy:'Kişisel kaynaklarım'}].map(({ name,value,Icon,color,copy }) => <button key={name} className="cd-work-row" aria-expanded={section===name} onClick={() => setSection(section===name?'':name)}><span className={`cd-work-icon ${color}`}><Icon size={24} strokeWidth={1.65} /></span><span><strong>{name}</strong><small>{copy}</small></span><b>{value}</b><ChevronRight size={17} /></button>)}</div>
+    {workLinks || <div className="cd-work-list">{[{name:'Sorunlu sorular',value:`${ownPosts.length} soru`,Icon:CircleHelp,color:'mint',copy:'Çözüm takibi'},{name:'Defterim',value:`${notebookItems.length} çözüm`,Icon:NotebookPen,color:'peach',copy:'Kişisel kaynaklarım'}].map(({ name,value,Icon,color,copy }) => <button key={name} className="cd-work-row" aria-expanded={section===name} onClick={() => setSection(section===name?'':name)}><span className={`cd-work-icon ${color}`}><Icon size={24} strokeWidth={1.65} /></span><span><strong>{name}</strong><small>{copy}</small></span><b>{value}</b><ChevronRight size={17} /></button>)}</div>}
     {section === 'Sorunlu sorular' && <div className="cd-section"><h2>Sorularım</h2>{ownPosts.map(post => <button className="cd-list-line" key={post.id} onClick={() => onOpen(post.id)}><span>{post.topic}</span><ChevronRight size={18} /></button>)}</div>}
     {section === 'Defterim' && <div className="cd-section"><h2>Kaynak çözümler</h2>{notebookItems.length ? notebookItems.map(item => <button key={item.solutionId} className="cd-list-line" onClick={() => onOpen(item.postId)}><span>{item.title}</span><ChevronRight size={18} /></button>) : <p>Bir çözümü defterine kaydettiğinde burada görünecek.</p>}</div>}
   </>

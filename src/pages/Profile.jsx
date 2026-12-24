@@ -30,7 +30,7 @@ import {
 } from '../lib/push'
 import { hasPrivateLessonAccess } from '../lib/productScope'
 import { hasStudentLessonHistory } from '../lib/liveLesson/api'
-import { readAllRows } from '../lib/readAllRows'
+import { readStudentStudyRecords } from '../lib/studentStudyRecords'
 import { ROLE_LABELS, ROLE_TONES } from '../lib/navigation'
 import { formatMinutes } from '../lib/insights'
 import {
@@ -43,14 +43,6 @@ import ExamProfileFields from '../components/ExamProfileFields'
 import StudentParentLinkPanel from '../components/parent/StudentParentLinkPanel'
 import { AppShell, Alert, Badge, Button, Field, Input, useToast } from '../components/ui'
 import { CountdownRing, DashboardHero, MetricTile, Panel } from '../components/dashboard'
-
-// Rozetler tüm çalışma geçmişinden hesaplandığından sorgu sayfa sınırında kesilmez.
-async function readStudyRows(table, columns, studentId, signal) {
-  const { data, error } = await readAllRows(() => supabase.from(table).select(columns)
-    .eq('student_id', studentId).order('id').abortSignal(signal))
-  if (error) throw error
-  return data
-}
 
 /**
  * Profil — hesaba ait her şey tek sayfada.
@@ -139,11 +131,7 @@ export default function Profile() {
     setStats(null)
     async function loadStats() {
       try {
-        const data = isProductCapture() ? buildAnalyticsCaptureData() : await Promise.all([
-          readStudyRows('daily_logs', 'id, study_date, duration_minutes, correct, incorrect, empty', studentId, signal),
-          readStudyRows('mock_exams', 'id, exam_date, exam_type, duration_minutes, mock_exam_subjects(correct, incorrect, empty)', studentId, signal),
-          readStudyRows('exams', 'id, exam_date, exam_type, duration_minutes, correct, incorrect, empty, score', studentId, signal),
-        ]).then(([dailyLogs, mockExams, branchExams]) => ({ dailyLogs, mockExams, branchExams }))
+        const data = isProductCapture() ? buildAnalyticsCaptureData() : await readStudentStudyRecords(studentId, signal)
         if (signal.aborted) return
         setStats({
           studentId,

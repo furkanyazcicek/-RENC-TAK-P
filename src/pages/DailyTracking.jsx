@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   CalendarRange,
   CircleHelp,
+  ChevronRight,
   NotebookPen,
   CheckCircle2,
   Clock,
@@ -31,9 +32,13 @@ import {
 } from '../lib/insights'
 import DailyLogForm from '../components/DailyLogForm'
 import DailyStudyStopwatch from '../components/study/DailyStudyStopwatch'
+import StudyRecordForm from '../components/study/StudyRecordForm'
+import useAcademicActivity from '../hooks/useAcademicActivity'
+import { academicStatusMessage } from '../lib/learning/academicActivity/client'
+import { WorkView } from './community/CommunityStudyPanels'
 import DailyLogsList from '../components/DailyLogsList'
 import DailyLogEditModal from '../components/DailyLogEditModal'
-import { AppShell, Button } from '../components/ui'
+import { AppShell, Button, Modal } from '../components/ui'
 import {
   ActivityStrip,
   DashboardHero,
@@ -47,6 +52,9 @@ import {
 
 export default function DailyTracking() {
   const { user } = useAuth()
+  const [params] = useSearchParams()
+  const academic = useAcademicActivity()
+  const [manualOpen,setManualOpen] = useState(false)
   const [dailyLogs, setDailyLogs] = useState([])
   const [mockExams, setMockExams] = useState([]) // sınav türü + istatistiklere katkı
   const [branchExams, setBranchExams] = useState([]) // branş denemeleri de çalışmaya sayılır
@@ -182,6 +190,27 @@ export default function DailyTracking() {
       <p>Çalışma kayıtların yüklenemedi.</p><Button onClick={load}>Yeniden dene</Button>
     </div></AppShell>
   )
+
+  if (params.get('gorunum') !== 'ayrintili') return <AppShell title="Çalışmalarım" showPageIntro={false} width="narrow" loading={loading}>
+    <WorkView logs={dailyLogs} onEdit={setEditingLog} openManual={()=>setManualOpen(true)}
+      stopwatchContent={<DailyStudyStopwatch topicOptions={topicOptions} onSubmitted={load}/>}
+      workLinks={<div className="cd-work-list">{[
+        ['/sorular','Sorunlu sorular','Çözüm takibi',CircleHelp,'mint'],
+        ['/defterim','Defterim','Kişisel notlarım',NotebookPen,'peach'],
+        ['/analiz/denemeler','Denemelerim','Genel ve branş sınavları',Target,'lavender'],
+        ['/anasayfa?gorunum=calisma','Çalışma özetim','Bekleyen sorular ve etkinlikler',CalendarRange,'mint'],
+        ['/gunluk-takip?gorunum=ayrintili','Ayrıntılı takip','Tüm çalışma istatistiklerim',PieChart,'lavender'],
+      ].map(([to,label,copy,Icon,color])=><Link key={to} className="cd-work-row" to={to}><span className={`cd-work-icon ${color}`}><Icon size={24} strokeWidth={1.65}/></span><span><strong>{label}</strong><small>{copy}</small></span><ChevronRight size={17}/></Link>)}</div>}/>
+    <Modal open={manualOpen} title="Günlük çalışma kaydet" onClose={()=>setManualOpen(false)}>
+      {manualOpen&&<StudyRecordForm topicOptions={topicOptions} onCancel={()=>setManualOpen(false)} onSave={async(payload,options)=>{
+        if(!academic)return {status:'unavailable',message:'Oturumunu kontrol edip tekrar dene.'}
+        const response=await academic.performSensitive('daily_log_create',payload,options)
+        if(response.status==='saved'){setManualOpen(false);load()}
+        return {...response,message:academicStatusMessage(response.status)}
+      }}/>}
+    </Modal>
+    {editingLog?.student_id===user?.id&&<DailyLogEditModal key={editingLog.id} log={editingLog} onClose={()=>setEditingLog(null)} onUpdated={()=>{setEditingLog(null);load()}}/>}
+  </AppShell>
 
   return (
     <AppShell

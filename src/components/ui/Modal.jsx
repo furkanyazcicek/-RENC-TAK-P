@@ -35,6 +35,7 @@ export default function Modal({
   footer,
   maxWidth = 'max-w-lg',
   closeOnBackdrop = true,
+  community = false,
 }) {
   const panelRef = useRef(null)
   const previouslyFocused = useRef(null)
@@ -133,7 +134,7 @@ export default function Modal({
             <IconButton icon={X} label="Kapat" size="lg" onClick={onClose} className="-mr-1 -mt-0.5 shrink-0" />
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6">{children}</div>
+          <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6',community&&'community-design community-dialog')} data-theme={community&&document.documentElement.classList.contains('dark')?'dark':undefined}>{children}</div>
 
           {footer && (
             <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface-muted px-5 py-4 sm:px-6">

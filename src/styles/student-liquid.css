@@ -121,3 +121,23 @@
 .liquid-community-entry strong { color:var(--cd-ink);font-size:16px;font-weight:760; }
 .liquid-community-entry small { color:var(--cd-muted);font-size:13px;line-height:1.45; }
 .liquid-community-entry > svg { color:var(--cd-accent);flex:none; }
+
+/* Dar öğrenci ekranları onaylanan soru akışının özgün yerleşimini kullanır. */
+.student-social-shell .liquid-shell { max-width:1320px; grid-template-columns:228px minmax(0,610px) minmax(190px,268px); gap:38px; padding:28px 28px 0; }
+.student-social-shell .liquid-content { display:block; padding:0 0 56px; max-width:none; }
+.student-social-shell .cd-top-buttons .cd-icon { position:relative; }
+.student-social-shell .cd-context-row > span:nth-child(2) { flex:1; min-width:0; display:grid; gap:3px; }
+.student-social-shell .liquid-sidebar-links { margin-top:16px; }
+@media (min-width:1151px) { .student-social-shell .liquid-sidebar-links [data-context-shortcut] { display:none; } .student-social-shell .liquid-sidebar-links:not(:has(.cd-context-row:not([data-context-shortcut]))) { display:none; } }
+.community-design.community-dialog { min-height:0; background:transparent; isolation:auto; }
+.community-design.community-dialog::before { display:none; }
+@media (max-width:1150px) {
+  .student-social-shell .liquid-shell { grid-template-columns:204px minmax(0,610px); max-width:960px; gap:25px; }
+}
+@media (max-width:760px) {
+  .student-social-shell .liquid-shell { display:block; padding:0; max-width:560px; }
+  .student-social-shell .liquid-content { padding:22px 13px 110px; }
+  .student-social-shell .cd-mobile-nav .cd-nav-item small { display:none; }
+  .student-social-shell .cd-mobile-nav .cd-nav-item { min-height:58px; }
+}
+@media (max-width:360px) { .student-social-shell .liquid-content { padding-inline:10px; } }

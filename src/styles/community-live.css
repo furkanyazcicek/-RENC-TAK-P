@@ -95,3 +95,17 @@
 }
 
 .student-liquid-shell .community-live-heading .btn-base { background:var(--cd-glass-primary-sheen) var(--cd-glass-primary); box-shadow:var(--cd-glass-primary-shadow); border:1px solid var(--cd-glass-primary-border); border-radius:100px; color:#fff; }
+
+.student-social-shell .community-live { display:block; }
+.student-social-shell .community-feed-filters { display:block; }
+.student-social-shell .community-feed-filters .community-live-segment { flex:1; }
+.student-social-shell .community-feed-filters .community-live-segment button { white-space:nowrap; }
+.student-social-shell .community-feed-filters .cd-feed-intro { margin-bottom:19px; }
+.student-social-shell .community-live-post .cd-question-paper { min-height:172px; background:var(--cd-recess); }
+.student-social-shell .community-live-post .cd-question-paper p { text-align:center; }
+.student-social-shell .community-live-post .cd-post-body { padding:4px 16px 15px; }
+.student-social-shell .community-live-tabs { margin-bottom:18px; }
+.community-access-links { display:flex; flex-wrap:wrap; gap:8px; }
+.community-access-links .cd-secondary { min-height:44px; }
+.community-live .cd-composer-page .community-inline-form { padding:16px; background:var(--cd-surface); border:1px solid var(--cd-line); border-radius:21px; }
+.community-live .cd-composer-page .community-inline-form label { min-width:0; }

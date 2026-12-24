@@ -30,6 +30,12 @@ Canlı şema hazırlığı `migration_community_foundation.sql`, `migration_comm
 
 Kabul komutu `npm run test:topluluk` üç yerel PostgreSQL senaryosunu çalıştırır. Telefon ve masaüstünde gerçek işlevleri sentetik PostgreSQL ile açmak için `DRKOC_COMMUNITY_FIXTURE=1 node scripts/stage-1-ui-fixture.mjs` kullanılır. Pilot katılım/onay işletimi ve gerçek içerik incelemesi ürün sahibinin sorumluluğundadır; katılım koşulları hiçbir mevcut öğretmen/veli ilişkisinden otomatik olarak çıkarılmaz.
 
+## 24 Aralık — onaylanan tasarımın öğrenci girişine bağlanması
+
+Öğrenci girişi varsayılan olarak `/anasayfa` üzerindeki gerçek Keşfet akışını açar. Önizlemenin üst araç şeridi, filtreleri, gönderi düzeni, alt gezinmesi ve çalışma ekranları gerçek veri kullanan bileşenlerle birlikte çalışır. Kullanıcı, paylaşım için topluluk üyeliği ve yayın koşullarına tabidir. Üyeliği olmayan öğrenciye katılım durumu, kendi çalışmaları ve hesap ayarları sunulur. Eski akademik özet `/anasayfa?gorunum=calisma`, ayrıntılı çalışma takibi `/gunluk-takip?gorunum=ayrintili` adresinden erişilebilir. Kişisel soru arşivi ve defter mevcut yetkilerle korunur.
+
+Yerel PostgreSQL bağlantılı sentetik öğrenciyle giriş, katılım talebi ve onay sonrası akış, beğeni, soru paylaşımı ve inceleme durumu, gerçek günlük kayıt oluşturma ve analiz toplamları doğrulandı. Görsel kontrol 390 ve 1280 piksel genişliklerde yapıldı. Canlı veritabanında topluluk durum ve katalog işlevlerinin bulunduğu, anonim isteklere erişim vermediği doğrulandı. Üretimde bireysel öğrencinin üyelik durumunu hesabı olmadan doğrulamak mümkün değildir.
+
 ## 1. Ürün kararı
 
 Öğrenci DRKOÇ'a girdiğinde kendi seviyesinden sorularla karşılaşacak. Bir soruya çözüm önererek başkasına yardımcı olabilecek, takıldığı soruyu topluluğa sorabilecek ve yararlı çözümleri kişisel çalışma alanına alabilecek. Bir soru veya çözüm tek bir eğitim nesnesi olarak görünür. Sosyal katkı, öğrencinin kendi akademik gelişiminden bağımsız ölçülür.

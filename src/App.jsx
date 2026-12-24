@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import { homePathForRole } from './lib/navigation'
 import { isProductCapture } from './lib/productCapture'
@@ -170,6 +170,11 @@ function LegacyNoteRedirect() {
 function LegacyTestRedirect() {
   const { topicSlug, testId } = useParams()
   return <Navigate to={`/kutuphane/sorular/test/${topicSlug}/${testId}`} replace />
+}
+
+function StudentHome() {
+  const [params] = useSearchParams()
+  return params.get('gorunum') === 'calisma' ? <Home /> : <CommunityLivePage />
 }
 
 export default function App() {
@@ -402,7 +407,7 @@ export default function App() {
         path="/anasayfa"
         element={
           <ProtectedRoute allow="student">
-            <Home />
+            <StudentHome />
           </ProtectedRoute>
         }
       />
