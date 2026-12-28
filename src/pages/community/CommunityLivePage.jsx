@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Coins, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, LockKeyhole,
-  MessageCircle, Paperclip, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, Trophy, UserRound, UsersRound, X, Zap,
+  Maximize2, MessageCircle, Paperclip, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, Trophy, UserRound, UsersRound, X, Zap,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { AppShell, Button, Modal } from '../../components/ui'
@@ -316,19 +316,30 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
   const [menu,setMenu] = useState(false)
   const hasText = post.question !== 'Fotoğraflı soru' || !post.expectsMedia
   const compact = !detail && hasText && post.hasMedia
+  const open = event => onOpen(post.id, event.currentTarget)
   const operate = (name, payload) => action.run(() => communityWrite(name, { questionId: post.id, ...payload }), onChange)
   return <article className="cd-post community-live-post">
     <div className="cd-post-head"><Author post={post} onProfile={onProfile} /><QuestionReward post={post}/>{!detail && <button className="cd-icon" type="button" aria-label="Soru seçenekleri" onClick={()=>setMenu(true)}><Ellipsis size={23}/></button>}</div>
-    <div className="cd-topic-row">{detail?<span className="cd-topic-link">{post.subject} / {post.topic}</span>:<button type="button" className="cd-topic-link" onClick={()=>onOpen(post.id)}>{post.subject}<span> / </span>{post.topic}</button>}<span className="cd-state" data-tone={post.solved?'solved':post.solutionCount?'proposed':'waiting'}><StatusIcon size={13}/>{published ? post.solved ? 'Çözüldü' : post.solutionCount ? 'Çözüm önerildi' : 'Çözüm bekliyor' : STATES[post.status]}</span></div>
+    <div className="cd-topic-row">{detail?<span className="cd-topic-link">{post.subject} / {post.topic}</span>:<button type="button" className="cd-topic-link" onClick={open}>{post.subject}<span> / </span>{post.topic}</button>}<span className="cd-state" data-tone={post.solved?'solved':post.solutionCount?'proposed':'waiting'}><StatusIcon size={13}/>{published ? post.solved ? 'Çözüldü' : post.solutionCount ? 'Çözüm önerildi' : 'Çözüm bekliyor' : STATES[post.status]}</span></div>
     <div className="cd-hybrid-content" data-compact-attachment={compact||undefined} data-detail={detail||undefined}>
-      {(hasText||post.caption)&&<div className="cd-hybrid-copy">{hasText&&<p className="cd-hybrid-question">{post.question}</p>}{post.caption&&<p className="cd-hybrid-note">{post.caption}</p>}</div>}
+      {(hasText || (!detail && post.caption)) && <div className="cd-hybrid-copy">
+        {hasText && (detail ? <h1 className="cd-hybrid-question">{post.question}</h1>
+          : <button type="button" className="cd-hybrid-question community-question-open" onClick={open}>
+            <span>{post.question}</span><Maximize2 size={16} aria-hidden="true"/>
+          </button>)}
+        {!detail && post.caption && <p className="cd-hybrid-note">{post.caption}</p>}
+      </div>}
       {post.hasMedia&&<CommunityPhoto questionId={post.id} compact={compact}/>}
       {post.expectsMedia&&!post.hasMedia&&<p className="community-live-note">Fotoğraf henüz yüklenmedi.</p>}
+      {detail && post.caption && <div className="community-question-note">
+        <h2>Paylaşanın notu</h2>
+        <p className="cd-hybrid-note">{post.caption}</p>
+      </div>}
     </div>
     <div className="cd-post-body cd-hybrid-post-body">
       {published && <div className="cd-actions">
         <button type="button" className={'cd-action '+(post.liked?'is-liked':'')} aria-label={post.liked?'Beğeniyi geri al':'Soruyu beğen'} aria-pressed={post.liked} disabled={post.own||action.busy||readOnly} onClick={()=>operate('like',{enabled:!post.liked})}><Heart size={25} strokeWidth={1.8} fill={post.liked?'currentColor':'none'} /><span>{num(post.likes)}</span></button>
-        {detail?<span className="cd-action"><MessageCircle size={25}/>{num(post.solutionCount)} çözüm</span>:<button type="button" className="cd-action cd-hybrid-solve" onClick={()=>onOpen(post.id)}><MessageCircle size={25} strokeWidth={1.7} /><span>{post.solutionCount?`${num(post.solutionCount)} Çözüm`:'Çözüm ekle'}</span></button>}
+        {detail?<span className="cd-action"><MessageCircle size={25}/>{num(post.solutionCount)} çözüm</span>:<button type="button" className="cd-action cd-hybrid-solve" onClick={open}><MessageCircle size={25} strokeWidth={1.7} /><span>{post.solutionCount?`${num(post.solutionCount)} Çözüm`:'Çözüm ekle'}</span></button>}
         <button type="button" className={'cd-action cd-bookmark '+(post.saved?'is-saved':'')} aria-label={post.saved?'Kaydı kaldır':'Soruyu kaydet'} aria-pressed={post.saved} disabled={action.busy||readOnly} onClick={()=>operate('save',{enabled:!post.saved})}><Bookmark size={25} strokeWidth={1.7} fill={post.saved?'currentColor':'none'} /></button>
       </div>}
       <ErrorMessage message={action.error} />
@@ -424,24 +435,20 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
   const resource = useResource('community_read',{p_kind:'detail',p_id:id})
   const action = useAction()
   const [modal, setModal] = useState(null)
+  const backButton = useRef(null)
   const close = useCallback(()=>setModal(null),[])
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    backButton.current?.focus({ preventScroll: true })
+  }, [])
   const changed = ()=>{resource.refresh();onChanged()}
   function perform(name, payload, after=changed) {
     action.run(()=>communityWrite(name,{questionId:id,...payload}),after)
   }
-  return <>
-    <Button variant="ghost" icon={ArrowLeft} onClick={onBack}>Sorulara dön</Button>
+  return <section className="community-question-detail" aria-label="Soru ayrıntısı">
+    <Button ref={backButton} className="community-question-back" variant="ghost" icon={ArrowLeft} onClick={onBack}>Sorulara dön</Button>
     <State resource={resource} empty="Bu soru artık görünür değil.">{post=><>
-      <PostCard detail post={post} onOpen={()=>{}} onChange={changed} onProfile={onProfile} readOnly={!status.writeEnabled}/>
-      {status.writeEnabled && <div className="community-feed-chip-row">
-        {post.own && post.status!=='withdrawn' && <Button variant="secondary" onClick={()=>setModal({type:'withdraw'})}>Paylaşımı geri çek</Button>}
-        {post.own && post.status==='pending' && post.expectsMedia && !post.hasMedia && status.mediaEnabled &&
-          <Button variant="secondary" icon={ImagePlus} onClick={()=>setModal({type:'attach',solutionId:'question'})}>Eksik fotoğrafı yükle</Button>}
-        {!post.own && post.status==='published' && <>
-          <Button variant="secondary" icon={Flag} onClick={()=>setModal({type:'report'})}>Bildir</Button>
-          <Button variant="secondary" onClick={()=>setModal({type:'block'})}>Öğrenciyi engelle</Button>
-        </>}
-      </div>}
+      <PostCard detail post={post} onChange={changed} onProfile={onProfile} readOnly={!status.writeEnabled}/>
       <div className="community-detail-heading"><h2>Çözümler</h2>{status.writeEnabled&&post.status==='published'&&!post.solutions?.some(s=>s.own)&&<Button icon={Plus} onClick={()=>setModal({type:'solve'})}>Çözüm ekle</Button>}</div>
       {!post.solutions?.length && <p className="community-live-note">Henüz yayınlanmış çözüm yok.</p>}
       {post.solutions?.map(s=><article className="cd-solution community-live-solution" key={s.id}>
@@ -449,7 +456,7 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
         {s.rewardEarned>0&&<p className="cd-solution-reward"><Coins size={16}/>+{s.rewardEarned} puan kazanıldı</p>}
         {s.verified && <p className="community-verified"><ShieldCheck size={16}/> Akademik olarak doğrulandı</p>}
         {s.hasMedia&&<CommunityPhoto questionId={id} solutionId={s.id} label="Çözüm görseli"/>}
-        <p className="community-solution-text">{s.text}</p>
+        {s.text && <p className="community-solution-text">{s.text}</p>}
         <div className="community-feed-chip-row">
           {s.status==='published'&&status.writeEnabled&&<>
             <Button variant="secondary" icon={ThumbsUp} disabled={s.own||action.busy} aria-pressed={s.voted} onClick={()=>perform('vote',{solutionId:s.id,enabled:!s.voted})}>Faydalı · {num(s.votes)}</Button>
@@ -460,6 +467,15 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
           {s.own&&s.status==='pending'&&s.expectsMedia&&!s.hasMedia&&status.mediaEnabled&&<Button icon={ImagePlus} variant="secondary" onClick={()=>setModal({type:'attach',solutionId:s.id})}>Eksik fotoğrafı yükle</Button>}
         </div>
       </article>)}
+      {status.writeEnabled && <div className="community-feed-chip-row">
+        {post.own && post.status!=='withdrawn' && <Button variant="ghost" onClick={()=>setModal({type:'withdraw'})}>Paylaşımı geri çek</Button>}
+        {post.own && post.status==='pending' && post.expectsMedia && !post.hasMedia && status.mediaEnabled &&
+          <Button variant="secondary" icon={ImagePlus} onClick={()=>setModal({type:'attach',solutionId:'question'})}>Eksik fotoğrafı yükle</Button>}
+        {!post.own && post.status==='published' && <>
+          <Button variant="ghost" icon={Flag} onClick={()=>setModal({type:'report'})}>Soruyu bildir</Button>
+          <Button variant="ghost" onClick={()=>setModal({type:'block'})}>Soruyu paylaşanı engelle</Button>
+        </>}
+      </div>}
       <ErrorMessage message={action.error}/>
       <Modal community open={Boolean(modal)} onClose={close} title={modal?.type==='report'?'İçeriği bildir':modal?.type==='solve'?'Çözüm paylaş':modal?.type==='attach'?'Fotoğraf yükle':modal?.type==='block'?'Öğrenciyi engelle':'İçeriği geri çek'}>
         {modal?.type==='report'&&<ReportForm onReport={reason=>communityWrite('report',{questionId:id,solutionId:modal.solutionId,reason})} onClose={()=>{close();changed()}}/>}
@@ -477,7 +493,7 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
         </div>}
       </Modal>
     </>}</State>
-  </>
+  </section>
 }
 
 function RelationshipButtons({ person, onAction, onMessage, readOnly }) {
@@ -770,6 +786,7 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   const [sourceError,setSourceError]=useState('')
   const [version,setVersion]=useState(0)
   const [notice,setNotice]=useState('')
+  const feedPosition=useRef(null)
   const catalog=useResource('community_catalog')
   const requestedSource=params.get('kaynak')
   const composeRequested=params.get('paylas')==='1'
@@ -777,7 +794,26 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
     setParams(previous=>{const next=new URLSearchParams(previous);next.delete('paylas');next.delete('kaynak');if(next.get('bolum')==='paylas')next.delete('bolum');return next},{replace:true})
   },[setParams])
   const changed=()=>{setVersion(v=>v+1);refreshPoints()}
-  const open=(id)=>{setDetailOrigin(peer);setDetail(id);setPeer(null);setThread(null);window.scrollTo({top:0})}
+  const feedView = ['feed','mine','saved'].includes(view)
+  const showFeed = feedView && !thread && !peer && !detailOrigin
+  const open=(id,trigger)=>{
+    feedPosition.current = showFeed ? { top:window.scrollY, trigger } : null
+    setDetailOrigin(peer)
+    setDetail(id)
+    setPeer(null)
+    setThread(null)
+  }
+  const closeDetail=()=>{
+    const previous = feedPosition.current
+    feedPosition.current = null
+    setDetail(null)
+    setPeer(detailOrigin)
+    setDetailOrigin(null)
+    if (previous) requestAnimationFrame(() => {
+      window.scrollTo({ top:previous.top, behavior:'instant' })
+      previous.trigger?.focus({ preventScroll:true })
+    })
+  }
   const onProfile=(name)=>{setPeer(name);setDetail(null);setThread(null);window.scrollTo({top:0})}
   const onMessage=(name)=>{setThread(name);setPeer(null);window.scrollTo({top:0})}
   const changeView=(next)=>{setParams(VIEW_QUERY[next]?{bolum:VIEW_QUERY[next]}:{});setDetail(null);setPeer(null);setThread(null);setNotice('');window.scrollTo({top:0})}
@@ -810,10 +846,13 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
     {params.get('paylas')==='1'&&!status.writeEnabled&&<p className="community-live-note" role="status">Şu anda topluluğa soru paylaşımı kapalı. Kendi sorunu <Link className="cd-text-button" to="/sorular?ekle=1">kişisel arşivine kaydedebilirsin.</Link></p>}
     {!status.socialEnabled&&['friends','inbox'].includes(requestedView)&&<p className="community-live-note">Arkadaşlık ve mesajlaşma şu anda kullanılamıyor.</p>}
     <ErrorMessage message={sourceError}/>
+    {showFeed && <div hidden={Boolean(detail)}>
+      <State resource={catalog} empty="Konu kataloğu henüz hazır değil.">{topics=><Feed key={view+':'+(params.get('ara')||'')} kind={view} status={status} catalog={topics} version={version} onOpen={open} onChange={changed} onProfile={onProfile} onCompose={openCompose} initialSearch={params.get('ara')||''} pointBalance={summary.data?.pointBalance} onRank={onRank}/>}</State>
+    </div>}
     {thread?<Thread key={thread} alias={thread} status={status} onBack={()=>{setThread(null);changeView('inbox')}}/>
       :peer?<PeerProfile key={peer} alias={peer} status={status} onBack={()=>{setPeer(null);if(params.has('uye'))changeView('friends');refreshPoints()}} onMessage={onMessage} onOpen={open}/>
-      :detail?<QuestionDetail key={detail} id={detail} status={status} catalog={catalog.data||[]} onBack={()=>{setDetail(null);setPeer(detailOrigin);setDetailOrigin(null)}} onProfile={onProfile} onChanged={changed}/>
-      :['feed','mine','saved'].includes(view)?<State resource={catalog} empty="Konu kataloğu henüz hazır değil.">{topics=><Feed key={view+':'+(params.get('ara')||'')} kind={view} status={status} catalog={topics} version={version} onOpen={open} onChange={changed} onProfile={onProfile} onCompose={openCompose} initialSearch={params.get('ara')||''} pointBalance={summary.data?.pointBalance} onRank={onRank}/>}</State>
+      :detail?<QuestionDetail key={detail} id={detail} status={status} catalog={catalog.data||[]} onBack={closeDetail} onProfile={onProfile} onChanged={changed}/>
+      :feedView?null
         :view==='friends'?<Friends key={(params.get('ara')||'')+':'+params.get('istek')} status={status} onProfile={onProfile} onMessage={onMessage} initialSearch={params.get('ara')||''} requests={params.get('istek')==='1'}/>
           :view==='inbox'?<Inbox onOpen={onMessage}/>
             :<OwnProfile status={status} refresh={refreshStatus} onOpen={open} summary={summary} onChanged={changed}/>}
