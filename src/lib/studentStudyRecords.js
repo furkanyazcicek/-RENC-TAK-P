@@ -1,5 +1,5 @@
-import { supabase } from './supabaseClient'
-import { readAllRows } from './readAllRows'
+import { supabase } from './supabaseClient.js'
+import { readAllRows } from './readAllRows.js'
 
 // Profildeki rozetler tüm yetkili çalışma geçmişinden hesaplanır.
 export async function readStudentStudyRecords(studentId, signal) {
@@ -9,10 +9,15 @@ export async function readStudentStudyRecords(studentId, signal) {
     branchExams: ['exams', 'id, exam_date, exam_type, duration_minutes, correct, incorrect, empty, score'],
   }
   const records = await Promise.all(Object.entries(sources).map(async ([key, [table, columns]]) => {
-    const { data, error } = await readAllRows(() => supabase.from(table).select(columns)
+    const read = selectedColumns => readAllRows(() => supabase.from(table).select(selectedColumns)
       .eq('student_id', studentId).order('id').abortSignal(signal))
-    if (error) throw error
-    return [key, data]
+    let result = await read(columns)
+    // Eski branş denemelerinde score bulunabilir. Güncel canlı şemada kaldırıldı.
+    if (key === 'branchExams' && result.error?.code === '42703' && /\bscore\b/i.test(result.error.message || '')) {
+      result = await read(columns.replace(/, score$/, ''))
+    }
+    if (result.error) throw result.error
+    return [key, result.data]
   }))
   return Object.fromEntries(records)
 }

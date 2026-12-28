@@ -159,7 +159,7 @@ export default function ImageLightbox({ src, alt = 'Görsel', items, index = 0, 
 
   return createPortal(
     <div
-      className="fixed inset-0 z-modal flex flex-col bg-ink/90 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-modal flex flex-col bg-black/90 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={item.label ?? alt}
