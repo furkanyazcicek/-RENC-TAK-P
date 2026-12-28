@@ -450,7 +450,11 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
     <State resource={resource} empty="Bu soru artık görünür değil.">{post=><>
       <PostCard detail post={post} onChange={changed} onProfile={onProfile} readOnly={!status.writeEnabled}/>
       <div className="community-detail-heading"><h2>Çözümler</h2>{status.writeEnabled&&post.status==='published'&&!post.solutions?.some(s=>s.own)&&<Button icon={Plus} onClick={()=>setModal({type:'solve'})}>Çözüm ekle</Button>}</div>
-      {!post.solutions?.length && <p className="community-live-note">Henüz yayınlanmış çözüm yok.</p>}
+      {!post.solutions?.length && <p className="community-live-note">
+        {post.status === 'withdrawn'
+          ? 'Bu soru geri çekildiği için yeni çözüm eklenemez'
+          : 'Henüz yayınlanmış çözüm yok.'}
+      </p>}
       {post.solutions?.map(s=><article className="cd-solution community-live-solution" key={s.id}>
         <div className="community-detail-heading"><Author post={s} onProfile={onProfile}/><span className="cd-state" data-tone={s.best?'solved':'waiting'}>{s.best?'En iyi çözüm':s.status==='published'?'Topluluk çözümü':STATES[s.status]}</span></div>
         {s.rewardEarned>0&&<p className="cd-solution-reward"><Coins size={16}/>+{s.rewardEarned} puan kazanıldı</p>}
