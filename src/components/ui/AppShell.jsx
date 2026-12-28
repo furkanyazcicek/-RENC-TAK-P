@@ -45,6 +45,7 @@ export default function AppShell({
   width = 'default',
   showPageIntro = true,
   className,
+  contextContent,
   children,
 }) {
   const unreadMessageCount = useUnreadMessageCount()
@@ -70,7 +71,7 @@ export default function AppShell({
   if (loading) return <PageLoader label={loadingLabel} />
 
   if (studentTheme) return (
-    <StudentLiquidShell {...{ title, subtitle, headerAction, width, showPageIntro, className }}>
+    <StudentLiquidShell {...{ title, subtitle, headerAction, width, showPageIntro, className, contextContent }}>
       {children}
     </StudentLiquidShell>
   )

@@ -99,7 +99,7 @@ function SocialTopbar({ dark, onTheme, title }) {
   </header>
 }
 
-export default function StudentLiquidShell({ title, subtitle, headerAction, width, showPageIntro, className, children }) {
+export default function StudentLiquidShell({ title, subtitle, headerAction, width, showPageIntro, className, contextContent, children }) {
   const { pathname, search } = useLocation()
   const { profile } = useAuth()
   const params = new URLSearchParams(search)
@@ -120,7 +120,7 @@ export default function StudentLiquidShell({ title, subtitle, headerAction, widt
   }, [dark])
 
   return (
-    <div className={cn('community-design student-theme student-panel-shell student-liquid-shell', socialChrome && 'student-social-shell')} data-theme={dark ? 'dark' : 'light'}>
+    <div className={cn('community-design student-theme student-panel-shell student-liquid-shell', socialChrome && 'student-social-shell', isCommunity && 'community-discover')} data-theme={dark ? 'dark' : 'light'}>
       <LiquidLens />
       <div className="cd-shell liquid-shell">
         <aside className="cd-sidebar">
@@ -149,9 +149,10 @@ export default function StudentLiquidShell({ title, subtitle, headerAction, widt
             {children}
           </main>
         </div>
-        {socialChrome && <aside className="cd-context" aria-label="Çalışma kısayolları">
+        {socialChrome && <aside className="cd-context" aria-label="Topluluk katkıları ve çalışma kısayolları">
           <div className="cd-context-profile"><span className="cd-avatar"><UserRound size={22} /></span><span><strong>{profile?.full_name || 'Öğrenci'}</strong><small>Çalışma alanım</small></span><Link className="cd-text-button" to="/profil">Hesap</Link></div>
           <div className="cd-context-divider" />
+          {contextContent}
           <Link className="cd-context-row" to="/anasayfa?bolum=arkadaslar"><span className="cd-context-icon"><UsersRound size={20}/></span><span><strong>Arkadaşlar</strong><small>Öğrenci bul</small></span><ChevronRight size={15}/></Link>
           <h2>Çalışma alanım</h2>
           {shortcuts.map(({to,label,Icon}) => <Link key={to} className="cd-context-row" to={to}><span className="cd-context-icon"><Icon size={20}/></span><span><strong>{label}</strong></span><ChevronRight size={15}/></Link>)}

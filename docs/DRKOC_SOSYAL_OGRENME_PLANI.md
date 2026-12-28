@@ -30,6 +30,12 @@ Canlı şema hazırlığı `migration_community_foundation.sql`, `migration_comm
 
 Kabul komutu `npm run test:topluluk` üç yerel PostgreSQL senaryosunu çalıştırır. Telefon ve masaüstünde gerçek işlevleri sentetik PostgreSQL ile açmak için `DRKOC_COMMUNITY_FIXTURE=1 node scripts/stage-1-ui-fixture.mjs` kullanılır. Pilot katılım/onay işletimi ve gerçek içerik incelemesi ürün sahibinin sorumluluğundadır; katılım koşulları hiçbir mevcut öğretmen/veli ilişkisinden otomatik olarak çıkarılmaz.
 
+## Geçici otomatik katılım kararı
+
+Ürün sahibinin güncel talebiyle manuel üyelik incelemesi geçici olarak kaldırılır. `migration_community_automatic_admission.sql` pilot geçişinin ardından uygulanır. E-postası doğrulanmış öğrenci geçerli kullanıcı adı, sınıf ve kurallar kabulüyle kendi katılım işlemi sırasında etkinleşir. Önceden bekleyen talepler öğrenci katılımı tamamladığında işlenir. Yönetimce duraklatılan hesapların yeniden açılması yetkili incelemesi gerektirir. Toplu kayıt değişikliği yapılmaz. Soru ve çözüm yayın incelemesi ile mesaj bildirimlerinin moderasyonu devam eder.
+
+Bu işlevin yerel geliştirilmesi sosyal ağ sınıflandırması veya çocukların veri işleme şartları hakkında hukuki uygunluk kararı teşkil etmez. Mevcut gizlilik metnindeki 18 yaş altı için veli bilgisi ve izni ilkesi geçerlidir. Canlı şema ve yayın ayrı onaya tabidir. Geçici kararı geri almak için `community_private.control.automatic_admission` kapatılabilir; daha önce etkinleşmiş üyeler bu işlemle topluca değiştirilmez.
+
 ## 24 Aralık — onaylanan tasarımın öğrenci girişine bağlanması
 
 Öğrenci girişi varsayılan olarak `/anasayfa` üzerindeki gerçek Keşfet akışını açar. Önizlemenin üst araç şeridi, filtreleri, gönderi düzeni, alt gezinmesi ve çalışma ekranları gerçek veri kullanan bileşenlerle birlikte çalışır. Kullanıcı, paylaşım için topluluk üyeliği ve yayın koşullarına tabidir. Üyeliği olmayan öğrenciye katılım durumu, kendi çalışmaları ve hesap ayarları sunulur. Eski akademik özet `/anasayfa?gorunum=calisma`, ayrıntılı çalışma takibi `/gunluk-takip?gorunum=ayrintili` adresinden erişilebilir. Kişisel soru arşivi ve defter mevcut yetkilerle korunur.
@@ -108,15 +114,15 @@ Görsel, kullanıcı geri bildirimi öncesindeki eski konsepttir. Güncel görse
 
 - Bir gönderi, güvenli takma ad veya “Anonim öğrenci”, sınıf/öğrenim düzeyi, ders/konu, tarih, durum, fotoğraf/metin ve açıklamayı gösterir. Beğenme ve kaydetme birer basılabilir erişilebilir durum taşır. Çözümler sayısı tıklanabilir. Üç nokta menüsünde Bildir, Öğrenciyi engelle ve kendi içeriği için Düzenle/Geri çek yer alır.
 - Bana uygun (varsayılan) öğrenci bağlamı, sınıf/sınav ve konu seçimiyle çalışır. Öğrenci isterse kendi akademik analizindeki zayıf konulardan eşleşme alabilir. Gerekçesi “11. sınıf · Fonksiyonlar” gibi nötr bir açıklamayla gösterilir. Hiç akademik veri yoksa sınıf filtresi, o da yoksa En yeni kullanılır. Kişisel sonuç değerleri gönderi yazarına iletilmez.
-- Çözülmemiş hem çözüm bekleyen hem öneri bulunan, en iyi çözümü seçilmemiş soruları kapsar. İkinci filtre ile yalnız çözüm bekleyen seçilebilir.
+- Cevap bekleyen filtresi yayımlanmış görünür çözümü olmayan soruları, Çözülmüş filtresi seçilmiş görünür en iyi çözümü olan soruları getirir. Arkadaşlarım kabul edilmiş arkadaşların takma adla yayımlanan sorularını gösterir.
 - En yeni yayın tarihine göre sıralanır. Popüler, son 7 gündeki benzersiz ve kabul edilmiş etkileşimleri yaşla dengeleyen açıklanabilir sıralama kullanır. Şüpheli ve kendi etkileşimleri puanlamaya girmez. Popüler her yenilemede eski soruları sürekli üste taşımaz.
 - Ders ve konu filtresi müfredattan seçilir. Görsel küçük resimleri ekrana girdiğinde yüklenir. 15–20 gönderilik sayfalar, bir sonraki sayfayı yükleme düğmesi ve çevrimdışı/hata tekrar denemesi sunulur. Yeni sorular mevcut sırayı zıplatmadan “Yeni sorular var” ile bildirilir.
 - Boş toplulukta “Henüz uygun soru yok” ve filtreyi genişlet/paylaş seçenekleri. Demo veya sahte kullanıcı gönderileri gerçek akışa karıştırılmaz.
 
 ### 3.2 Soru paylaşma
 
-1. + Paylaş → kamera/galeri seçimi ya da metin girişi. Kamera izin hatasında galeri/metin doğrudan kullanılabilir.
-2. Görsel kırpılır, okunabilirliği ve kişisel bilgi içermediği kontrol edilir. En az bir görsel veya soru metni zorunlu. Öğrenci sınıf ve konu alanını seçer, nerede takıldığına dair kısa bir açıklama girer.
+1. + Paylaş → metin girişi ve isteğe bağlı kamera/galeri ek dosyası. Kamera izin hatasında galeri/metin doğrudan kullanılabilir.
+2. Görsel kırpılır, okunabilirliği ve kişisel bilgi içermediği kontrol edilir. En az bir görsel veya soru metni zorunlu. Öğrenci sınav, ders ve konu alanını seçer; nerede takıldığına dair açıklama isteğe bağlıdır. Zorluk alanı kaldırılır, çözüm ödülü seçilir.
 3. Varsayılan anonim paylaşım veya güvenli topluluk takma adı seçimi. Bu seçim görünür önizlemeye yansır. Öğrenci paylaşımın diğer katılımcılara görüneceğini ve kişisel bilgi/telif ilkelerini görerek incelemeye gönderir.
 4. Gönderim durumları Taslak, Yükleniyor, İncelemede, Yayınlandı, Düzeltme istendi, Reddedildi ve Geri çekildi. İncelemede olan içerik yalnız sahibine ve yetkili moderatöre görünür. Ağ kesilirse taslak ve aynı işlem kimliğiyle tekrar deneme, çift yayın oluşturmaz.
 5. Kullanıcı yayın sonrası düzenleme yaparsa değişiklik ayrı incelemeden geçer. Soruyu anlamlı şekilde değiştirecek düzenlemede var olan çözümle uyuşma kontrol edilir ve önceki seçimi geri alma kuralı devreye girer.
@@ -130,7 +136,16 @@ Görsel, kullanıcı geri bildirimi öncesindeki eski konsepttir. Güncel görse
 
 ### 3.4 Katkı profili
 
-Kendi profilinde üst kısımda toplam kullanılabilir çözücü puanı, paylaşılan soru, yapılmış çözüm, faydalı oy ve en iyi çözüm sayısı. Aşağıda rozetler, derslere göre onaylanmış katkı dağılımı, kendi sorularım/çözümlerim ve kayıtlı içerikler. Başkalarına açık profil yalnız takma adla paylaşmayı seçen üyeler için güvenli ve çok sınırlı tutulur. Anonim katkı başka öğrencinin profilinde veya çözüm listesinde kişiye bağlanmaz. Arkadaşlık bağlantıları karşılıklı istek kabulüyle kurulur. Herkese açık sıralama tablosu kapsam dışıdır.
+Kendi profilinde üst kısımda toplam kullanılabilir çözücü puanı, paylaşılan soru, yapılmış çözüm, faydalı oy ve en iyi çözüm sayısı. Aşağıda rozetler, derslere göre onaylanmış katkı dağılımı, kendi sorularım/çözümlerim ve kayıtlı içerikler. Başkalarına açık profil yalnız takma adla paylaşmayı seçen üyeler için güvenli ve çok sınırlı tutulur. Anonim katkı başka öğrencinin profilinde veya çözüm listesinde kişiye bağlanmaz. Arkadaşlık bağlantıları karşılıklı istek kabulüyle kurulur. Haftalık ve aylık sıralama yalnız yetkili topluluk üyelerine sunulur. Kullanıcı adını aramaya açan ve katkı görünürlüğünü topluluğa açan üyelerin takma adla yayımlanmış görünür çözüm ödülleri sıralanır. Kişi kendi özel sırasını ve toplamını da görebilir.
+
+
+### 3.5 Onaylanan hibrit akış ve soru puanları
+
+Önizlemede onaylanan tasarım gerçek `/anasayfa` ve `/topluluk` akışına bağlandı. Soru kartında metin önce okunur; fotoğraf metne eşlik ediyorsa büyütülebilir küçük ek dosya, yalnız fotoğraf varsa geniş görsel kullanılır. Mevcut özel medya ve yayın inceleme hattı kullanılır.
+
+Üyelerin başlangıç bakiyesi 60 soru puanıdır. Yeni soruda 5, 10, 15, 20, 30 veya 50 puan ayrılır. Ödül başka bir aktif öğrencinin ilk yayınlanan çözümüne atomik ve bir kez aktarılır. Ödül verilmeden soru geri çekildiğinde veya reddedildiğinde ayrılan tutar iade edilir. Önceden paylaşılmış soruların ödülü sıfırdır. Katkı XP'si ayrı kalır. Kişinin toplam kazanılan puanı 0 / 50 / 150 / 400 / 1000 eşiklerinde seviyesini belirler. Harcanabilir bakiye ve anonim kazanımlar sahibine özeldir. Görünür katkıların haftalık (son 7 gün) ve aylık (son 30 gün) sıralaması, profil ilerlemesi, rozetleri ve çözüm geçmişi gerçek kayıtlardan hesaplanır.
+
+Eklemeli `supabase/migration_community_points.sql`, temel, sosyal, pilot ve otomatik katılım geçişlerinin ardından uygulanır. `npm run test:topluluk` yerel kabulünde bakiye, tekil ödül, iade, filtre, gizlilik ve sıralama denetlenir. Canlı şemaya uygulanması ve yayın ayrıca onay gerektirir.
 
 ## 4. Supabase veri mimarisi
 

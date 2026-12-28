@@ -109,3 +109,21 @@
 .community-access-links .cd-secondary { min-height:44px; }
 .community-live .cd-composer-page .community-inline-form { padding:16px; background:var(--cd-surface); border:1px solid var(--cd-line); border-radius:21px; }
 .community-live .cd-composer-page .community-inline-form label { min-width:0; }
+
+/* Onaylanan Keşfet yerleşimi, gerçek akış ve ek dosyalar. */
+.student-social-shell .community-live-post .cd-hybrid-post-body { padding: 0 16px; }
+.community-live-post .cd-post-head > .cd-author-identity { flex: 1; min-width: 0; }
+.community-photo-compact .cd-hybrid-attachment { width: 100%; }
+.community-photo-compact .community-photo-placeholder { min-height: 110px; font-size: 11px; text-align: center; }
+.community-live .cd-profile-solution-history > div > .cd-text-button { margin: 0 0 8px 40px; min-height: 38px; }
+.community-live .cd-profile-social-actions { margin: 0; width: 100%; }
+.student-social-shell .community-live .cd-discover-segment button { white-space: normal; }
+.student-social-shell .cd-context:has(.cd-discover-contributions) { position: static; }
+@media(max-width:760px) {
+  .student-social-shell .community-live-post .cd-hybrid-post-body { padding-inline: 12px; }
+}
+
+@media(max-width:760px) {
+  .community-live .cd-hybrid-composer .cd-composer-detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.community-live .cd-profile-solution-history > div:not(:last-child) { border-bottom: 1px solid var(--cd-line); padding-bottom: 8px; margin-bottom: 8px; }

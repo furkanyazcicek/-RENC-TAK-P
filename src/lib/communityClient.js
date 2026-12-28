@@ -8,6 +8,7 @@ export async function communityRpc(name, parameters = {}) {
     'Kişisel iletişim bilgisi ve dış bağlantı paylaşma.', 'Günlük soru sınırı doldu.',
     'Günlük çözüm sınırı doldu.', 'Günlük oy sınırı doldu.', 'Günlük mesaj sınırı doldu.',
     'Günlük arkadaşlık isteği sınırı doldu.', 'Önce topluluk profilini aç.',
+    'Bu ödül için yeterli soru puanın yok.', 'Geçersiz çözüm ödülü.',
     'Görsel henüz hazır değil.', 'Soru yayında değil.', 'Sohbet erişimi yok.',
     'Bağlantı kullanılamıyor.', 'Sosyal bağlantılar kapalı.', 'Moderasyon yetkisi yok.',
   ]

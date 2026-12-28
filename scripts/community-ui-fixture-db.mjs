@@ -31,13 +31,14 @@ export async function createCommunityFixture(tables, teacher) {
   for (const row of tables.exams) {
     await db.query('insert into public.exams values($1,$2,$3,$4,$5,$6)',[row.student_id,row.exam_date,row.duration_minutes,row.correct,row.incorrect,row.empty])
   }
-  for (const migration of ['foundation','social','pilot']) {
+  for (const migration of ['foundation','social','pilot','automatic_admission','points']) {
     await db.exec(await readFile(new URL(`../supabase/migration_community_${migration}.sql`,import.meta.url),'utf8'))
   }
   await db.query('insert into community_private.moderators values($1,true,true)',[teacher])
   await db.exec('update community_private.control set join_enabled=true,read_enabled=true,write_enabled=true,media_enabled=true; update community_private.social_control set enabled=true')
   let sequence=Promise.resolve()
   return {
+    db,
     call(name, params, uid) {
       const operation=sequence.then(async()=>{
         if(!/^community_[a-z_]+$/.test(name))throw new Error('Geçersiz RPC')

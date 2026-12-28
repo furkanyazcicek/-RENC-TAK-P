@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Check, ChevronRight, Flag, Flame, LockKeyhole, MessageCircle, Search, Send, ShieldCheck, Target, Trophy, UserPlus, UsersRound, X, Zap } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, Flag, Flame, LockKeyhole, MessageCircle, Search, Send, ShieldCheck, Target, Trophy, UserPlus, X } from 'lucide-react'
 import { PREVIEW_MEMBERS, canMessage, canSeeAchievements, canSeeStudyAchievements, relationshipFor, usernameError } from '../../lib/communitySocialPreview'
 import StudyBadgeCollection from '../../components/study/StudyBadgeCollection'
 import FriendStudyComparison from './CommunityFriendComparison'
+import { CommunityBadgeShelf, CommunityProfileHero, ProfileSolutionHistory } from './CommunityProfileShowcase'
 
 function MemberAvatar({ person, large = false }) {
   return <span className={`cd-avatar cd-member-avatar ${large ? 'large' : ''}`} data-subject={person.subject} aria-hidden="true">{person.username.slice(0, 2).toLocaleUpperCase('tr')}</span>
@@ -64,16 +65,6 @@ export function SocialDirectory({ social, initialTab = 'discover', onProfile, on
   </>
 }
 
-function AchievementBadges({ stats }) {
-  const badges = [
-    { title: 'İlk çözüm', copy: 'İlk katkısını yaptı', earned: stats.solutions > 0, Icon: Check },
-    { title: 'Yardımsever', copy: '10 çözüm', earned: stats.solutions >= 10, Icon: UsersRound },
-    { title: 'Topluluk yıldızı', copy: '100 XP', earned: stats.xp >= 100, Icon: Zap },
-    { title: 'En iyi çözüm', copy: 'Seçilen çözüm', earned: stats.best > 0, Icon: Trophy },
-  ]
-  return <div className="cd-social-badges">{badges.map(({ title, copy, earned, Icon }) => <div key={title} data-earned={earned}><span><Icon size={25} strokeWidth={1.8} /></span><strong>{title}</strong><small>{earned ? copy : 'Henüz kazanılmadı'}</small></div>)}</div>
-}
-
 const studyNumber = value => Number(value).toLocaleString('tr-TR')
 
 export function StudyProfileAchievements({ stats, own = false, hidden = false, visibility, compareAvailable = false }) {
@@ -90,22 +81,27 @@ export function StudyProfileAchievements({ stats, own = false, hidden = false, v
   </section>
 }
 
-export function VisitMemberProfile({ person, social, periods, today, onBack, onAction, onMessage, posts, onOpen }) {
+export function VisitMemberProfile({ person, social, periods, today, onBack, onAction, onMessage, posts, earnedPoints = 0, onOpen }) {
+  const [tab, setTab] = useState('Çözümler')
   if (!person || social.blocked.includes(person.id)) return <><SocialTitle title="Profil" onBack={onBack} /><section className="cd-section"><p>Bu profil şu anda görüntülenemiyor.</p><button className="cd-secondary" onClick={onBack}>Arkadaşlara dön</button></section></>
   const relation = relationshipFor(social, person.id)
   const visibleAchievements = canSeeAchievements(social, person)
   const visibleStudy = canSeeStudyAchievements(social, person)
   const namedPosts = posts.filter(post => !post.anonymous && post.authorKey === person.id && post.status === 'published')
+  const namedSolutions = posts.filter(post => post.status === 'published' && !social.blocked.includes(post.authorKey)).flatMap(post => post.solutions.filter(solution => solution.authorKey === person.id && !solution.anonymous && solution.status === 'published').map(solution => ({ post, solution })))
   return <>
     <SocialTitle title="Öğrenci profili" onBack={onBack} />
-    <section className="cd-section cd-member-hero"><div className="cd-member-header"><MemberAvatar person={person} large /><div><h2>@{person.username}</h2><p>{person.subject} · Öğrenme topluluğu</p>{visibleAchievements && <span className="cd-profile-xp"><Zap size={17} fill="currentColor" />{person.stats.xp} XP</span>}</div></div>
-      <div className="cd-member-actions"><RelationshipActions person={person} social={social} onAction={onAction} /><button type="button" className="cd-secondary" disabled={!canMessage(social, person.id)} onClick={() => onMessage(person.id)}><MessageCircle size={19} />Mesaj</button></div>
-      {!canMessage(social, person.id) && <p className="cd-profile-help">Mesajlaşma, arkadaşlık isteği kabul edildiğinde açılır.</p>}
-    </section>
+    <CommunityProfileHero avatar={<MemberAvatar person={person} large />} name={`@${person.username}`} subtitle={person.subject} stats={visibleAchievements ? person.stats : null} earnedPoints={earnedPoints}
+      socialActions={<><RelationshipActions person={person} social={social} onAction={onAction} /><button type="button" className="cd-secondary" disabled={!canMessage(social, person.id)} onClick={() => onMessage(person.id)}><MessageCircle size={19} />Mesaj</button></>}
+      socialHint={!canMessage(social, person.id) && 'Mesajlaşma, arkadaşlık isteği kabul edildiğinde açılır.'} />
+    {visibleAchievements ? <>
+      <CommunityBadgeShelf stats={person.stats} earnedPoints={earnedPoints} />
+      <div className="cd-profile-tabs" role="group" aria-label="Öğrenci katkıları">{['Çözümler', 'Sorular'].map(value => <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)}>{value}</button>)}</div>
+      {tab === 'Çözümler' && <section className="cd-section cd-profile-content"><h2>Son çözümler</h2><ProfileSolutionHistory entries={namedSolutions} onOpen={onOpen} /></section>}
+    </> : <section className="cd-section cd-member-locked"><LockKeyhole size={25} /><div><h2>Topluluk başarımları gizli</h2><p>{person.visibility === 'friends' ? 'Bu öğrenci başarımlarını arkadaşlarıyla paylaşıyor.' : 'Bu öğrenci başarımlarını kendine özel tutuyor.'}</p></div></section>}
+    {(!visibleAchievements || tab === 'Sorular') && <section className="cd-section cd-profile-content"><h2>Paylaşılan sorular</h2>{namedPosts.length ? namedPosts.map(post => <button type="button" className="cd-list-line" key={post.id} onClick={() => onOpen(post.id)}><span><strong>{post.subject} · {post.topic}</strong><small>{post.question || post.caption || 'Fotoğraflı soru'}</small></span><ChevronRight size={17} /></button>) : <p>Henüz kullanıcı adıyla paylaşılmış soru yok.</p>}</section>}
     <StudyProfileAchievements stats={person.studyStats} hidden={!visibleStudy} visibility={person.studyVisibility} compareAvailable={relation === 'friend'} />
     {relation === 'friend' && <FriendStudyComparison key={person.id} person={person} social={social} periods={periods} today={today} />}
-    {visibleAchievements ? <section className="cd-section cd-member-achievements"><h2>Topluluk başarımları</h2><div className="cd-member-metrics">{[['Soru',person.stats.questions],['Çözüm',person.stats.solutions],['Faydalı oy',person.stats.helpful],['En iyi',person.stats.best]].map(([name, value]) => <div key={name}><strong>{value}</strong><span>{name}</span></div>)}</div><AchievementBadges stats={person.stats} /></section> : <section className="cd-section cd-member-locked"><LockKeyhole size={25} /><div><h2>Topluluk başarımları gizli</h2><p>{person.visibility === 'friends' ? 'Bu öğrenci başarımlarını arkadaşlarıyla paylaşıyor.' : 'Bu öğrenci başarımlarını kendine özel tutuyor.'}</p></div></section>}
-    <section className="cd-section"><h2>Paylaşılan sorular</h2>{namedPosts.length ? namedPosts.map(post => <button type="button" className="cd-list-line" key={post.id} onClick={() => onOpen(post.id)}><span><strong>{post.subject} · {post.topic}</strong><small>{post.question}</small></span><ChevronRight size={17} /></button>) : <p>Henüz kullanıcı adıyla paylaşılmış soru yok.</p>}</section>
     <section className="cd-section cd-member-safety"><h2>Profil seçenekleri</h2>{relation === 'friend' && <button type="button" className="cd-list-line" onClick={() => onAction(person.id, 'remove')}>Arkadaşlıktan çıkar <ChevronRight size={17} /></button>}<button type="button" className="cd-list-line cd-danger" onClick={() => onAction(person.id, 'block')}><span>Öğrenciyi engelle<small>Arkadaşlık ve mesajlaşma kapanır.</small></span><ShieldCheck size={18} /></button></section>
   </>
 }
