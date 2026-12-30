@@ -10,8 +10,9 @@ const paths = ['/anasayfa', '/gunluk-takip', '/analiz', '/defterim']
 assert.deepEqual(STUDENT_NAV.map(x => x.to), paths)
 assert.ok(STUDENT_NAV.every(x => x.primary))
 assert.equal(activeNavPath(STUDENT_NAV, '/analiz/denemeler'), '/analiz')
+assert.equal(activeNavPath(STUDENT_NAV, '/gunluk-takip/denemeler'), '/gunluk-takip')
 assert.equal(activeNavPath(STUDENT_NAV, '/defterim/abc'), '/defterim')
-for (const path of [...paths, '/analiz/denemeler', '/denemeler', '/profil', '/update-password']) {
+for (const path of [...paths, '/analiz/denemeler', '/gunluk-takip/denemeler', '/denemeler', '/profil', '/update-password']) {
   assert.equal(moduleAccess(moduleForPath(path), 'student'), 'normal', path)
 }
 for (const [id, mod] of Object.entries(MODULES)) {

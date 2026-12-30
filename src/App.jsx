@@ -300,12 +300,20 @@ export default function App() {
         path="/analiz"
         element={
           <ProtectedRoute allow="student">
-            <Analytics />
+            <Analytics key="analysis" />
           </ProtectedRoute>
         }
       />
       <Route
         path="/analiz/denemeler"
+        element={
+          <ProtectedRoute allow="student">
+            <Analytics key="exam-analysis" initialTab="exams" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/gunluk-takip/denemeler"
         element={
           <ProtectedRoute allow="student">
             <MockExams />

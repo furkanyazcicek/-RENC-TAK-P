@@ -185,7 +185,7 @@ export default function DailyTracking() {
       stopwatchContent={<DailyStudyStopwatch topicOptions={topicOptions} onSubmitted={load}/>}
       workLinks={[
         { to: '/defterim', label: 'Defterim', description: 'Kişisel notlarım', icon: 'notebook' },
-        { to: '/analiz/denemeler', label: 'Denemelerim', description: 'Genel ve branş sınavları', icon: 'target' },
+        { to: '/gunluk-takip/denemeler', label: 'Denemelerim', description: 'Genel ve branş sınavları', icon: 'target' },
       ]} />
     <Modal open={manualOpen} title="Günlük çalışma kaydet" onClose={()=>setManualOpen(false)}>
       {manualOpen&&<StudyRecordForm topicOptions={topicOptions} onCancel={()=>setManualOpen(false)} onSave={async(payload,options)=>{
@@ -228,7 +228,7 @@ export default function DailyTracking() {
       <nav className="liquid-work-links" aria-label="Çalışma araçları">
         <Link to="/topluluk"><UsersRound size={20} aria-hidden="true" /> Topluluk</Link>
         <Link to="/defterim"><NotebookPen size={20} aria-hidden="true" /> Defterim</Link>
-        <Link to="/analiz/denemeler"><Target size={20} aria-hidden="true" /> Denemelerim</Link>
+        <Link to="/gunluk-takip/denemeler"><Target size={20} aria-hidden="true" /> Denemelerim</Link>
       </nav>
       <div className="student-record-grid grid items-start gap-5">
         <div className="grid min-w-0 gap-5">

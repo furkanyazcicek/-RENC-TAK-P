@@ -17,7 +17,7 @@ const DATE = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', t
 const TODAY = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'Europe/Istanbul' })
 const SHORTCUTS = [
   { to: '/gunluk-takip', label: 'Çalışma Kaydet', Icon: CalendarDays },
-  { to: '/analiz/denemeler', label: 'Deneme Kaydet', Icon: Target },
+  { to: '/gunluk-takip/denemeler', label: 'Denemelerim', Icon: Target },
   { to: '/defterim', label: 'Defterim', Icon: NotebookPen },
 ]
 

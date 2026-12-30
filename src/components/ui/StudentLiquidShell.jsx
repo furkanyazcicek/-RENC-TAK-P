@@ -51,7 +51,7 @@ function ThemeButton({ dark, onClick }) {
 
 const shortcuts = [
   { to:'/defterim', label:'Defterim', Icon:NotebookPen },
-  { to:'/analiz/denemeler', label:'Denemelerim', Icon:Target },
+  { to:'/gunluk-takip/denemeler', label:'Denemelerim', Icon:Target },
 ]
 
 function SocialTopbar({ dark, onTheme, title }) {

@@ -136,7 +136,7 @@ function isWithinRange(value, days) {
  *
  * Burada kalan tek şey okumaktır: ne oldu, nasıl gidiyor, nerede zayıfım.
  */
-export default function Analytics() {
+export default function Analytics({ initialTab = 'study' }) {
   const { user } = useAuth()
   const captureMode = isProductCapture()
   const [searchParams] = useSearchParams()
@@ -364,12 +364,9 @@ export default function Analytics() {
   if (searchParams.get('gorunum') !== 'ayrintili') return (
     <AppShell title="Analiz" showPageIntro={false} width="narrow">
       <AnalysisView data={{ dailyLogs, mockExams, branchExams }}
+        initialTab={initialTab}
         actions={
           <div className="analysis-actions">
-            <Link to="/analiz/denemeler" aria-label="Deneme kaydet">
-              <AnalysisIcon name="record" size={24} />
-              Deneme kaydet
-            </Link>
             <Link to="/analiz?gorunum=ayrintili" aria-label="Ayrıntılı analiz">
               <AnalysisIcon name="trend" size={24} />
               Ayrıntılar
@@ -661,7 +658,6 @@ export default function Analytics() {
         {rangeDailyLogs.length > 0 && <Badge tone="neutral">{rangeDailyLogs.length} çalışma kaydı</Badge>}
         <div className="analysis-actions">
           <Link to="/gunluk-takip"><AnalysisIcon name="study" size={24} />Çalışma kaydet</Link>
-          <Link to="/analiz/denemeler"><AnalysisIcon name="record" size={24} />Deneme kaydet</Link>
         </div>
       </section>
 

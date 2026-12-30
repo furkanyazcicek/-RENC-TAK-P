@@ -15,12 +15,14 @@ import { EmptyState, IconButton } from '../ui'
  *
  * `onDelete` verilirse her satırın sağında bir silme düğmesi çıkar. Öğretmenin
  * veli/öğrenci gözüyle baktığı yerlerde bu prop verilmez, liste salt okunur olur.
+ * Kayıt ekranı showAnalysis=false ile yalnızca denemenin kendi sonuçlarını gösterir.
  */
 export default function ExamAccordion({
   rows = [],
   onDelete,
   emptyTitle = 'Henüz deneme sonucu yok',
   emptyAction,
+  showAnalysis = true,
   className,
 }) {
   const [openId, setOpenId] = useState(null)
@@ -83,7 +85,7 @@ export default function ExamAccordion({
               </div>
 
               <div className="flex shrink-0 items-center gap-2.5">
-                {delta != null && delta !== 0 && (
+                {showAnalysis && delta != null && delta !== 0 && (
                   <span
                     className={cn(
                       'rounded-full px-1.5 py-0.5 text-2xs font-bold',
@@ -147,7 +149,7 @@ export default function ExamAccordion({
                               <span className="ml-1 font-normal text-ink/50">net</span>
                             </span>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken">
+                          {showAnalysis && <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken">
                             <div
                               className="h-full rounded-full transition-all duration-500 ease-smooth"
                               style={{
@@ -155,7 +157,7 @@ export default function ExamAccordion({
                                 background: color,
                               }}
                             />
-                          </div>
+                          </div>}
                         </li>
                       )
                     })}
