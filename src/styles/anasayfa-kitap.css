@@ -59,12 +59,12 @@
 .book-home__open { display: inline-flex; align-items: center; gap: 20px; min-height: 50px; padding: 0 19px; background: rgb(255 255 255 / .045); border: 1px solid #566173; border-radius: 4px; color: #e7e8e8; font-size: 12px; font-weight: 500; transition: border-color .18s, background-color .18s; }
 .book-home__open:hover { border-color: #818b99; background: rgb(255 255 255 / .08); }.book-home__open:active { background: rgb(255 255 255 / .04); }
 .book-home__open svg { width: 15px; height: 15px; }
-.book-home__try { display: inline-flex; min-height: 50px; align-items: center; gap: 16px; padding: 0 18px 0 20px; border: 1px solid rgb(var(--c-brand-300) / .72); border-radius: 4px; background-image: var(--g-aurora); box-shadow: 0 14px 34px -18px rgb(var(--c-brand-400) / .85); color: white; transition: transform .18s, box-shadow .18s, background-image .18s; }
+.book-home__try { display: inline-flex; min-height: 50px; align-items: center; gap: 16px; padding: 0 18px 0 20px; border: 0; border-radius: 6px; background: rgb(var(--book-paper)); color: rgb(var(--book-print)); transition: background-color .18s; }
 .book-home__try span { display: grid; gap: 2px; text-align: left; }
-.book-home__try small { color: rgb(255 255 255 / .72); font-size: 8px; font-weight: 650; letter-spacing: .08em; line-height: 1; text-transform: uppercase; }
+.book-home__try small { color: rgb(var(--book-print) / .75); font-size: 9px; font-weight: 650; letter-spacing: .08em; line-height: 1; text-transform: uppercase; }
 .book-home__try strong { font-size: 12px; font-weight: 750; line-height: 1.15; }
-.book-home__try:hover { background-image: var(--g-aurora-hover); box-shadow: 0 18px 38px -18px rgb(var(--c-brand-300) / .95); transform: translateY(-1px); }
-.book-home__try:active { box-shadow: 0 8px 22px -16px rgb(var(--c-brand-400) / .7); transform: translateY(0); }
+.book-home__try:hover { background: white; }
+.book-home__try:active { background: rgb(var(--book-gold-light)); }
 .book-home__try svg { width: 15px; height: 15px; flex: none; transition: transform .18s; }
 .book-home__try:hover svg { transform: translateX(3px); }
 .book-home__scroll-hint { display: flex; align-items: center; gap: 8px; color: #aaaeba; font-size: 10px; }

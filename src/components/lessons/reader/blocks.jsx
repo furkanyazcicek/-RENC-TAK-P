@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Check, CornerDownRight, X } from 'lucide-react'
+import { ArrowRight, Check, CornerDownRight, X } from '../../ui/ArtIcon.js'
 import MathRenderer from '../../aiSolve/MathRenderer'
 import Prose, { Inline } from './Prose'
 

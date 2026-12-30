@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { MessageCircle, Search, Users } from 'lucide-react'
+import { MessageCircle, Search, Users } from '../components/ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { cn } from '../lib/cn'
@@ -68,7 +68,6 @@ export default function Messages() {
   return (
     <AppShell
       title="Mesajlar"
-      subtitle={isTeacher ? 'Öğrencilerinle birebir yaz' : 'Öğretmeninle birebir yaz'}
       loading={loading}
       loadingLabel="Kişiler yükleniyor…"
     >
@@ -76,11 +75,6 @@ export default function Messages() {
         <EmptyState
           icon={Users}
           title={isTeacher ? 'Henüz kayıtlı öğrenci yok' : 'Henüz kayıtlı bir öğretmen yok'}
-          description={
-            isTeacher
-              ? 'Öğrencilerin sisteme kaydolduğunda burada listelenecek ve onlarla yazışabileceksin.'
-              : 'Öğretmenin sisteme kaydolduğunda burada görünecek ve ona yazabileceksin.'
-          }
         />
       ) : (
         <>
@@ -141,11 +135,6 @@ export default function Messages() {
             <EmptyState
               icon={MessageCircle}
               title="Sohbet seç"
-              description={
-                isTeacher
-                  ? 'Soldaki listeden bir öğrenci seçtiğinde yazışma burada açılır.'
-                  : 'Soldaki listeden öğretmenini seçtiğinde yazışma burada açılır.'
-              }
               className="min-h-[50vh] justify-center"
             />
           )}

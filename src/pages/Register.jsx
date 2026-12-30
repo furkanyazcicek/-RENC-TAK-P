@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Mail, ShieldCheck, User } from 'lucide-react';
-import AuthLayout, { AuthTabs } from '../components/auth/AuthLayout';
+import { ArrowLeft, ArrowRight, Mail, User } from '../components/ui/ArtIcon.js'
+import AuthLayout, { PasswordField } from '../components/auth/AuthLayout';
 import ExamProfileFields from '../components/ExamProfileFields';
 import { defaultExamYear, isMissingColumnError } from '../lib/examProfile';
-import { Alert, Button, Field, Input, Select } from '../components/ui';
+import { Alert, Button, Field, Input } from '../components/ui';
 
 /**
  * Kayıt ekranı.
@@ -25,6 +25,7 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState('student');
+  const [examStep, setExamStep] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -42,11 +43,16 @@ export default function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    if (role === 'student') {
-      if (!exam.grade || exam.is_exam_year === null || !exam.target_exam) {
-        setError('Sınıfını, sınav durumunu ve hedef sınavını seçin.');
-        return;
-      }
+    if (loading) return;
+    if (role === 'student' && !examStep) {
+      setError('');
+      setExamStep(true);
+      return;
+    }
+    if (examStep && (!exam.grade || exam.is_exam_year === null || !exam.target_exam)) {
+      setError('Sınıfını, sınav durumunu ve hedef sınavını seç.');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
     }
 
     setLoading(true);
@@ -67,7 +73,14 @@ export default function Register() {
     });
 
     if (signUpError) {
-      setError(signUpError.message);
+      setExamStep(false);
+      const messages = {
+        user_already_exists: 'Bu e-posta adresi zaten kayıtlı. Giriş yapmayı dene.',
+        weak_password: 'Şifren daha güçlü olmalı. Harf, sayı ve özel karakterleri birlikte kullan.',
+        email_address_invalid: 'E-posta adresini kontrol et.',
+        over_email_send_rate_limit: 'Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.',
+      };
+      setError(messages[signUpError.code] || 'Hesabın oluşturulamadı. Bilgilerini kontrol edip tekrar dene.');
       setLoading(false);
       return;
     }
@@ -118,107 +131,89 @@ export default function Register() {
     navigate('/');
   };
 
+  const nextStep = role === 'student' && !examStep;
+
+  function backToAccount() {
+    setError('');
+    setExamStep(false);
+  }
+
   return (
-    <AuthLayout title="Hesabını oluştur" subtitle="Öğrenci & Veli Kaydı">
-      <AuthTabs active="register" />
-
-      {error && (
-        <Alert tone="danger" className="mb-4">
-          {error}
-        </Alert>
+    <AuthLayout
+      title={examStep ? 'Sınav hedefin' : 'Hesabını oluştur'}
+      alternate={!examStep && 'login'}
+      footer={examStep && (
+        <Button variant="link" disabled={loading} icon={ArrowLeft} onClick={backToAccount}>
+          Hesap bilgilerine dön
+        </Button>
       )}
+    >
+      {error && <Alert tone="danger" className="mb-4">{error}</Alert>}
 
-      <form onSubmit={handleRegister} className="flex flex-col gap-4">
-        <Field label="Ad Soyad">
-          {({ id }) => (
-            <Input
-              id={id}
-              type="text"
-              required
-              icon={User}
-              placeholder="İsim ve Soyisim"
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-            />
-          )}
-        </Field>
-
-        <Field label="E-posta">
-          {({ id }) => (
-            <Input
-              id={id}
-              type="email"
-              required
-              icon={Mail}
-              placeholder="ornek@eposta.com"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          )}
-        </Field>
-
-        <Field label="Şifre" hint="En az 6 karakter">
-          {({ id, describedBy }) => (
-            <Input
-              id={id}
-              aria-describedby={describedBy}
-              type="password"
-              required
-              icon={Lock}
-              placeholder="En az 6 karakter"
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          )}
-        </Field>
-
-        <Field label="Kayıt Türü">
-          {({ id }) => (
-            <Select id={id} value={role} onChange={(e) => setRole(e.target.value)}>
-              <option value="student">Öğrenci Olarak Kaydol</option>
-              <option value="parent">Veli Olarak Kaydol</option>
-            </Select>
-          )}
-        </Field>
-
-        {/* Öğrenci seçildiyse sınav profili — geri sayım ve seviyeye göre
-            öneriler için gerekli, kayıt anında bir kez sorulur. */}
-        {role === 'student' && (
-          <div className="animate-slide-down rounded-card border border-line bg-surface-muted p-4">
-            <p className="mb-3 text-2xs font-bold uppercase tracking-wider text-ink/55">
-              Sınav bilgin
-            </p>
-            <ExamProfileFields value={exam} onChange={setExam} />
-          </div>
+      <form onSubmit={handleRegister} onChange={() => setError('')}>
+        {examStep ? (
+          <ExamProfileFields value={exam} onChange={setExam} />
+        ) : (
+          <>
+            <fieldset className="access-role" data-role={role}>
+              <legend className="sr-only">Hesap türü</legend>
+              {[
+                { value: 'student', label: 'Öğrenci' },
+                { value: 'parent', label: 'Veli' },
+              ].map(option => (
+                <label key={option.value}>
+                  <input
+                    type="radio"
+                    name="role"
+                    value={option.value}
+                    checked={role === option.value}
+                    onChange={event => setRole(event.target.value)}
+                    className="sr-only"
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </fieldset>
+            <Field label="Ad soyad">
+              {({ id }) => (
+                <Input
+                  id={id}
+                  type="text"
+                  required
+                  icon={User}
+                  placeholder="Adın ve soyadın"
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={event => setFullName(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field label="E-posta">
+              {({ id }) => (
+                <Input
+                  id={id}
+                  type="email"
+                  required
+                  icon={Mail}
+                  placeholder="ornek@eposta.com"
+                  autoComplete="email"
+                  value={email}
+                  onChange={event => setEmail(event.target.value)}
+                />
+              )}
+            </Field>
+            <PasswordField newPassword value={password} onChange={event => setPassword(event.target.value)} />
+            {role === 'parent' && (
+              <p className="access-help">
+                Kayıttan sonra öğrencinin profilinden alacağın kodu <strong>Öğrenci Doğrula</strong> alanına gir.
+                Öğrenci onayladığında bağlantı kurulur.
+              </p>
+            )}
+          </>
         )}
 
-        {/* Veli seçildiyse: öğrenci SEÇİLMEZ, sonraki adım anlatılır.
-            Buradan öğrenci seçtirmek, herkesin istediği çocuğun velisi
-            olabilmesi demekti. */}
-        {role === 'parent' && (
-          <div className="animate-slide-down rounded-card border border-line bg-surface-muted p-4">
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-aqua-500/10 text-aqua-600">
-                <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={2.1} aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-ink">Öğrenci bağlantısı sonraki adımda</p>
-                <p className="mt-1 text-xs leading-relaxed text-ink/65">
-                  Güvenlik gereği öğrenciyi buradan seçemezsiniz. Hesabınızı oluşturduktan sonra
-                  panelinizdeki <span className="font-semibold text-ink/80">Öğrenci Doğrula</span>{' '}
-                  alanına, öğrencinin kendi profilinden aldığı doğrulama kodunu gireceksiniz.
-                  Bağlantı, öğrenci onayladığında aktifleşir.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <Button type="submit" size="lg" fullWidth loading={loading} className="mt-2">
-          {loading ? 'Kayıt yapılıyor…' : 'Kayıt Ol'}
+        <Button type="submit" size="lg" fullWidth loading={loading} iconRight={ArrowRight}>
+          {loading ? 'Kaydın oluşturuluyor…' : nextStep ? 'Devam et' : 'Kayıt ol'}
         </Button>
       </form>
     </AuthLayout>

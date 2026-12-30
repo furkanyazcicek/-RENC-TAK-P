@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { hydrateAcademicQuestionMedia } from '../lib/learning/academicActivity/media'
 import { readAllRows } from '../lib/readAllRows'
-import { CalendarPlus, Clock, HelpCircle, Inbox, Radio, Settings2, TrendingUp, Users } from 'lucide-react'
+import { CalendarPlus, Clock, HelpCircle, Inbox, Radio, Settings2, TrendingUp, Users } from '../components/ui/ArtIcon.js'
 
 import StudentList from '../components/StudentList'
 import QuestionInbox from '../components/QuestionInbox'
@@ -189,18 +189,9 @@ export default function TeacherDashboard() {
   }, [questions, dailyLogs, students])
 
   const firstName = profile?.full_name?.split(' ')[0] ?? ''
-  const initials =
-    profile?.full_name
-      ?.split(' ')
-      .map((p) => p[0])
-      .slice(0, 2)
-      .join('')
-      .toLocaleUpperCase('tr-TR') || '?'
-
   return (
     <AppShell
       title="Öğretmen Paneli"
-      subtitle="Sınıfının genel görünümü"
       loading={loading}
       loadingLabel="Panel hazırlanıyor…"
       showPageIntro={false}
@@ -208,20 +199,12 @@ export default function TeacherDashboard() {
     >
       <DashboardHero
         asPageHeader
+        className="panel-welcome"
         eyebrow="Öğretmen Paneli"
-        title={firstName ? `Hoş geldin ${firstName}` : 'Hoş geldin'}
-        subtitle={
-          dataError
-            ? 'Çalışma ve soru özeti şu anda alınamıyor.'
-            : summary.pending > 0
-            ? `${summary.pending} soru yanıtını bekliyor.`
-            : 'Bekleyen soru yok — sınıf güncel.'
-        }
-        avatar={initials}
+        title={firstName ? `Hoş geldin, ${firstName}` : 'Hoş geldin'}
         highlights={[
-          { label: 'Öğrenci', value: students.length },
           { label: 'Sınıf çalışması', value: dataError ? '—' : formatMinutes(summary.classMinutes) },
-          { label: 'İsabet', value: !dataError && summary.classAccuracy != null ? `%${summary.classAccuracy}` : '—' },
+          { label: 'Doğruluk', value: !dataError && summary.classAccuracy != null ? `%${summary.classAccuracy}` : '—' },
         ]}
       />
 
@@ -236,7 +219,7 @@ export default function TeacherDashboard() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricTile label="Toplam Öğrenci" value={students.length} icon={Users} tone="brand" hint="listemde aktif" />
+        <MetricTile label="Toplam Öğrenci" value={students.length} icon={Users} tone="brand" />
         <MetricTile
           label="Bekleyen Soru"
           value={dataError ? '—' : summary.pending}
@@ -274,7 +257,6 @@ export default function TeacherDashboard() {
       {!dataError && summary.idle.length > 0 && (
         <Panel
           title="Son 7 gündür kayıt girmeyen öğrenciler"
-          description="Bir öğrenciye tıklayarak geçmişini inceleyebilirsin"
           icon={Clock}
           iconTone="#E11D48"
         >
@@ -290,7 +272,6 @@ export default function TeacherDashboard() {
 
       <PageSection
         title="Öğrencilerim"
-        description="Yalnızca seninle bağlantısı aktif olan öğrenciler burada görünür."
         stackAction
         action={
           <div className="flex flex-wrap gap-2">
@@ -326,7 +307,6 @@ export default function TeacherDashboard() {
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
         title="Öğrencileri Yönet"
-        description="Listenden çıkar veya yeni öğrenci davet et."
         maxWidth="max-w-2xl"
       >
         <InviteStudentsPanel onChanged={loadData} />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AudioLines, Pause, Play } from 'lucide-react'
+import { AudioLines, Pause, Play } from '../../ui/ArtIcon.js'
 import Prose from './Prose'
 import { registerAudioElement } from '../../../lib/lessonAudioBus'
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Loader2, Send } from 'lucide-react'
+import { Loader2, Send } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { supabase } from '../../lib/supabaseClient'
 import { Button, Textarea } from '../ui'

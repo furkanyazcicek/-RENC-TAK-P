@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from '../ui/ArtIcon.js'
 import { Button } from '../ui'
 
 const LABELS = {

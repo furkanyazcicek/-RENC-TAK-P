@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Clock, KeyRound, ShieldCheck, UserCheck } from 'lucide-react'
+import { ArrowRight, Clock, KeyRound, ShieldCheck, UserCheck } from '../ui/ArtIcon.js'
 
 import { formatCode, normalizeCode, previewParentCode, redeemParentCode } from '../../lib/parentLink'
 import { Alert, Badge, Button, Field, Input } from '../ui'
@@ -160,7 +160,6 @@ export default function ParentCodeRedeemPanel({ onLinked, compact = false }) {
   return (
     <Panel
       title="Öğrenci Doğrula"
-      description="Öğrencinizin size verdiği doğrulama kodunu girin"
       icon={ShieldCheck}
       iconTone="#0891B2"
       action={<Badge tone="aqua" size="sm">Güvenli eşleşme</Badge>}

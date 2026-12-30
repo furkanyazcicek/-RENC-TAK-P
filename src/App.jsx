@@ -27,78 +27,11 @@ const AICoach = lazy(() => import('./pages/AICoach'))
 const AISolve = lazy(() => import('./pages/AISolve'))
 const AISolveHistory = lazy(() => import('./pages/AISolveHistory'))
 const LessonReader = lazy(() => import('./components/lessons/LessonReader'))
-const LessonPreview = lazy(() => import('./pages/LessonPreview'))
 
 import { PageLoader } from './components/ui'
 import { StudentTheme } from './components/ui/studentTheme'
 
-/**
- * Padişah Geçiş Gösterisi ayrı bir pakete alındı: 36 padişahın verisi,
- * dönem haritaları ve sahne bileşenleri ana pakete girdiğinde bu sayfayı
- * hiç açmayan öğrenci de hepsini indiriyordu. Artık yalnızca adrese
- * girildiğinde yükleniyor.
- */
-const PadisahGecidi = lazy(() => import('./pages/PadisahGecidi'))
-
-/**
- * Kimya Atlası da ayrı pakete alındı: 118 elementin verisi, molekül yapı
- * veri tabanı ve etkileşimli görselleştiriciler ana pakete girmesin diye
- * yalnızca /kimya-atlasi adresine girildiğinde yükleniyor.
- */
-const KimyaAtlasi = lazy(() => import('./pages/KimyaAtlasi'))
-
-/**
- * Fizik Atlası da ayrı pakete alındı: 13 bölgenin simülasyonları, fizik
- * hesap motorları ve etkileşimli sahneler ana pakete girmesin diye
- * yalnızca /fizik-atlasi adresine girildiğinde yükleniyor. Bölge
- * modülleri de kendi içinde ayrıca bölünüyor.
- */
-const FizikAtlasi = lazy(() => import('./pages/FizikAtlasi'))
-
-/** Biyoloji Atlası ana uygulamadan ayrı, bölgeleri de kendi içinde parçalı yüklenir. */
-const BiyolojiAtlasi = lazy(() => import('./pages/BiyolojiAtlasi'))
-
-/** Coğrafya Atlası; harita laboratuvarlarını ana uygulama paketinden ayrı yükler. */
-const CografyaAtlasi = lazy(() => import('./pages/CografyaAtlasi'))
-
-/**
- * İngilizce Öğrenme Kütüphanesi — on üç ekranı, ders içeriği, kelime
- * havuzu ve seviye tespit madde bankası ana pakete girmesin diye ayrı
- * tembel pakette. İngilizce çalışmayan öğrenci bu kodu hiç indirmez.
- */
-const Ingilizce = lazy(() => import('./pages/Ingilizce'))
-
-/**
- * Almanca Öğrenme Kütüphanesi — İngilizce bölümüyle AYNI motoru kullanır
- * ama kendi içeriği, kendi seslendirmesi ve kendi ilerleme kaydı vardır.
- * O yüzden ayrı bir tembel pakettir: Almanca çalışmayan öğrenci Almanca
- * derslerini, kelime havuzunu ve madde bankasını hiç indirmez.
- */
-const Almanca = lazy(() => import('./pages/Almanca'))
-
-/**
- * Fransızca Öğrenme Kütüphanesi — İngilizce ve Almanca bölümleriyle AYNI
- * motoru kullanır ama kendi içeriği, kendi seslendirmesi ve kendi ilerleme
- * kaydı vardır. O yüzden ayrı bir tembel pakettir: Fransızca çalışmayan
- * öğrenci bu kodu hiç indirmez.
- */
-const Fransizca = lazy(() => import('./pages/Fransizca'))
-
-/**
- * İspanyolca Öğrenme Kütüphanesi — İngilizce, Almanca ve Fransızca
- * bölümleriyle AYNI motoru kullanır ama kendi içeriği, kendi seslendirmesi
- * ve kendi ilerleme kaydı vardır. O yüzden ayrı bir tembel pakettir:
- * İspanyolca çalışmayan öğrenci bu kodu hiç indirmez.
- */
-const Ispanyolca = lazy(() => import('./pages/Ispanyolca'))
-
-/** Geometri Pilot Testi */
-const GeometriPilot = lazy(() => import('./pages/GeometriPilot'))
-
-/** Sosyal içerik üretimi için giriş gerektirmeyen, 9:16 fizik Reels önizlemesi. */
-const ReelsSabitIvmeliAtis = lazy(() => import('./pages/ReelsSabitIvmeliAtis'))
-const ReelsSabitIvmeliHareket = lazy(() => import('./pages/ReelsSabitIvmeliHareket'))
-const ReelsDrkocUygulamaTanitim = lazy(() => import('./pages/ReelsDrkocUygulamaTanitim'))
+const ReelsDrkocUygulamaTanitim = import.meta.env.DEV && lazy(() => import('./pages/ReelsDrkocUygulamaTanitim'))
 
 /**
  * Canlı Ders Stüdyosu ayrı pakete alındı: tahta motoru, canlı bağlantı
@@ -114,8 +47,6 @@ const LessonStudio = lazy(() => import('./pages/liveLesson/LessonStudio'))
 const LessonSummaryPage = lazy(() => import('./pages/liveLesson/LessonSummaryPage'))
 const TeacherInvitePage = lazy(() => import('./pages/liveLesson/TeacherInvitePage'))
 
-/** Yerel soru bankasını dosyalardan salt okunur incelemek için editör ekranı. */
-const QuestionBankReview = lazy(() => import('./pages/QuestionBankReview'))
 
 /** Kişisel defter yalnız açıldığında yüklenir. */
 const PrivateLessons = lazy(() => import('./pages/PrivateLessons'))
@@ -131,13 +62,11 @@ const QuestionLibrary = lazy(() => import('./pages/QuestionLibrary'))
 const TopicTestSolve = lazy(() => import('./pages/TopicTestSolve'))
 const TopicTestResult = lazy(() => import('./pages/TopicTestResult'))
 
-/** Giriş gerektirmeyen, yalnız sentetik verilerle çalışan ürün deneyimi. */
+/** Öğretmenlerin örnek öğrenci verileriyle inceleyebildiği ürün deneyimi. */
 const ExperienceRoutes = lazy(() => import('./pages/experience/ExperienceRoutes'))
 const CommunityLivePage = lazy(() => import('./pages/community/CommunityLivePage'))
 const CommunityDesignPreview = import.meta.env.DEV ? lazy(() => import('./pages/community/CommunityDesignPreview')) : null
 
-/** Tarih haritası ve MapLibre motoru da yalnız atlas açıldığında indirilir. */
-const TarihAtlasi = lazy(() => import('./pages/TarihAtlasi'))
 
 /** Route geçişlerinde gösterilen tam sayfa yükleyici (tasarım sisteminden). */
 function FullPageLoader() {
@@ -235,56 +164,12 @@ export default function App() {
           koyulamaz. Google Play ve App Store inceleme ekipleri bu adrese
           hesapsız bakıyor ve erişemezlerse başvuru reddediliyor. */}
       <Route path="/gizlilik" element={<PrivacyPolicy />} />
-      <Route path="/ders-notu-onizleme" element={<LessonPreview />} />
-      <Route
-        path="/soru-bankasi-onizleme"
-        element={
-          import.meta.env.DEV
-            ? <Suspense fallback={<FullPageLoader />}><QuestionBankReview /></Suspense>
-            : <Navigate to="/" replace />
-        }
-      />
-      <Route
-        path="/sosyal/reels/sabit-ivmeli-atis"
-        element={<Suspense fallback={<FullPageLoader />}><ReelsSabitIvmeliAtis /></Suspense>}
-      />
-      <Route
-        path="/sosyal/reels/sabit-ivmeli-hareket"
-        element={<Suspense fallback={<FullPageLoader />}><ReelsSabitIvmeliHareket /></Suspense>}
-      />
-      <Route
-        path="/sosyal/reels/drkoc-uygulama-tanitimi"
-        element={<Suspense fallback={<FullPageLoader />}><ReelsDrkocUygulamaTanitim /></Suspense>}
-      />
-      <Route
-        path="/tarih-atlasi"
-        element={<Suspense fallback={<FullPageLoader />}><TarihAtlasi /></Suspense>}
-      />
-      <Route
-        path="/geometri-pilot"
-        element={<Suspense fallback={<FullPageLoader />}><GeometriPilot /></Suspense>}
-      />
-      <Route
-        path="/kimya-atlasi"
-        element={<Suspense fallback={<FullPageLoader />}><KimyaAtlasi /></Suspense>}
-      />
-      <Route
-        path="/fizik-atlasi"
-        element={<Suspense fallback={<FullPageLoader />}><FizikAtlasi /></Suspense>}
-      />
-      <Route
-        path="/biyoloji-atlasi"
-        element={<Suspense fallback={<FullPageLoader />}><BiyolojiAtlasi /></Suspense>}
-      />
-      <Route
-        path="/cografya-atlasi"
-        element={<Suspense fallback={<FullPageLoader />}><CografyaAtlasi /></Suspense>}
-      />
-      <Route
-        path="/osmanli-padisahlari"
-        element={<Suspense fallback={<FullPageLoader />}><PadisahGecidi /></Suspense>}
-      />
-      
+      {ReelsDrkocUygulamaTanitim && (
+        <Route
+          path="/sosyal/reels/drkoc-uygulama-tanitimi"
+          element={<Suspense fallback={<FullPageLoader />}><ReelsDrkocUygulamaTanitim /></Suspense>}
+        />
+      )}
       <Route
         path="/veli"
         element={
@@ -479,7 +364,7 @@ export default function App() {
       <Route
         path="/sorular"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allow="teacher">
             <Questions />
           </ProtectedRoute>
         }
@@ -497,46 +382,6 @@ export default function App() {
         element={
           <ProtectedRoute>
             <LibraryGateway />
-          </ProtectedRoute>
-        }
-      />
-      {/* İngilizce Öğrenme Kütüphanesi — bölümün kendi iç yönlendirmesi
-          var (bkz. pages/Ingilizce.jsx), bu yüzden `/*` ile devredilir. */}
-      <Route
-        path="/ingilizce/*"
-        element={
-          <ProtectedRoute>
-            <Suspense fallback={<FullPageLoader />}><Ingilizce /></Suspense>
-          </ProtectedRoute>
-        }
-      />
-      {/* Almanca Öğrenme Kütüphanesi — bölümün kendi iç yönlendirmesi
-          var (bkz. pages/Almanca.jsx), bu yüzden `/*` ile devredilir. */}
-      <Route
-        path="/almanca/*"
-        element={
-          <ProtectedRoute>
-            <Suspense fallback={<FullPageLoader />}><Almanca /></Suspense>
-          </ProtectedRoute>
-        }
-      />
-      {/* Fransızca Öğrenme Kütüphanesi — bölümün kendi iç yönlendirmesi
-          var (bkz. pages/Fransizca.jsx), bu yüzden `/*` ile devredilir. */}
-      <Route
-        path="/fransizca/*"
-        element={
-          <ProtectedRoute>
-            <Suspense fallback={<FullPageLoader />}><Fransizca /></Suspense>
-          </ProtectedRoute>
-        }
-      />
-      {/* İspanyolca Öğrenme Kütüphanesi — bölümün kendi iç yönlendirmesi
-          var (bkz. pages/Ispanyolca.jsx), bu yüzden `/*` ile devredilir. */}
-      <Route
-        path="/ispanyolca/*"
-        element={
-          <ProtectedRoute>
-            <Suspense fallback={<FullPageLoader />}><Ispanyolca /></Suspense>
           </ProtectedRoute>
         }
       />

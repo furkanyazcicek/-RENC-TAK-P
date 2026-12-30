@@ -73,11 +73,6 @@ export default function StudyTimeChart({ logs, range = 'week', onBarClick, selec
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-      {canOpenDay && (
-        <p className="text-xs text-ink/50 text-center mt-1">
-          Detayları görmek için bir sütuna tıkla
-        </p>
-      )}
     </>
   )
 }

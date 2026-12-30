@@ -1,86 +1,82 @@
-import { BookOpenCheck, CalendarRange } from 'lucide-react'
+import { ArrowUpRight, Award, BookOpen, Briefcase, ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react'
 import { GRADE_COLLECTIONS } from '../../data/highSchoolCurriculum'
+import { slugifyLibraryValue } from '../../lib/libraryRoutes'
+import '../../styles/library.css'
 
-function CategoryCard({ title, hint, meta, Icon, tone, onClick }) {
-  const accent = tone === 'accent'
+const exams = [
+  { key: 'LGS', Icon: GraduationCap },
+  { key: 'TYT', Icon: BookOpen },
+  { key: 'AYT', Icon: Award },
+  { key: 'KPSS', Icon: Briefcase },
+]
+
+const subjectImages = new Set([
+  'matematik', 'turkce', 'geometri', 'fizik', 'kimya', 'biyoloji', 'cografya', 'tarih', 'ingilizce',
+])
+
+export function LibraryHeading({ items, children }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="card-interactive focus-ring group flex min-h-44 min-w-0 flex-col p-5 text-left"
-    >
-      <span
-        className={
-          accent
-            ? 'mb-4 grid h-11 w-11 place-items-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-white'
-            : 'mb-4 grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-500 group-hover:text-white'
-        }
-      >
-        <Icon className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <span className="font-display font-bold leading-6 text-ink">{title}</span>
-      <span className="mt-1 text-xs leading-5 text-ink/55">{hint}</span>
-      <span className="mt-auto pt-4 text-2xs font-semibold text-ink/55">{meta}</span>
+    <header className="library-title">
+      <nav aria-label="Kütüphane yolu">
+        {items.slice(0, -1).map(({ label, onClick }, index) => (
+          <span key={index}>
+            {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
+            <button className="focus-ring" type="button" onClick={onClick}>
+              {index === 0 && <ChevronLeft size={16} aria-hidden="true" />}
+              {label}
+            </button>
+          </span>
+        ))}
+      </nav>
+      <h1>{items.at(-1).label}</h1>
+      {children}
+    </header>
+  )
+}
+
+export function SubjectChoice({ subject, onSelect, children }) {
+  const slug = slugifyLibraryValue(subject.name)
+  const art = subjectImages.has(slug) ? slug : 'genel'
+  return (
+    <button className="library-subject focus-ring" type="button" onClick={() => onSelect(subject)}>
+      <img alt="" src={`/images/deniz/${art}.webp`} width="56" height="56" />
+      <span><strong>{subject.name}</strong><small>{children}</small></span>
+      <ChevronRight size={18} aria-hidden="true" />
     </button>
   )
 }
 
-export default function LibraryCategorySelector({ examTypes, statsForKey, onSelect, tone = 'brand' }) {
+function CollectionSize({ stats }) {
+  const { subjects, topics, items } = stats
+  return <small>{subjects} ders · {topics} konu{items > 0 && ` · ${items} içerik`}</small>
+}
+
+export default function LibraryCategorySelector({ statsForKey, onSelect }) {
   return (
-    <div className="space-y-8">
-      <section aria-labelledby={`exam-libraries-${tone}`}>
-        <div className="mb-3 flex items-center gap-2">
-          <BookOpenCheck className={tone === 'accent' ? 'h-5 w-5 text-accent' : 'h-5 w-5 text-brand-600'} aria-hidden="true" />
-          <div>
-            <h2 id={`exam-libraries-${tone}`} className="font-display text-lg font-bold text-ink">Sınava hazırlanıyorum</h2>
-            <p className="text-xs leading-5 text-ink/55">Sınav türüne göre ders ve konular</p>
-          </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {examTypes.map(({ key, label = key, hint, icon: Icon }) => {
-            const stats = statsForKey(key)
-            return (
-              <CategoryCard
-                key={key}
-                title={label}
-                hint={hint}
-                meta={`${stats.subjects} ders · ${stats.topics} konu${stats.items ? ` · ${stats.items} içerik` : ''}`}
-                Icon={Icon}
-                tone={tone}
-                onClick={() => onSelect(key)}
-              />
-            )
-          })}
+    <div className="library-categories">
+      <section aria-labelledby="library-exams">
+        <h2 id="library-exams">Sınavlar</h2>
+        <div className="library-exams">
+          {exams.map(({ key, Icon }) => (
+            <button key={key} type="button" className="focus-ring" onClick={() => onSelect(key)}>
+              <span><Icon size={23} aria-hidden="true" /><strong>{key}</strong><ArrowUpRight size={20} aria-hidden="true" /></span>
+              {statsForKey && <CollectionSize stats={statsForKey(key)} />}
+            </button>
+          ))}
         </div>
       </section>
-
-      <section aria-labelledby={`grade-libraries-${tone}`}>
-        <div className="mb-3 flex items-center gap-2">
-          <CalendarRange className={tone === 'accent' ? 'h-5 w-5 text-accent' : 'h-5 w-5 text-brand-600'} aria-hidden="true" />
-          <div>
-            <h2 id={`grade-libraries-${tone}`} className="font-display text-lg font-bold text-ink">Sınıf derslerime çalışıyorum</h2>
-            <p className="text-xs leading-5 text-ink/55">9–12. sınıf MEB programına göre</p>
-          </div>
+      <section aria-labelledby="library-grades">
+        <h2 id="library-grades">Lise dersleri</h2>
+        <div className="library-grades">
+          {GRADE_COLLECTIONS.map(({ key, label }) => (
+            <button key={key} type="button" className="focus-ring" onClick={() => onSelect(key)}>
+              <strong>{label}</strong>
+              {statsForKey && <CollectionSize stats={statsForKey(key)} />}
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          ))}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {GRADE_COLLECTIONS.map((collection) => {
-            const stats = statsForKey(collection.key)
-            return (
-              <CategoryCard
-                key={collection.key}
-                title={collection.label}
-                hint="Ders, ünite ve tema başlıkları"
-                meta={`${stats.subjects} ders · ${stats.topics} konu${stats.items ? ` · ${stats.items} içerik` : ''}`}
-                Icon={CalendarRange}
-                tone={tone}
-                onClick={() => onSelect(collection.key)}
-              />
-            )
-          })}
-        </div>
-        <p className="mt-3 text-2xs leading-5 text-ink/45">
-          Kaynak: MEB Türkiye Yüzyılı Maarif Modeli · 2026 resmî öğretim programları
-        </p>
+        <p>MEB Türkiye Yüzyılı Maarif Modeli · 2026 öğretim programları</p>
       </section>
     </div>
   )

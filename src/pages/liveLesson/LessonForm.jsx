@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CalendarPlus, Lock, Save, Trash2, TriangleAlert } from 'lucide-react'
+import { CalendarPlus, Lock, Save, Trash2, TriangleAlert } from '../../components/ui/ArtIcon.js'
 import {
   Alert,
   AppShell,
@@ -246,7 +246,7 @@ export default function LessonForm() {
 
   if (schemaMissing) {
     return (
-      <AppShell title="Ders Planla" subtitle="Canlı ders">
+      <AppShell title="Ders Planla">
         <SchemaMissingNotice />
       </AppShell>
     )
@@ -257,7 +257,6 @@ export default function LessonForm() {
   return (
     <AppShell
       title={editing ? 'Dersi Düzenle' : 'Ders Planla'}
-      subtitle={editing ? 'Planlanmış canlı ders' : 'Yeni birebir canlı ders'}
       width="narrow"
       loading={loading}
       loadingLabel="Form hazırlanıyor…"
@@ -298,7 +297,7 @@ export default function LessonForm() {
               )}
             </Field>
 
-            <Field label="Ders başlığı" required hint="Öğrencinin takviminde bu yazacak.">
+            <Field label="Ders başlığı" required>
               {({ id }) => (
                 <Input
                   id={id}
@@ -414,7 +413,7 @@ export default function LessonForm() {
               )}
             </Field>
 
-            <Field label="Ders gündemi" hint="Derste sırayla ne yapacağın.">
+            <Field label="Ders gündemi">
               {({ id, describedBy }) => (
                 <Textarea
                   id={id}
@@ -474,7 +473,6 @@ export default function LessonForm() {
       {editing && session && (
         <PageSection
           title="Ders materyalleri"
-          description="Derse önceden eklediklerin stüdyoda hazır bekler."
         >
           <Card>
             <CardBody>

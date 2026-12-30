@@ -156,7 +156,7 @@ Aşağıdaki dosyaların tamamını oku:
 
 Alt klasörde başka bir `AGENTS.md` varsa onu da tamamen oku.
 
-Bu faz zorunlu kullanıcı arayüzü değişiklikleri içerir. UI koduna başlamadan `.codex/skills/drkoc-ui-designer/SKILL.md` dosyasını tamamen oku ve uygula. Atlas ekranı ya da atlas aktarım deneyimine dokunmadan sonra `.codex/skills/drkoc-atlas-designer/SKILL.md` dosyasını da tamamen oku ve uygula. Beceri kullanımı, veri güvenliği ve kapsam sınırını genişletmez.
+Bu faz zorunlu kullanıcı arayüzü değişiklikleri içerir. Atlas ekranını ya da atlas aktarım deneyimini değiştirmeden önce `.codex/skills/drkoc-atlas-designer/SKILL.md` dosyasını tamamen oku ve uygula. Beceri kullanımı, veri güvenliği ve kapsam sınırını genişletmez.
 
 ## Ön koşul doğrulaması
 

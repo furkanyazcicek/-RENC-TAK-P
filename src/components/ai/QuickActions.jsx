@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from '../ui/ArtIcon.js'
 import { QUICK_PROMPTS } from '../../lib/aiCoach'
 import { cn } from '../../lib/cn'
 

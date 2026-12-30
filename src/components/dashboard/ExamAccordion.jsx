@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, FileText, Trash2 } from 'lucide-react'
+import { ChevronDown, FileText, Trash2 } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { colorForKey } from '../../lib/chartTheme'
 import { EmptyState, IconButton } from '../ui'
@@ -20,7 +20,6 @@ export default function ExamAccordion({
   rows = [],
   onDelete,
   emptyTitle = 'Henüz deneme sonucu yok',
-  emptyDescription = 'Deneme sonuçları girildiğinde net gelişimi ve ders bazlı dökümü burada görünecek.',
   emptyAction,
   className,
 }) {
@@ -31,7 +30,6 @@ export default function ExamAccordion({
       <EmptyState
         icon={FileText}
         title={emptyTitle}
-        description={emptyDescription}
         action={emptyAction}
         compact
       />

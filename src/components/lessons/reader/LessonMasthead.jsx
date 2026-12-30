@@ -1,4 +1,4 @@
-import { AudioLines } from 'lucide-react'
+import { AudioLines } from '../../ui/ArtIcon.js'
 import { Inline } from './Prose'
 
 /**

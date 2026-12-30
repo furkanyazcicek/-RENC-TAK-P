@@ -1,3 +1,4 @@
+import { useColorMode } from '../hooks/useColorMode'
 import { useStudentTheme } from '../components/ui/studentTheme'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -34,6 +35,8 @@ export default function Defterim({ preview = false }) {
  */
 function NotebookWorkspace({ owner, preview, homePath }) {
   const studentTheme = useStudentTheme()
+  // Defter, öğrenci panelinin dışında tam ekran açılır. Menü ve çekmeceler de aynı temayı izler.
+  useColorMode(studentTheme || preview)
   const { defterId } = useParams(), navigate = useNavigate()
   const root = preview ? '/defterim-onizleme' : '/defterim'
   const [docs, setDocs] = useState([]), [folders, setFolders] = useState([])
@@ -127,7 +130,7 @@ function NotebookWorkspace({ owner, preview, homePath }) {
     catch { setError('Klasör kaydedilemedi. Yeniden dene.'); return false }
   }, [])
 
-  /** Klasör silinir, içindeki notlar silinmez: "Dosyalanmamış"a düşer. */
+  /** Klasör silinir, içindeki notlar silinmez: "Klasörsüz"a düşer. */
   const deleteFolder = useCallback(async id => {
     const tombs = deleteFolderRecords(folderRepoRef.current.list(), id)
     const ids = new Set(tombs.map(f => f.id))
@@ -179,7 +182,7 @@ function NotebookWorkspace({ owner, preview, homePath }) {
 
   const doc = docs.find(x => x.id === defterId)
   const banners = <>
-    {preview && <div className="defter-preview-label">Yerel önizleme · Deneme notları gerçek hesaba gönderilmez.</div>}
+    {preview && <div className="defter-preview-label">Önizleme · Notların yalnızca bu tarayıcıda saklanır.</div>}
     {notice && <div className="defter-message" role="status"><span>{notice}</span><IconButton icon={X} label="Bildirimi kapat" size="lg" onClick={() => setNotice('')}/></div>}
     {busy && <div className="defter-message" role="status">{busy}</div>}
     {error && <div className="defter-message defter-message-error" role="alert"><span>{error}</span>

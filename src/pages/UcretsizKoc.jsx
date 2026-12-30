@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, BookOpen, ClipboardList, RefreshCw, Target } from 'lucide-react'
+import { ArrowRight, BookOpen, ClipboardList, RefreshCw, Target } from '../components/ui/ArtIcon.js'
 
 import { AppShell, Button, Spinner } from '../components/ui'
 import { getFreeGuide } from '../lib/aiCoach'
@@ -76,7 +76,7 @@ export default function UcretsizKoc() {
   }
 
   return (
-    <AppShell title="AI Koç" subtitle="Ücretsiz çalışma rehberi">
+    <AppShell title="AI Koç">
       <div className="mx-auto max-w-5xl pb-8">
         <div className="mb-7 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
           <p className="max-w-2xl text-sm leading-relaxed text-ink/70">

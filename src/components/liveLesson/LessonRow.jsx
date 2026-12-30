@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ChevronRight, DoorOpen, Pencil, Video } from 'lucide-react'
+import { ChevronRight, DoorOpen, Pencil, Video } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Avatar, Button } from '../ui'
 import LessonStatusBadge from './LessonStatusBadge'

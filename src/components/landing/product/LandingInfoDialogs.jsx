@@ -1,4 +1,4 @@
-import { BarChart3, GraduationCap, Mail, MapPin, MessageCircle, Phone, Stethoscope } from 'lucide-react'
+import { BarChart3, GraduationCap, Mail, MapPin, MessageCircle, Phone, Stethoscope } from '../../ui/ArtIcon.js'
 import { Button, Modal } from '../../ui'
 
 const CREDENTIALS = [
@@ -14,7 +14,6 @@ export default function LandingInfoDialogs({ activeDialog, onClose }) {
         open={activeDialog === 'about'}
         onClose={onClose}
         title="Hakkımda"
-        description="Dr. Koç’un arkasındaki yaklaşım"
         maxWidth="max-w-2xl"
         footer={<Button variant="secondary" onClick={onClose}>Kapat</Button>}
       >
@@ -51,7 +50,6 @@ export default function LandingInfoDialogs({ activeDialog, onClose }) {
         open={activeDialog === 'contact'}
         onClose={onClose}
         title="İletişim"
-        description="Koçluk ve özel dersler hakkında detaylı bilgi için lütfen iletişime geçiniz."
         maxWidth="max-w-xl"
       >
         <div className="grid gap-3">

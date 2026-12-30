@@ -17,7 +17,7 @@ import {
   Radio,
   UserX,
   XCircle,
-} from 'lucide-react'
+} from '../../components/ui/ArtIcon.js'
 
 export const LESSON_STATUS = {
   scheduled: {

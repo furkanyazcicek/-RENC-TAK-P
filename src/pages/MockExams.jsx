@@ -6,7 +6,7 @@ import {
   Plus,
   Target,
   TrendingUp,
-} from 'lucide-react'
+} from '../components/ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import useAcademicActivity from '../hooks/useAcademicActivity'
@@ -137,7 +137,6 @@ export default function MockExams() {
   return (
     <AppShell
       title="Denemeler"
-      subtitle="Genel ve branş denemelerinin net dökümü"
       loading={loading}
       loadingLabel="Denemelerin yükleniyor…"
       showPageIntro={false}
@@ -152,11 +151,6 @@ export default function MockExams() {
         asPageHeader
         eyebrow="Denemeler"
         title={firstName ? `${firstName}, deneme tablon` : 'Deneme tablon'}
-        subtitle={
-          stats.count
-            ? `${stats.count} genel deneme, ${branchExams.length} branş denemesi kayıtlı`
-            : 'İlk deneme sonucunu girdiğinde gelişim çizgin burada oluşmaya başlar'
-        }
         badge={stats.lastExam?.exam_type ? { label: stats.lastExam.exam_type, tone: 'amber' } : null}
         highlights={
           stats.count
@@ -191,7 +185,6 @@ export default function MockExams() {
         <MetricTile
           label="En İyi Net"
           value={stats.bestNet != null ? formatNumber(stats.bestNet) : '—'}
-          hint="şimdiye kadarki zirven"
           icon={Award}
           tone="accent"
         />
@@ -206,11 +199,6 @@ export default function MockExams() {
 
       <Panel
         title="Net Gelişimi"
-        description={
-          typeFilter === EXAM_TYPE_ALL
-            ? 'Tüm denemelerin toplam neti, tarih sırasıyla'
-            : `${typeFilter} denemelerinin toplam neti, tarih sırasıyla`
-        }
         icon={TrendingUp}
         action={
           examTypes.length > 1 ? (
@@ -232,7 +220,6 @@ export default function MockExams() {
       {subjectPerformance.length > 0 && (
         <Panel
           title="Ders Bazlı Ortalama Net"
-          description="Her dersin ortalama neti, o derste sorulan ortalama soru sayısına oranlanarak karşılaştırılabilir hâle getirildi"
           icon={Target}
           footnote="Yüzde, doğru/yanlış sayımı değil net oranıdır: ortalama net ÷ ortalama soru sayısı."
         >
@@ -242,7 +229,6 @@ export default function MockExams() {
 
       <Panel
         title="Deneme Kayıtları"
-        description="Bir satıra dokun, o denemenin ders bazlı net dökümü açılsın"
         icon={ListChecks}
         padding={false}
         action={
@@ -266,7 +252,6 @@ export default function MockExams() {
                   ? 'Henüz deneme sonucu yok'
                   : `${typeFilter} türünde deneme yok`
               }
-              emptyDescription="Deneme sonucunu girdiğinde net gelişimi, ders dökümü ve karşılaştırmalar otomatik oluşur."
               emptyAction={
                 <Button icon={Plus} onClick={() => setMockModalOpen(true)}>
                   Deneme Ekle
@@ -304,7 +289,6 @@ export default function MockExams() {
         open={mockModalOpen}
         onClose={() => setMockModalOpen(false)}
         title="Yeni Deneme Sonucu"
-        description="Ders satırlarını doldurdukça toplam net aşağıda güncellenir."
         maxWidth="max-w-2xl"
       >
         <MockExamForm
@@ -319,7 +303,6 @@ export default function MockExams() {
         open={branchModalOpen}
         onClose={() => setBranchModalOpen(false)}
         title="Branş Denemesi Ekle"
-        description="Tek bir dersten çözdüğün denemeyi kaydet."
         maxWidth="max-w-2xl"
       >
         <AddExamForm

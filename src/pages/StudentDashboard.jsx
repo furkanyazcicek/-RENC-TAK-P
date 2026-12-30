@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
-import { hydrateAcademicQuestionMedia } from '../lib/learning/academicActivity/media'
 import { useAuth } from '../context/AuthContext'
-import { ClipboardList, Percent, AlertTriangle, HelpCircle, Clock } from 'lucide-react'
+import { ClipboardList, Percent, AlertTriangle, Clock } from '../components/ui/ArtIcon.js'
 import Navbar from '../components/Navbar'
 import StatCard from '../components/StatCard'
 import TrendLineChart from '../components/TrendLineChart'
@@ -11,8 +10,6 @@ import TopicHierarchyAccordion from '../components/TopicHierarchyAccordion'
 import BranchExamNetChart from '../components/BranchExamNetChart'
 import { formatBranchExamResult } from '../lib/examHelpers'
 import Modal from '../components/Modal'
-import QuestionForm from '../components/QuestionForm'
-import MyQuestionsList from '../components/MyQuestionsList'
 import DailyLogForm from '../components/DailyLogForm'
 import DailyLogsList from '../components/DailyLogsList'
 import {
@@ -27,7 +24,6 @@ export default function StudentDashboard() {
   const { user, profile } = useAuth()
   const [exams, setExams] = useState([]) // branş denemeleri (eski `exams` tablosu, konu/puan)
   const [mockExams, setMockExams] = useState([]) // genel denemeler (LGS/TYT/AYT/KPSS)
-  const [questions, setQuestions] = useState([])
   const [dailyLogs, setDailyLogs] = useState([])
   const [librarySubjects, setLibrarySubjects] = useState([]) // müfredat dersleri (LGS/TYT/AYT/KPSS)
   const [libraryTopics, setLibraryTopics] = useState([]) // müfredat konuları
@@ -42,21 +38,19 @@ export default function StudentDashboard() {
 
   const loadData = useCallback(async () => {
     if (!user) return
-    const [examsRes, mockExamsRes, questionsRes, dailyLogsRes, librarySubjectsRes, libraryTopicsRes] = await Promise.all([
+    const [examsRes, mockExamsRes, dailyLogsRes, librarySubjectsRes, libraryTopicsRes] = await Promise.all([
       supabase.from('exams').select('*').eq('student_id', user.id).order('created_at', { ascending: false }),
       supabase
         .from('mock_exams')
         .select('*, mock_exam_subjects(*)')
         .eq('student_id', user.id)
         .order('exam_date', { ascending: false }),
-      supabase.from('questions').select('*').eq('student_id', user.id).order('created_at', { ascending: false }),
       supabase.from('daily_logs').select('*').eq('student_id', user.id).order('study_date', { ascending: false }),
       supabase.from('library_subjects').select('*'),
       supabase.from('library_topics').select('*'),
     ])
     setExams(examsRes.data ?? [])
     setMockExams(mockExamsRes.data ?? [])
-    setQuestions(await hydrateAcademicQuestionMedia(questionsRes.data ?? []))
     setDailyLogs(dailyLogsRes.data ?? [])
     setLibrarySubjects(librarySubjectsRes.data ?? [])
     setLibraryTopics(libraryTopicsRes.data ?? [])
@@ -128,7 +122,7 @@ export default function StudentDashboard() {
 
   return (
     <div className="min-h-screen bg-paper">
-      <Navbar title={`Merhaba, ${profile?.full_name?.split(' ')[0] ?? ''} 👋`} subtitle="İşte genel durumun" />
+      <Navbar title={`Merhaba, ${profile?.full_name?.split(' ')[0] ?? ''} 👋`}  />
       <main className="mx-auto max-w-6xl px-4 sm:px-6 py-6 flex flex-col gap-6">
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <button onClick={() => setExamsModalOpen(true)} className="focus-ring text-left">
@@ -148,7 +142,6 @@ export default function StudentDashboard() {
             icon={Percent}
           />
           <StatCard label="En Zayıf Konu" value={weakestTopic} accent="warn" icon={AlertTriangle} />
-          <StatCard label="Bekleyen Sorular" value={questions.filter((q) => q.status !== 'Çözüldü').length} accent="accent" icon={HelpCircle} />
           <StatCard label="Bu Hafta Çalışma" value={`${weeklyMinutes} dk`} accent="brand" icon={Clock} />
         </div>
 
@@ -175,21 +168,11 @@ export default function StudentDashboard() {
               onTopicChange={setTrendTopic}
             />
           </div>
-          <p className="text-xs text-ink/55 -mt-1 mb-2">
-            {trendTopic
-              ? `${trendSubject} — ${trendTopic} konusundaki net bazlı gelişim`
-              : trendSubject
-                ? `${trendSubject} dersindeki net bazlı gelişim`
-                : 'Tüm derslerin genel net bazlı gelişimi'}
-          </p>
           <TrendLineChart data={trendData} />
         </div>
 
         <div className="rounded-xl2 bg-white shadow-card border border-line p-5">
           <h3 className="font-display font-bold text-lg text-ink mb-2">Branş Denemesi Net Grafiği</h3>
-          <p className="text-xs text-ink/55 -mt-1 mb-2">
-            Seçtiğin derse ait branş denemelerinin tarih bazlı net gelişimi.
-          </p>
           <BranchExamNetChart exams={exams} />
         </div>
 
@@ -201,10 +184,6 @@ export default function StudentDashboard() {
           </div>
         </section>
 
-        <div className="grid lg:grid-cols-2 gap-6 items-start">
-          <QuestionForm onSubmitted={loadData} />
-          <MyQuestionsList questions={questions} />
-        </div>
       </main>
 
       <Modal open={examsModalOpen} onClose={() => setExamsModalOpen(false)} title="Tüm Denemeler">

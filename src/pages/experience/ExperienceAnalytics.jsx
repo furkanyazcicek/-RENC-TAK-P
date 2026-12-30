@@ -1,5 +1,5 @@
-import { BarChart3, Bot, CircleAlert, Target, TrendingUp } from 'lucide-react'
-import { DashboardHero, ExamAccordion, Panel, SubjectBars } from '../../components/dashboard'
+import { CircleAlert } from '../../components/ui/ArtIcon.js'
+import { ExamAccordion, Panel, SubjectBars } from '../../components/dashboard'
 import { Badge, SoftIcon } from '../../components/ui'
 import {
   EXPERIENCE_AI_SOLVES,
@@ -12,35 +12,35 @@ import { MonthlyProgress } from './ExperienceDashboard'
 export default function ExperienceAnalytics() {
   return (
     <>
-      <DashboardHero
-        asPageHeader
-        eyebrow="Öğrenme Analizi"
-        title="Beş ayda 19,25 netlik gelişim"
-        badge={{ label: 'Mayıs—Eylül 2026', tone: 'glass' }}
-        highlights={[
-          { label: 'son TYT neti', value: '72,5' },
-          { label: 'net artışı', value: '+19,25' },
-          { label: 'güncel isabet', value: '%76' },
-        ]}
-      />
+      <div className="try-heading">
+        <div>
+          <p>TYT · Mayıs – Eylül 2026</p>
+          <h1>Öğrenme analizi</h1>
+        </div>
+        <dl className="try-highlights">
+          <div><dt>Son net</dt><dd>72,5</dd></div>
+          <div><dt>Net artışı</dt><dd>+19,25</dd></div>
+          <div><dt>Doğruluk</dt><dd>%76</dd></div>
+        </dl>
+      </div>
 
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(18rem,.85fr)]">
-        <Panel title="Soru ve doğruluk eğrisi" description="Aylık soru sayısı ile isabet oranı birlikte" icon={TrendingUp} iconTone="#7667A8">
+        <Panel title="Aylık ilerleme">
           <MonthlyProgress />
         </Panel>
-        <Panel title="Ders bazlı isabet" description="Beş aylık toplam çözüm üzerinden" icon={Target} iconTone="#438F91">
-          <SubjectBars data={EXPERIENCE_SUBJECTS} />
+        <Panel title="Derslere göre doğruluk">
+          <SubjectBars data={EXPERIENCE_SUBJECTS} showAccuracy={false} />
         </Panel>
       </section>
 
-      <Panel title="Deneme gelişimi" description="Satıra dokunarak ders bazlı netleri açabilirsin" icon={BarChart3} iconTone="#B5813E" padding={false} footnote="Net = doğru − yanlış / 4">
-        <div className="p-4 sm:p-6">
+      <Panel title="Deneme sonuçları" padding={false} footnote="Net = doğru − yanlış / 4">
+        <div className="try-results">
           <ExamAccordion rows={EXPERIENCE_EXAMS} />
         </div>
       </Panel>
 
       <section className="grid gap-5 xl:grid-cols-2">
-        <Panel title="Sorunlu soru haritası" description="Tekrar kararı verilen beş kayıt" icon={CircleAlert} iconTone="#B5813E" padding={false}>
+        <Panel title="Tekrar edilecek konular" padding={false}>
           <ul className="divide-y divide-line">
             {EXPERIENCE_PROBLEMS.map((item) => (
               <li key={item.id} className="flex items-start gap-3 px-5 py-4 sm:px-6">
@@ -61,7 +61,7 @@ export default function ExperienceAnalytics() {
           </ul>
         </Panel>
 
-        <Panel title="AI çözüm geçmişi" description="Farklı derslerden son oturumlar" icon={Bot} iconTone="#5E88A7" padding={false}>
+        <Panel title="Yapay zekâ ile çözülenler" padding={false}>
           <ul className="divide-y divide-line">
             {EXPERIENCE_AI_SOLVES.map((item, index) => (
               <li key={item.id} className="px-5 py-5 sm:px-6">

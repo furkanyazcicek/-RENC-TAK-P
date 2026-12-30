@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus, RotateCcw, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus, RotateCcw, X } from './ui/ArtIcon.js'
 import { cn } from '../lib/cn'
 
 /**

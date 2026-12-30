@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown } from 'lucide-react'
+import { TrendingUp, TrendingDown } from './ArtIcon.js'
 import { cn } from '../../lib/cn'
 import SoftIcon from './SoftIcon'
 

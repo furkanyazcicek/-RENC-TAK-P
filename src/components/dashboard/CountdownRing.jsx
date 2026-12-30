@@ -1,5 +1,6 @@
 import { useId } from 'react'
-import { CalendarClock, PartyPopper } from 'lucide-react'
+import { CalendarClock } from '../ui/ArtIcon.js'
+import { PartyPopper } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { humanizeDays } from '../../lib/examProfile'
 
@@ -100,17 +101,10 @@ export default function CountdownRing({ countdown, size = 168, stroke = 12, comp
         </p>
         <p className="mt-0.5 flex items-center justify-center gap-1.5 text-xs text-ink/60">
           <CalendarClock className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-          {dateLabel}
+          {dateLabel}{isEstimate && ' (tahmini)'}
         </p>
         {!compact && longRange && !passed && (
           <p className="mt-1 text-xs font-medium text-ink/55">yaklaşık {longRange}</p>
-        )}
-        {isEstimate && (
-          <p className="mt-1.5 text-2xs leading-relaxed text-ink/50">
-            {compact
-              ? 'Tahmini tarih · Profilden güncelleyebilirsin.'
-              : 'Tahmini tarih — ÖSYM takvimi açıklandığında Profil sayfasından kesin tarihi girebilirsin.'}
-          </p>
         )}
         {/* Halka boşken sebebini söyle: öğretim yılı başlamadan doldurmak
             yanlış olurdu, ama açıklamasız boş halka "bozuk" görünüyor. */}

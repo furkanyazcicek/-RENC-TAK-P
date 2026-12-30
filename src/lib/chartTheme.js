@@ -5,43 +5,32 @@
  * kaynağa toplamak. Böylece grafikler birbirinin aynı dili konuşur ve
  * tema değiştiğinde hepsi birlikte güncellenir.
  *
- * YUMUŞAK EDİTORYAL PALET — kitap kapağının lacivertiyle uyumlu, fakat
- * her veri ailesine ayrı bir karakter veren düşük doygunluklu renkler.
- *
- * Sıra ÖNEMLİDİR — grafiklerin çoğu iki serilidir, bu yüzden ilk iki renk
- * (mor / camgöbeği) hem hue hem açıklık bakımından en uzak çift seçildi.
- * Mor ile mavi renk körlüğünde yakınlaşabildiğinden aralarına iki seri
- * konuldu. Palet döngüsel DEĞİLDİR — 7+ seri gerekiyorsa "Diğer" altında
- * toplayın veya grafiği bölün.
+ * Seri, durum ve yoğunluk renkleri aynı grafiklerde sabit anlam taşır.
  */
-
-/* Seri (kategori) renkleri — sabit sıra */
 export const CATEGORICAL = [
-  '#5F8C82', // adaçayı / teal
-  '#C97868', // mercan
-  '#C3954F', // sıcak amber
-  '#6D8EAA', // puslu gök
-  '#8A76AA', // dumanlı menekşe
-  '#B86D82', // gül
-  '#7D9879', // yumuşak yeşil
+  '#1460F5', // mavi
+  '#EC572E', // mercan
+  '#099572', // zümrüt
+  '#9341DA', // mor
+  '#DA8C08', // kehribar
+  '#E02978', // pembe
+  '#008AAA', // camgöbeği
 ]
 
-/* Durum renkleri — kategori renkleriyle asla karıştırılmaz */
 export const STATUS = {
-  good: '#5F8C72',
-  warning: '#B88542',
-  danger: '#B95F67',
-  neutral: '#727883',
+  good: '#09865D',
+  warning: '#BD680B',
+  danger: '#D2304E',
+  neutral: '#637390',
 }
 
-/* Tek renkli (büyüklük) grafikler için açıktan koyuya tek hue — Aurora moru */
-export const SEQUENTIAL = ['#E8F0ED', '#D4E4DE', '#B9D2C9', '#94B8AD', '#719B8F', '#4F7C72']
+export const SEQUENTIAL = ['#EAF4FF', '#C7E1FF', '#92C6FF', '#54A3FD', '#2474F3', '#0942BB']
 
 export const CHART_INK = 'var(--panel-chart-ink, #6B6B85)'
 export const CHART_GRID = 'var(--panel-chart-grid, #E7E7F2)'
 export const CHART_SURFACE = 'var(--panel-chart-surface, #FFFFFF)'
-export const BRAND = 'var(--panel-chart-brand, #7667A8)'
-export const HIGHLIGHT = 'var(--panel-chart-selection, #C97868)'
+export const BRAND = 'var(--panel-chart-brand, #1460F5)'
+export const HIGHLIGHT = 'var(--panel-chart-selection, #EC572E)'
 
 /** i. seriye sabit renk atar (döngü yok — 6'dan sonrası nötr griye düşer). */
 export function seriesColor(index) {
@@ -83,7 +72,7 @@ export const yAxisProps = {
 /* Tooltip kartı uygulamadaki kartlarla aynı dili konuşur:
    yumuşak köşe, ince çizgi, katmanlı ve violet'e çalan gölge. */
 export const tooltipProps = {
-  cursor: { fill: 'rgba(95, 140, 130, 0.09)' },
+  cursor: { fill: 'rgba(20, 96, 245, 0.09)' },
   contentStyle: {
     borderRadius: 14,
     border: `1px solid ${CHART_GRID}`,

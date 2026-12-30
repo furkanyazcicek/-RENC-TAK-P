@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CalendarPlus, CalendarX2, Radio, UserPlus, Video } from 'lucide-react'
+import { CalendarPlus, CalendarX2, Radio, UserPlus, Video } from '../../components/ui/ArtIcon.js'
 import { AppShell, Alert, Button, Card, CardBody, EmptyState, Modal, PageSection, Tabs } from '../../components/ui'
 import LessonRow from '../../components/liveLesson/LessonRow'
 import NextLessonPanel from '../../components/liveLesson/NextLessonPanel'
@@ -75,7 +75,6 @@ export default function TeacherLessons() {
   return (
     <AppShell
       title="Canlı Dersler"
-      subtitle="Birebir özel ders takvimin"
       loading={loading}
       loadingLabel="Dersler yükleniyor…"
       headerAction={
@@ -135,11 +134,6 @@ export default function TeacherLessons() {
             <EmptyState
               icon={tab === 'upcoming' ? Video : CalendarX2}
               title={tab === 'upcoming' ? 'Planlanmış ders yok' : 'Geçmiş ders kaydı yok'}
-              description={
-                tab === 'upcoming'
-                  ? 'Bir öğrencine ders planladığında burada gün gün listelenir.'
-                  : 'Tamamlanan ve iptal edilen dersler burada birikir.'
-              }
               action={
                 tab === 'upcoming' ? (
                   <div className="flex flex-wrap justify-center gap-2">
@@ -179,7 +173,6 @@ export default function TeacherLessons() {
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
         title="Öğrencilerin"
-        description="Davet bağlantısı oluştur, bekleyen davetleri yönet"
         maxWidth="max-w-2xl"
       >
         <InviteStudentsPanel onChanged={load} />

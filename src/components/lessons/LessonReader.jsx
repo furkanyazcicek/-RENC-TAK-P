@@ -1,13 +1,12 @@
 import { moduleApiEnabled } from '../../lib/productScope'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen } from 'lucide-react'
+import { BookOpen } from '../ui/ArtIcon.js'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../context/AuthContext'
 import { normalizeLessonDocument } from '../../lib/lesson/schema'
 import { buildPersonalization } from '../../lib/lesson/personalize'
 import { findAudio, loadLessonAudio, signedAudioUrl } from '../../lib/lessonAudio'
-import { lessonBySlug } from '../../content/lessons'
 import LessonDocument from './reader/LessonDocument'
 import LessonMasthead from './reader/LessonMasthead'
 import LessonContents from './reader/LessonContents'
@@ -17,7 +16,6 @@ import { buildNarrationItems } from '../../lib/lessonNarration'
 import { AppShell, Button, EmptyState, Modal, PageLoader } from '../ui'
 import LibraryReturnButton from '../library/LibraryReturnButton'
 import SaveStatus from '../learning/SaveStatus'
-import { describeBundledLesson } from '../../lib/learning/contentActivity/identity.js'
 import { createClientActionId, sessionActionId, useContentActivity } from '../../hooks/useContentActivity.js'
 import { libraryPath, libraryReturnPath } from '../../lib/libraryRoutes.js'
 import '../../styles/lesson-book.css'
@@ -57,51 +55,10 @@ export default function LessonReader() {
     setLoading(true)
     setError(null)
 
-    const structuredVisualPreview = import.meta.env.DEV
-      && lessonId === 'faz3-yapilandirilmis-onizleme'
-    const bundledSource = structuredVisualPreview
-      ? lessonBySlug('asit-baz-ve-tuz')
-      : lessonId?.startsWith('bundled-')
-        ? lessonBySlug(lessonId.slice('bundled-'.length))
-        : null
-
-    if (bundledSource) {
-      void describeBundledLesson(bundledSource)
-        .then((descriptor) => {
-          if (cancelled) return
-          setLesson({
-            id: structuredVisualPreview ? '00000000-0000-4000-8000-000000000315' : lessonId,
-            content_id: structuredVisualPreview ? '00000000-0000-4000-8000-000000000315' : bundledSource.slug,
-            content_revision: structuredVisualPreview ? 'db-preview-1' : descriptor.content_revision,
-            content_hash: descriptor.content_hash,
-            title: bundledSource.title,
-            subtitle: bundledSource.subtitle,
-            slug: bundledSource.slug,
-            document: bundledSource.document,
-            status: 'published',
-            learning_mode: bundledSource.learningMode ?? 'interactive',
-            part_label: bundledSource.partLabel ?? null,
-            is_gold_standard: Boolean(bundledSource.goldStandard),
-            is_bundled: !structuredVisualPreview,
-            is_visual_preview: structuredVisualPreview,
-            library_topics: {
-              name: bundledSource.placement.topic,
-              library_subjects: {
-                name: bundledSource.placement.subject,
-                exam_type: bundledSource.placement.examType,
-              },
-            },
-          })
-          setLoading(false)
-        })
-        .catch(() => {
-          if (cancelled) return
-          setError('Bu dersin içerik kimliği doğrulanamadı.')
-          setLoading(false)
-        })
-      return () => {
-        cancelled = true
-      }
+    if (lessonId?.startsWith('bundled-')) {
+      setError('Bu ders artık kütüphanede bulunmuyor.')
+      setLoading(false)
+      return
     }
 
     supabase

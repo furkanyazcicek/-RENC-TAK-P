@@ -1,5 +1,4 @@
 import { cn } from '../../lib/cn'
-import AuroraBackground from './AuroraBackground'
 
 /**
  * Card — uygulamadaki tüm panel/kutu yapılarının ortak zemini.
@@ -13,15 +12,6 @@ import AuroraBackground from './AuroraBackground'
  * variant: default | glass | gradient | outline | highlight
  * padding: none | sm | md | lg   (CardBody kullanılmayacaksa doğrudan Card'a verilebilir)
  *
- * GÖRSEL HİYERARŞİ KURALI — her kartı cam yapmak hiyerarşiyi öldürür:
- *
- *   default   → düz beyaz yüzey. Varsayılan; kartların çoğu bu olmalı.
- *   glass     → yarı saydam cam. Aurora zeminin "göründüğü" yerlerde,
- *               sayfa başına birkaç kart.
- *   gradient  → dolu Aurora gradient. Sayfa başına EN FAZLA BİR kart.
- *   outline   → yalnız çizgi + gömük zemin. İkincil/yardımcı içerik.
- *   highlight → beyaz yüzey + Aurora gradient kenarlık. Dikkat çeken ama
- *               gradient kadar baskın olmayan kart (AI, öneri, ödül).
  */
 
 const PADDING = {
@@ -36,16 +26,16 @@ const VARIANTS = {
   glass: 'card-glass',
   gradient: 'card-gradient',
   outline: 'card-outline',
-  highlight: 'card border-aurora',
+  highlight: 'card border-brand-300',
 }
 
 const INTERACTIVE = {
   default: 'card-interactive',
-  glass: 'card-glass transition-all duration-200 ease-smooth hover:-translate-y-0.5 hover:shadow-card-hover',
-  gradient: 'card-gradient transition-all duration-200 ease-smooth hover:-translate-y-0.5 hover:shadow-aurora-lg',
+  glass: 'card-glass transition-colors duration-150 hover:border-brand-300',
+  gradient: 'card-gradient transition-colors duration-150 hover:border-brand-300',
   outline:
-    'card-outline transition-all duration-200 ease-smooth hover:-translate-y-0.5 hover:border-brand-200 hover:bg-surface',
-  highlight: 'card border-aurora transition-all duration-200 ease-smooth hover:-translate-y-0.5 hover:shadow-card-hover',
+    'card-outline transition-colors duration-150 hover:border-brand-200 hover:bg-surface',
+  highlight: 'card border-brand-300 transition-colors duration-150 hover:border-brand-300',
 }
 
 export default function Card({
@@ -64,12 +54,10 @@ export default function Card({
 
   return (
     <Component
-      className={cn(base, glow && 'relative overflow-hidden', PADDING[padding] ?? '', className)}
+      className={cn(base, glow && 'border-brand-300', PADDING[padding] ?? '', className)}
       {...props}
     >
-      {/* `glow` — kartın içinde çok hafif Aurora ışıması (AI/öne çıkan panel) */}
-      {glow && <AuroraBackground variant="panel" />}
-      {glow ? <div className="relative z-10">{children}</div> : children}
+      {children}
     </Component>
   )
 }

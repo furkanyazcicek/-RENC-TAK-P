@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react'
-import { Save } from 'lucide-react'
+import { Save } from '../ui/ArtIcon.js'
+import { createClientActionId } from '../../hooks/useContentActivity'
 import { calcNet, COMMON_SUBJECTS } from '../../lib/examHelpers'
 import { toKey } from '../../lib/insights'
 import { splitSubjectTopic, resolveTopicLabel } from '../../lib/topicHelpers'
@@ -15,7 +16,7 @@ export default function StudyRecordForm({ timerSession, topicOptions = [], onSav
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const actionId = useRef(timerSession?.id ?? crypto.randomUUID())
+  const actionId = useRef(timerSession?.id ?? createClientActionId())
   const pending = useRef(false)
   const listId = useId()
   const subjects = useMemo(() => [...new Set([...COMMON_SUBJECTS, ...topicOptions.map(value => splitSubjectTopic(value).subject)])].sort((a, b) => a.localeCompare(b, 'tr-TR')), [topicOptions])

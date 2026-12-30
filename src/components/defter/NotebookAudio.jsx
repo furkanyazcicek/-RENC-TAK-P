@@ -110,6 +110,6 @@ export default function NotebookAudio({doc,page,rec,onSeek}) {
       <div className="defter-cues">{recording.cues.filter((c,i,a)=>i===0||c.pageId!==a[i-1].pageId||!c.itemId).map((cue,i)=><button key={i} onClick={()=>seek(cue)}>{audioTime(cue.time)} · {doc.pages.find(p=>p.id===cue.pageId)?.title||'Not sayfası'}</button>)}</div>
       <Button variant="ghost" icon={Download} onClick={async()=>{if(!audioSrc)return;const blob=await (await fetch(audioSrc)).blob();downloadBlob(blob,`${recording.title}.${blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm'}`)}}>Ses dosyasını indir</Button>
     </div>}
-    {!recordings.length&&!active&&<p className="defter-help">Henüz ses kaydın yok. Dersi kaydederken Defterim’de yazmaya devam edebilirsin.</p>}
+    {!recordings.length&&!active&&<p className="defter-help">Henüz ses kaydın yok.</p>}
   </div>
 }

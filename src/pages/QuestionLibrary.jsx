@@ -4,26 +4,20 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   AlertCircle,
-  Award,
-  BookOpen,
-  Briefcase,
   CheckCircle2,
   CheckSquare,
   ChevronRight,
   ClipboardList,
   Clock3,
   FolderOpen,
-  GraduationCap,
   Search,
-} from 'lucide-react'
+} from '../components/ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { colorForKey } from '../lib/chartTheme'
 import {
-  bundledQuestionSetsForTopic,
   loadQuestionProgressForSets,
 } from '../lib/questionLibrary'
 import {
-  createQuestionLibraryCatalog,
   resolveQuestionLibraryRemoteData,
 } from '../lib/questionLibraryCatalog'
 import {
@@ -50,30 +44,14 @@ import {
   ProgressBar,
   Skeleton,
 } from '../components/ui'
-import { DashboardHero, Panel } from '../components/dashboard'
-import LibraryCategorySelector from '../components/library/LibraryCategorySelector'
-
-const EXAM_TYPES = [
-  { key: 'LGS', hint: 'Liselere Geçiş Sınavı', icon: GraduationCap },
-  { key: 'TYT', hint: 'YKS — Temel Yeterlilik Testi', icon: BookOpen },
-  { key: 'AYT', hint: 'YKS — Alan Yeterlilik Testi', icon: Award },
-  { key: 'KPSS', hint: 'Kamu Personeli Seçme Sınavı', icon: Briefcase },
-]
+import { Panel } from '../components/dashboard'
+import LibraryCategorySelector, { LibraryHeading, SubjectChoice } from '../components/library/LibraryCategorySelector'
 
 const DIFFICULTY_LABELS = {
   very_easy: 'Çok Kolay',
   easy: 'Kolay',
   medium: 'Orta',
   hard: 'Zor',
-}
-
-function Breadcrumb({ items }) {
-  return <nav aria-label="Soru kütüphanesi yolu" className="flex flex-wrap items-center gap-1.5 text-sm">
-    {items.map((item, index) => <span key={item.label} className="flex items-center gap-1.5">
-      {index > 0 && <ChevronRight className="h-3.5 w-3.5 text-ink/45" />}
-      {index === items.length - 1 ? <span className="font-semibold text-accent" aria-current="page">{item.label}</span> : <button type="button" onClick={item.onClick} className="focus-ring rounded font-semibold text-ink/60 hover:text-accent">{item.label}</button>}
-    </span>)}
-  </nav>
 }
 
 function TopicProgressOverview({ state, summary }) {
@@ -133,38 +111,25 @@ function QuestionSetCard({ questionSet, progress, progressState, onOpen }) {
   const completed = progress?.status === 'completed'
   const inProgress = progress?.status === 'in_progress'
   const buttonLabel = completed ? 'Sonucu Gör' : inProgress ? 'Devam Et' : 'Teste Başla'
-  const buttonVariant = completed ? 'secondary' : 'primary'
   const difficulty = questionSet.difficulty === 'hard' || questionSet.type === 'mastery'
     ? 'Zor'
     : DIFFICULTY_LABELS[questionSet.difficulty] ?? 'Düzey belirtilmedi'
 
   return (
-    <article className="card-interactive flex min-h-56 min-w-0 flex-col p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        {progressState === 'loading' ? (
-          <Skeleton className="h-5 w-24 rounded-full" />
-        ) : progressState === 'ready' && completed ? (
-          <Badge tone="success" size="sm" icon={CheckCircle2}>Tamamlandı</Badge>
-        ) : progressState === 'ready' && inProgress ? (
-          <Badge tone="aqua" size="sm" icon={Clock3}>Devam ediyor</Badge>
-        ) : progressState === 'ready' ? (
-          <Badge tone="neutral" size="sm" dot>Başlanmadı</Badge>
-        ) : (
-          <CheckSquare className="h-5 w-5 text-accent" aria-hidden="true" />
-        )}
-        <Badge tone="accent" size="sm">{difficulty}</Badge>
+    <article className="library-test">
+      <div className="min-w-0">
+        <h3>{questionSet.title}</h3>
+        <p>
+          <span>{catalogTotal} soru</span>
+          <span>{difficulty}</span>
+        </p>
       </div>
 
-      <h3 className="mt-4 break-words font-display font-bold leading-snug text-ink">{questionSet.title}</h3>
-      {questionSet.description && <p className="mt-1 text-sm leading-relaxed text-ink/60">{questionSet.description}</p>}
-
-      <div className="mt-auto pt-5">
-        {progressState === 'loading' ? (
-          <div aria-hidden="true">
-            <Skeleton className="mb-2 h-3 w-36" />
-            <Skeleton className="h-1.5 rounded-full" />
-          </div>
-        ) : inProgress ? (
+      {progressState === 'loading' ? (
+        <Skeleton className="h-4 w-full max-w-36 rounded-full" />
+      ) : inProgress ? (
+        <div>
+          <Badge tone="aqua" size="sm" icon={Clock3}>Devam ediyor</Badge>
           <ProgressBar
             value={progress.answeredCount}
             max={totalCount}
@@ -173,24 +138,29 @@ function QuestionSetCard({ questionSet, progress, progressState, onOpen }) {
             label={`${progress.answeredCount} / ${totalCount} soru yanıtlandı`}
             showValue
           />
-        ) : completed ? (
-          <div>
-            <p className="text-2xs font-semibold uppercase tracking-wide text-ink/50">Son deneme</p>
-            <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-ink/70">
-              <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-success-500" aria-hidden="true" />{progress.correctCount} doğru</span>
-              <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-danger-500" aria-hidden="true" />{progress.wrongCount} yanlış</span>
-              <span><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-ink/25" aria-hidden="true" />{progress.emptyCount} boş</span>
-            </p>
-          </div>
-        ) : progressState === 'ready' ? (
-          <p className="text-xs leading-relaxed text-ink/55">Henüz bu teste başlanmadı.</p>
-        ) : null}
-
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
-          <span className="shrink-0 text-xs text-ink/50">{catalogTotal} soru</span>
-          <Button className="min-h-11" size="sm" variant={buttonVariant} onClick={onOpen}>{buttonLabel}</Button>
         </div>
-      </div>
+      ) : completed ? (
+        <div>
+          <Badge tone="success" size="sm" icon={CheckCircle2}>Tamamlandı</Badge>
+          <p>
+            <strong className="sr-only">Son deneme</strong>
+            <span>{progress.correctCount} doğru</span>
+            <span>{progress.wrongCount} yanlış</span>
+            <span>{progress.emptyCount} boş</span>
+          </p>
+        </div>
+      ) : progressState === 'ready' ? (
+        <span className="text-xs text-ink/60">Başlanmadı</span>
+      ) : null}
+
+      <Button
+        className="min-h-11"
+        size="sm"
+        variant={inProgress ? 'primary' : 'subtle'}
+        onClick={onOpen}
+      >
+        {buttonLabel}
+      </Button>
     </article>
   )
 }
@@ -234,10 +204,9 @@ export default function QuestionLibrary() {
 
       const grouped = {}
       remote.questionSets.forEach((set) => { (grouped[set.topic_id] ??= []).push(set) })
-      const catalog = createQuestionLibraryCatalog(remote.subjects, remote.topics)
-      const gradeData = createGradeLibraryData(catalog.subjects, catalog.topics)
-      setSubjects([...catalog.subjects, ...gradeData.subjects])
-      setTopics([...catalog.topics, ...gradeData.topics])
+      const gradeData = createGradeLibraryData(remote.subjects, remote.topics)
+      setSubjects([...remote.subjects, ...gradeData.subjects])
+      setTopics([...remote.topics, ...gradeData.topics])
       setSetsByTopic(grouped)
     } catch (error) {
       console.error('Soru kütüphanesi yüklenemedi:', error)
@@ -256,59 +225,32 @@ export default function QuestionLibrary() {
   const subjectsForExam = useMemo(() => subjects.filter((subject) => subject.exam_type === examType), [subjects, examType])
   const topicSetCount = useCallback((topic) => {
     const sourceIds = topicSourceIds(topic)
-    const remoteCount = sourceIds.reduce((sum, id) => sum + (setsByTopic[id]?.length ?? 0), 0)
-    const bundledIds = new Set()
-    sourceIds.forEach((id) => {
-      const sourceTopic = topics.find((candidate) => candidate.id === id)
-      const sourceSubject = subjects.find((subject) => subject.id === (sourceTopic?.subject_id ?? topic.subject_id))
-      bundledQuestionSetsForTopic(sourceTopic?.name ?? topic.name, {
-        examType: sourceSubject?.exam_type,
-        subjectName: sourceSubject?.name,
-      }).forEach((set) => bundledIds.add(set.id))
-    })
-    return remoteCount + bundledIds.size
-  }, [setsByTopic, subjects, topics])
+    return sourceIds.reduce((sum, id) => sum + (setsByTopic[id]?.length ?? 0), 0)
+  }, [setsByTopic])
 
   // Müfredattan düşmüş eski başlıklar listede yer kaplamasın; içinde soru
   // seti varsa yine görünür (bkz. src/content/emekliKonular.js).
-  const topicsForSubject = useMemo(
-    () =>
-      topics.filter((topic) => {
-        if (topic.subject_id !== selectedSubject?.id) return false
-        if (
-          !emekliKonuMu({
-            examType: selectedSubject.exam_type,
-            subject: selectedSubject.name,
-            topic: topic.name,
-          })
-        )
-          return true
-        return topicSetCount(topic) > 0
-      }),
-    [topics, selectedSubject, topicSetCount]
-  )
+  const topicsFor = useCallback((subject) => {
+    if (!subject) return []
+    return topics.filter((topic) => {
+      if (topic.subject_id !== subject.id) return false
+      const retired = emekliKonuMu({
+        examType: subject.exam_type,
+        subject: subject.name,
+        topic: topic.name,
+      })
+      return !retired || topicSetCount(topic) > 0
+    })
+  }, [topics, topicSetCount])
+  const topicsForSubject = useMemo(() => topicsFor(selectedSubject), [topicsFor, selectedSubject])
   const questionSets = useMemo(() => {
     if (!selectedTopic) return []
     const sourceIds = topicSourceIds(selectedTopic)
     const remote = sourceIds
       .flatMap((id) => setsByTopic[id] ?? [])
       .map((set) => ({ ...set, source_code: 'db_question_test', content_id: String(set.id) }))
-    const knownIds = new Set(remote.map((set) => set.id))
-    const bundled = sourceIds.flatMap((id) => {
-      const sourceTopic = topics.find((candidate) => candidate.id === id)
-      return bundledQuestionSetsForTopic(sourceTopic?.name ?? selectedTopic.name, {
-        examType,
-        subjectName: selectedSubject?.name,
-      }).map((set) => ({
-        ...set,
-        source_code: 'bundled_question_test',
-        content_id: String(set.id),
-      }))
-    })
-    return [...remote, ...bundled.filter((set) => !knownIds.has(set.id))].filter(
-      (set, index, list) => list.findIndex((candidate) => candidate.id === set.id) === index
-    )
-  }, [selectedTopic, setsByTopic, topics, examType, selectedSubject])
+    return [...new Map(remote.map((set) => [set.id, set])).values()]
+  }, [selectedTopic, setsByTopic])
 
   const showStudentProgress = role === 'student' || visualProgressPreview
   const progressScope = selectedTopic?.id && (user?.id || visualProgressPreview)
@@ -394,7 +336,7 @@ export default function QuestionLibrary() {
 
   if (loadError) {
     return (
-      <AppShell title="Soru Kütüphanesi" subtitle="Konu bazlı testler, kavrama soruları ve soru bankaları">
+      <AppShell title="Soru Kütüphanesi">
         <EmptyState
           icon={AlertCircle}
           title="Soru kütüphanesi yüklenemedi"
@@ -405,30 +347,52 @@ export default function QuestionLibrary() {
     )
   }
 
-  return <AppShell title="Soru Kütüphanesi" subtitle="Konu bazlı testler, kavrama soruları ve soru bankaları" loading={loading} loadingLabel="Soru kütüphanesi yükleniyor…" showPageIntro={false}>
-    <DashboardHero asPageHeader eyebrow="Ders Kütüphanesi / Sorular" title={selectedTopic?.name ?? selectedSubject?.name ?? currentCollection?.label ?? examType ?? 'Soru Kütüphanesi'} subtitle={selectedTopic ? `${selectedSubject?.name} · ${currentCollection?.label ?? examType} · Test ve soru setleri` : 'Sınavını veya sınıfını seç, dersten konuya inerek testlere ulaş'} />
-    <Breadcrumb items={crumbs} />
+  return <AppShell title="Soru Kütüphanesi" loading={loading} loadingLabel="Soru kütüphanesi yükleniyor…" showPageIntro={false}>
+    <LibraryHeading items={crumbs} />
 
     {remoteWarning && (
       <Alert tone="warning" title="Çevrimiçi soru setlerine ulaşılamadı">
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <span>Hazır soru bankalarını kullanmaya devam edebilirsin. Bağlantı düzeldiğinde diğer setler de yeniden görünecek.</span>
+          <span>Bağlantını kontrol edip yeniden dene.</span>
           <Button variant="ghost" size="sm" onClick={load}>Yeniden dene</Button>
         </div>
       </Alert>
     )}
 
-    {!examType && <LibraryCategorySelector examTypes={EXAM_TYPES} statsForKey={statsForKey} onSelect={(key) => go({ examType: key })} tone="accent" />}
+    {!examType && <LibraryCategorySelector statsForKey={statsForKey} onSelect={(key) => go({ examType: key })} />}
 
-    {examType && !selectedSubject && <Panel title={`${currentCollection?.label ?? examType} Dersleri`} description="Bir derse dokun, soru setleri olan konulara in" icon={ClipboardList} action={<Input icon={Search} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ders ara…" aria-label="Derslerde ara" className="h-9 w-full py-0 text-xs sm:w-44" />}>
-      {visibleSubjects.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visibleSubjects.map((subject) => <button key={subject.id} type="button" onClick={() => go({ examType, subject })} className="card-interactive focus-ring group min-w-0 p-5 text-left"><div className="mb-3 grid h-11 w-11 place-items-center rounded-xl" style={{ background: `${colorForKey(subject.name)}1A`, color: colorForKey(subject.name) }}><ClipboardList className="h-5 w-5" /></div><h3 className="break-words font-display font-bold leading-6 text-ink">{subject.name}</h3><p className="mt-1 text-xs text-ink/55">Konu bazlı soru setleri</p></button>)}</div> : <EmptyState icon={ClipboardList} title="Bu kategori için ders yok" description="Dersler müfredat tanımlandığında burada görünecek." compact />}
+    {examType && !selectedSubject && (
+      <Panel
+        title="Dersler"
+        icon={ClipboardList}
+        action={
+          <Input icon={Search} value={search} onChange={(event) => setSearch(event.target.value)}
+            placeholder="Ders ara…" aria-label="Derslerde ara" className="h-10 w-full py-0 text-sm sm:w-44" />
+        }
+      >
+        {visibleSubjects.length ? (
+          <div className="library-subjects">
+            {visibleSubjects.map(subject => (
+              <SubjectChoice key={subject.id} subject={subject} onSelect={item => go({ examType, subject: item })}>
+                {topicsFor(subject).length} konu
+              </SubjectChoice>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={ClipboardList}
+            title={q ? 'Aramanla eşleşen ders yok' : 'Bu kategori için ders yok'}
+            compact
+          />
+        )}
+      </Panel>
+    )}
+
+    {selectedSubject && !selectedTopic && <Panel title={`${topicsForSubject.length} konu`} icon={FolderOpen} iconTone={colorForKey(selectedSubject.name)} padding={false} action={<Input icon={Search} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Konu ara…" aria-label="Konularda ara" className="h-9 w-full py-0 text-xs sm:w-44" />}>
+      {visibleTopics.length ? <ul className="divide-y divide-line border-t border-line">{visibleTopics.map((topic) => { const count = topicSetCount(topic); return <li key={topic.id}><button type="button" onClick={() => go({ examType, subject: selectedSubject, topic })} className="focus-ring flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-surface-muted sm:px-5"><span className={count ? 'grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent' : 'grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-sunken text-ink/45'}><CheckSquare className="h-4 w-4" /></span><span className="min-w-0 flex-1 break-words font-medium leading-5 text-ink">{topic.name}</span>{count ? <Badge tone="accent" size="sm">{count} test</Badge> : <span className="shrink-0 text-2xs text-ink/45">soru yok</span>}<ChevronRight className="h-4 w-4 shrink-0 text-ink/45" /></button></li> })}</ul> : <div className="p-5"><EmptyState icon={FolderOpen} title="Bu ders için konu yok" compact /></div>}
     </Panel>}
 
-    {selectedSubject && !selectedTopic && <Panel title={selectedSubject.name} description={`${topicsForSubject.length} konu · ${currentCollection?.label ?? examType}`} icon={FolderOpen} iconTone={colorForKey(selectedSubject.name)} padding={false} action={<Input icon={Search} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Konu ara…" aria-label="Konularda ara" className="h-9 w-full py-0 text-xs sm:w-44" />}>
-      {visibleTopics.length ? <ul className="divide-y divide-line border-t border-line">{visibleTopics.map((topic) => { const count = topicSetCount(topic); return <li key={topic.id}><button type="button" onClick={() => go({ examType, subject: selectedSubject, topic })} className="focus-ring flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-surface-muted sm:px-5"><span className={count ? 'grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent' : 'grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-sunken text-ink/45'}><CheckSquare className="h-4 w-4" /></span><span className="min-w-0 flex-1 break-words font-medium leading-5 text-ink">{topic.name}</span>{count ? <Badge tone="accent" size="sm">{count} test</Badge> : <span className="shrink-0 text-2xs text-ink/45">soru yok</span>}<ChevronRight className="h-4 w-4 shrink-0 text-ink/45" /></button></li> })}</ul> : <div className="p-5"><EmptyState icon={FolderOpen} title="Bu ders için konu yok" description="Konular eklendiğinde testler burada sınıflanacak." compact /></div>}
-    </Panel>}
-
-    {selectedTopic && <Panel title={selectedTopic.name} description={`${selectedSubject.name} · Testler ve soru setleri`} icon={CheckSquare} iconTone={colorForKey(selectedSubject.name)} action={<Button variant="ghost" size="sm" icon={ArrowLeft} onClick={() => go({ examType, subject: selectedSubject })}>Konular</Button>}>
+    {selectedTopic && <Panel title="Testler ve soru setleri" icon={CheckSquare} iconTone={colorForKey(selectedSubject.name)} action={<Button variant="ghost" size="sm" icon={ArrowLeft} onClick={() => go({ examType, subject: selectedSubject })}>Konular</Button>}>
       {questionSets.length ? (
         <>
           {visualProgressPreview && (
@@ -439,7 +403,7 @@ export default function QuestionLibrary() {
           {showStudentProgress && (
             <TopicProgressOverview state={progressState} summary={progressSummary} />
           )}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="library-test-list">
             {questionSets.map((set) => {
               const progress = progressForQuestionSet(progressByKey, set)
               const basePath = `/kutuphane/sorular/test/${slugifyLibraryValue(selectedTopic.name)}/${set.id}`
@@ -472,7 +436,7 @@ export default function QuestionLibrary() {
             })}
           </div>
         </>
-      ) : <EmptyState icon={CheckSquare} title="Bu konu için henüz soru seti hazırlanmadı." description="Yeni testler yayınlandığında burada listelenecek." compact />}
+      ) : <EmptyState icon={CheckSquare} title="Bu konu için henüz soru seti hazırlanmadı." compact />}
     </Panel>}
   </AppShell>
 }

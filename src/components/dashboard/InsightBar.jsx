@@ -1,4 +1,5 @@
-import { Lightbulb, Minus, TrendingDown, TrendingUp } from 'lucide-react'
+import { Minus, TrendingDown, TrendingUp } from '../ui/ArtIcon.js'
+import { Lightbulb } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import SoftIcon from '../ui/SoftIcon'
 

@@ -4,8 +4,7 @@ import { colorForKey } from '../lib/chartTheme'
 
 /**
  * questions dizisinden Ders -> Konu filtreleme state'ini ve daraltılmış
- * listeyi üreten paylaşılan hook. Hem öğretmen gelen kutusunda hem
- * öğrencinin kendi soru arşivinde aynı davranış için kullanılır.
+ * listeyi üreten öğretmen gelen kutusu filtresi.
  */
 export function useSubjectTopicFilter(questions) {
   const [subject, setSubject] = useState(null)
@@ -73,9 +72,9 @@ function Chip({ active, dotColor, onClick, children }) {
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'focus-ring inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-150',
+        'focus-ring inline-flex items-center gap-1.5 rounded-btn min-h-10 px-2 py-1.5 text-xs font-semibold transition-colors duration-150',
         active
-          ? 'bg-brand-500 text-white shadow-xs'
+          ? 'bg-brand-100 text-brand-700 ring-1 ring-inset ring-brand-500/30'
           : 'bg-surface-sunken text-ink/60 hover:bg-ink/[0.08] hover:text-ink'
       )}
     >
@@ -118,7 +117,7 @@ export default function SubjectTopicFilter({
           >
             {s}
             {counts[s] != null && (
-              <span className={cn('font-bold', subject === s ? 'text-white/70' : 'text-ink/50')}>
+              <span className={cn('font-bold', subject === s ? 'text-brand-700' : 'text-ink/65')}>
                 {counts[s]}
               </span>
             )}

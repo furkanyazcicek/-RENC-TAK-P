@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
-import { useNavigate } from 'react-router-dom';
-import { Lock } from 'lucide-react';
-import AuthLayout from '../components/auth/AuthLayout';
-import { Alert, Button, Field, Input } from '../components/ui';
+import { Link, useNavigate } from 'react-router-dom';
+import AuthLayout, { PasswordField } from '../components/auth/AuthLayout';
+import { Alert, Button } from '../components/ui';
 
 export default function UpdatePassword() {
   const [password, setPassword] = useState('');
@@ -39,25 +38,20 @@ export default function UpdatePassword() {
   };
 
   return (
-    <AuthLayout title="Yeni Şifre Belirle" subtitle="Lütfen hesabınız için yeni bir şifre girin.">
+    <AuthLayout
+      title="Yeni şifreni belirle"
+      footer={<Link to="/login">Girişe dön</Link>}
+    >
       <form className="flex flex-col gap-5" onSubmit={handleUpdate}>
         {error && <Alert tone="danger">{error}</Alert>}
         {message && <Alert tone="success">{message}</Alert>}
 
-        <Field label="Yeni Şifre">
-          {({ id }) => (
-            <Input
-              id={id}
-              type="password"
-              required
-              icon={Lock}
-              autoComplete="new-password"
-              placeholder="En az 6 karakter"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          )}
-        </Field>
+        <PasswordField
+          label="Yeni şifre"
+          newPassword
+          value={password}
+          onChange={event => setPassword(event.target.value)}
+        />
 
         <Button
           type="submit"
@@ -66,7 +60,7 @@ export default function UpdatePassword() {
           loading={loading}
           disabled={loading || error.includes('Geçersiz')}
         >
-          {loading ? 'Güncelleniyor…' : 'Şifreyi Kaydet'}
+          {loading ? 'Güncelleniyor…' : 'Şifreyi kaydet'}
         </Button>
       </form>
     </AuthLayout>

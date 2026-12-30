@@ -6,19 +6,14 @@ import { normalizeLessonDocument } from '../../lib/lesson/schema'
 import { importMedia, FILE_LIMIT } from '../../lib/defter/media'
 import { newPage, uid } from '../../lib/defter/model'
 export default function NotebookLibrary({preview,remaining,onImport}) {
-  const [bundled,setBundled]=useState([]),[remote,setRemote]=useState([]),[search,setSearch]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0)
+  const [remote,setRemote]=useState([]),[search,setSearch]=useState(''),[busy,setBusy]=useState(''),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0)
   const mounted=useRef(true),download=useRef(null)
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;download.current?.abort()}},[])
   useEffect(()=>{
+    if(preview){setLoading(false);setRemote([]);return}
     let alive=true
-    setLoading(true);setError('')
-    import('../../content/lessons').then(({LESSONS})=>{if(alive)setBundled(LESSONS.map(x=>({id:x.slug,title:x.title,subtitle:Object.values(x.placement).join(' · '),document:x.document})))})
-      .catch(()=>{if(alive)setError('Hazır notlar açılamadı. Yeniden dene.')}).finally(()=>{if(alive)setLoading(false)})
-    return()=>{alive=false}
-  },[retry])
-  useEffect(()=>{
-    if(preview)return
-    let alive=true
+    setLoading(true)
+    setError('')
     const timer=setTimeout(async()=>{
       try {
         const [files,lessons]=await Promise.all([
@@ -27,8 +22,9 @@ export default function NotebookLibrary({preview,remaining,onImport}) {
         ])
         if(!alive)return
         setRemote([...(files.data??[]),...(lessons.data??[])].map(x=>({...x,subtitle:x.file_type==='pdf'?'PDF ders notu':x.file_type==='image'?'Görsel ders notu':'Ders notu'})))
-        if(files.error||lessons.error)setError('Hesabındaki kütüphanenin bir kısmına ulaşılamadı. Hazır notları kullanabilir veya yeniden deneyebilirsin.')
+        if(files.error||lessons.error)setError('Hesabındaki kütüphanenin bir kısmına ulaşılamadı. Yeniden deneyebilirsin.')
       }catch{if(alive)setError('Kütüphaneye ulaşılamadı. Bağlantını kontrol edip yeniden dene.')}
+      finally{if(alive)setLoading(false)}
     },300)
     return()=>{alive=false;clearTimeout(timer)}
   },[preview,search,retry])
@@ -58,11 +54,10 @@ export default function NotebookLibrary({preview,remaining,onImport}) {
     }catch(e){if(mounted.current)setError(e.name==='AbortError'?'İndirme tamamlanamadı. Bağlantını kontrol edip yeniden dene.':e.message||'Not eklenemedi. Yeniden dene.')}finally{if(mounted.current)setBusy('')}
   }
   const query=search.toLocaleLowerCase('tr')
-  const rows=[...bundled,...remote.filter(x=>!bundled.some(b=>b.title===x.title&&x.document))].filter(x=>`${x.title} ${x.subtitle}`.toLocaleLowerCase('tr').includes(query))
+  const rows=remote.filter(x=>`${x.title} ${x.subtitle}`.toLocaleLowerCase('tr').includes(query))
   return <div className="defter-source-library"><label className="defter-search"><Search size={18}/><Input aria-label="Kütüphanede not ara" placeholder="Ders veya konu ara…" value={search} onChange={e=>setSearch(e.target.value)}/></label>
-    <p className="defter-help">PDF ve fotoğraflar sayfaya eklenir. Etkileşimli ders notunun tam kopyası, kendi yazı sayfanla birlikte defterinde saklanır.</p>
-    {preview&&<p className="defter-help">Önizlemede hazır dersler gösterilir. Hesabına eklenen PDF ve fotoğraflar giriş yaptığında görünür.</p>}
+    {preview&&<p className="defter-help">Hesabına eklenen PDF ve fotoğraflar giriş yaptığında görünür.</p>}
     {busy&&<p role="status">{busy}</p>}{error&&<div role="alert"><p>{error}</p><Button variant="ghost" onClick={()=>setRetry(v=>v+1)}>Yeniden dene</Button></div>}
-    {loading?<p role="status">Notlar yükleniyor…</p>:<><p className="defter-help">{rows.length} not{rows.length>100?' · İlk 100 not gösteriliyor; aramayla daralt.':''}{remote.length>=100?' · Daha dar bir arama yapabilirsin.':''}</p>{rows.slice(0,100).map(note=><div className="defter-source-row" key={note.id}><BookOpen size={20}/><div><strong>{note.title}</strong><small>{note.subtitle}</small></div><Button variant="ghost" icon={Download} disabled={!!busy} aria-label={`${note.title} notunu ekle`} onClick={()=>take(note)}>Ekle</Button></div>)}{!rows.length&&<p>Bu aramayla eşleşen not yok. Ders adıyla tekrar dene.</p>}</>}
+    {loading?<p role="status">Notlar yükleniyor…</p>:<><p className="defter-help">{rows.length} not{rows.length>100?' · İlk 100 not gösteriliyor; aramayla daralt.':''}{remote.length>=100?' · Daha dar bir arama yapabilirsin.':''}</p>{rows.slice(0,100).map(note=><div className="defter-source-row" key={note.id}><BookOpen size={20}/><div><strong>{note.title}</strong></div><Button variant="ghost" icon={Download} disabled={!!busy} aria-label={`${note.title} notunu ekle`} onClick={()=>take(note)}>Ekle</Button></div>)}{!rows.length&&<p>Bu aramayla eşleşen not yok.</p>}</>}
   </div>
 }

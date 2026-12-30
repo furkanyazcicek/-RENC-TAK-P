@@ -14,7 +14,7 @@ import {
   Settings,
   User,
   VideoOff,
-} from 'lucide-react'
+} from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Button, Drawer } from '../ui'
 
@@ -79,7 +79,7 @@ function ControlButton({ active, danger, label, Icon, onClick, badge, disabled, 
 }
 
 /** Alttan açılan "daha fazla" sayfasındaki satır. */
-function SheetRow({ label, description, Icon, onClick, badge }) {
+function SheetRow({ label, Icon, onClick, badge }) {
   return (
     <button
       type="button"
@@ -91,7 +91,6 @@ function SheetRow({ label, description, Icon, onClick, badge }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-ink">{label}</span>
-        {description && <span className="block text-xs text-ink/55">{description}</span>}
       </span>
       {badge > 0 && (
         <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent-500 px-1.5 text-2xs font-bold text-white">
@@ -237,20 +236,17 @@ export default function CallControls({
           {showBackToBoard && (
             <SheetRow
               label="Tahtaya dön"
-              description="Merkez alanı tahtaya çevir"
               Icon={PenLine}
               onClick={call(onBackToBoard)}
             />
           )}
           <SheetRow
             label="Materyaller"
-            description="Soru, ders notu ve kaynaklar"
             Icon={BookOpen}
             onClick={call(onOpenMaterials)}
           />
           <SheetRow
             label="Ders mesajları"
-            description="Yazışma"
             Icon={MessageCircle}
             onClick={call(onOpenChat)}
             badge={unreadChat}
@@ -258,7 +254,6 @@ export default function CallControls({
           {role === 'teacher' && (
             <SheetRow
               label="Öğrenci bağlamı"
-              description="Denemeler, zayıf konular, ödevler"
               Icon={User}
               onClick={call(onOpenContext)}
             />
@@ -266,20 +261,17 @@ export default function CallControls({
           {role === 'teacher' && (
             <SheetRow
               label="Ders özeti notun"
-              description="Yalnızca sen görürsün"
               Icon={NotebookPen}
               onClick={call(onOpenNote)}
             />
           )}
           <SheetRow
             label={screenOn ? 'Ekran paylaşımını durdur' : 'Ekranını paylaş'}
-            description="Telefon tarayıcılarının çoğu desteklemez"
             Icon={MonitorUp}
             onClick={call(onToggleScreen)}
           />
           <SheetRow
             label="Kamera ve mikrofon"
-            description="Cihaz seçimi ve test"
             Icon={Settings}
             onClick={call(onOpenDevices)}
           />

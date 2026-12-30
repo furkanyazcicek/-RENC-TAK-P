@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 // `Image` global adıyla karışmasın diye ImageIcon olarak alınır.
-import { FileText, Image as ImageIcon, Maximize2, Trash2 } from 'lucide-react'
+import { FileText, Image as ImageIcon, Maximize2, Trash2 } from './ui/ArtIcon.js'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
 import { createClientActionId, useContentActivity } from '../hooks/useContentActivity'

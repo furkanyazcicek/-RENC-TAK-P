@@ -16,9 +16,15 @@ Uzun vadeli ürün vizyonunun ve geliştirme stratejisinin kalıcı kaynağı [d
 
 Codex yalnızca çalışan koddan sorumlu değildir. Kullanıcıya görünen her işte aynı anda ürün tasarımı, UI/UX, etkileşim, eğitim deneyimi, görselleştirme, ön yüz mühendisliği ve görsel kalite bakışıyla çalış.
 
-## Tek yayın kaynağı — değişmez
+## Tek çalışma klasörü
 
-- Uygulamanın tek yetkili çalışma kopyası `/Users/furkantalhayazcicek/Desktop/DRKOÇ` klasörüdür. Belgeler, yedek, geçici klasör veya başka bir Codex çalışma ağacından yayın yapma.
+- DRKOÇ için tek çalışma klasörü `/Users/furkantalhayazcicek/Downloads/ DRKOCV1` dizinidir. Klasör adının başında bir boşluk vardır.
+- Her oturumda dosya düzenlemeden veya komut çalıştırmadan önce çalışma dizinini doğrula. Oturum başka bir klasörde açıldıysa komutları ve dosya işlemlerini DRKOCV1 kökünde yürüt. Geliştirme, test ve yerel derleme bu klasörden yapılır.
+- Uygulamayı önizlerken sunucunun DRKOCV1 kökünden çalıştığını doğrula. Yerel geliştirme adresi `http://127.0.0.1:5175` altında açılır. Masaüstündeki kopyayı günlük geliştirme veya önizleme için kullanma.
+
+## Üretim yayını
+
+- Mevcut GitHub ve Vercel yayın zincirinin kaynak deposu `/Users/furkantalhayazcicek/Desktop/DRKOÇ` dizinindedir. Bu dizine yalnızca kullanıcı açıkça üretim yayını veya yayın deposu üzerinde işlem istediğinde başvur. Yerel çalışma klasörünün değişmesi yayın onayı vermez. Belgeler, yedek, geçici klasör veya başka bir Codex çalışma ağacından yayın yapma.
 - Masaüstündeki `.git` gerçek ve bağımsız klasör olmalıdır; başka konuma giden worktree işaretçisi oluşturma. Doğrudan Vercel yayınını kapatmak için masaüstünde `.vercel` bağlantısı tutulmaz ve `vercel link` çalıştırılmaz.
 - Ana sayfanın tek sürümü `LandingPageEnhanced.jsx` içindeki kitaplı deneyimdir. `legacy`, `product`, tasarım önizlemesi veya ortam değişkeniyle sürüm seçimi geri eklenemez.
 - Üretim yayınından önce `npm run yayin:dogrula` zorunludur. Bu kapı; klasörü, Git ana dalını, Vercel proje kimliğini, eski sürüm kalıntılarını, ana sayfa testini ve üretim derlemesini denetler.
@@ -72,8 +78,7 @@ Hiyerarşiyi önce ölçek, boşluk, tipografi, hizalama, yakınlık, konum ve k
 
 - AI Koç, öğrenci analizi, öğrenme hafızası, öğrenme telemetrisi, konu eşleştirmesi veya bu sistemleri besleyen bir öğrenci akışı üzerinde çalışmadan önce docs/ai-koc/AI_KOC_URUN_HAFIZASI.md, docs/ai-koc/FAZ_PLANI.md ve docs/ai-koc/FAZ_DURUMU.md dosyalarını tamamen oku. Uygulama işi fazlı programın parçasıysa yalnız ilgili docs/ai-koc/prompts/ isteminin kapsamını uygula; kabul kanıtı olmadan fazı tamamlandı sayma.
 
-- Ön yüz, UI, UX, düzen, stil, bileşen, responsive davranış, etkileşim, ekran görüntüsüne göre tasarım veya görsel cila işi için `.codex/skills/drkoc-ui-designer/SKILL.md` becerisini kullan.
-- Atlas, simülasyon, etkileşimli görselleştirme, 3B öğrenme sahnesi, diyagram, harita, zaman çizelgesi, grafik veya keşif arayüzü için önce UI becerisini, ardından `.codex/skills/drkoc-atlas-designer/SKILL.md` becerisini kullan.
+- Atlas, simülasyon, etkileşimli görselleştirme, 3B öğrenme sahnesi, diyagram, harita, zaman çizelgesi, grafik veya keşif arayüzü için `.codex/skills/drkoc-atlas-designer/SKILL.md` becerisini kullan.
 - Tarihsel sınır/GeoJSON/veri üretimi için ayrıca `.codex/skills/drkoc-historical-gis/SKILL.md`; tarihsel iddia ve kaynak araştırması için `.codex/skills/drkoc-historical-research/SKILL.md`; harita sembolojisi, etiket ve kartografik sunum için `.codex/skills/drkoc-atlas-cartography/SKILL.md` becerisini kullan.
 - Uygulama standardı için `DESIGN_SYSTEM.md` dosyasını oku. Atlaslara özgü renk ve sahne dili bu sistemden kopmamalı, ancak konuya anlam taşıyacak biçimde uyarlanabilir.
 - İlgili alt klasörde başka bir `AGENTS.md` varsa onun daha yerel kurallarını da uygula.

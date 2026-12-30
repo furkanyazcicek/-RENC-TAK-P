@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, UserPlus, X } from 'lucide-react'
+import { Check, UserPlus, X } from '../ui/ArtIcon.js'
 import { Alert, Avatar, Button, useToast } from '../ui'
 import { Panel } from '../dashboard'
 import {
@@ -74,7 +74,6 @@ export default function PendingStudentsPanel({ onChanged }) {
   return (
     <Panel
       title="Yeni kayıtlar"
-      description="Kaydolmuş ama listende olmayan öğrenciler. Onayladığında panelinde görünür."
       icon={UserPlus}
       iconTone="#F59E0B"
       padding={false}

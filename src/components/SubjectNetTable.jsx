@@ -1,4 +1,4 @@
-import { Table as TableIcon } from 'lucide-react'
+import { Table as TableIcon } from './ui/ArtIcon.js'
 import { Badge, Card, EmptyState, Table, TBody, TD, TH, THead, TR } from './ui'
 
 /**
@@ -14,7 +14,6 @@ export default function SubjectNetTable({ data }) {
       <EmptyState
         icon={TableIcon}
         title="Henüz deneme sonucu yok"
-        description="Bir deneme girdiğinde ders bazlı net tablosu burada oluşacak."
         compact
       />
     )

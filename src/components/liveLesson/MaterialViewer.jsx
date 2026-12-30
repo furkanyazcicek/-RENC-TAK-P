@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import useProtectedQuestionMedia from '../../hooks/useProtectedQuestionMedia'
-import { ExternalLink, FileText, ImageOff, Loader2, PenLine } from 'lucide-react'
+import { ExternalLink, FileText, ImageOff, Loader2, PenLine } from '../ui/ArtIcon.js'
 import { Button, EmptyState } from '../ui'
 import PdfViewer from '../PdfViewer'
 import { materialKindLabel } from '../../lib/liveLesson/status'

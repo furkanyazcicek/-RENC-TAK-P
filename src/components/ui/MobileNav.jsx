@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown, ChevronRight, LogOut, Menu, X } from 'lucide-react'
+import { sidebarGlyphFor } from './SidebarGlyphs'
 import { useAuth } from '../../context/AuthContext'
 import { activeNavPath, groupNavItems, navForRole, PROFILE_PATH, ROLE_LABELS, ROLE_TONES } from '../../lib/navigation'
 import { cn } from '../../lib/cn'
@@ -34,7 +35,7 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
 
   const role = visibleProfile?.role ?? 'student'
   const items = navForRole(role)
-  const activePath = role === 'student' ? activeNavPath(items, pathname) : pathname
+  const activePath = activeNavPath(items, pathname)
   const primary = items.filter((i) => i.primary).slice(0, role === 'student' ? 5 : 4)
   const hasMore = items.length > primary.length
 
@@ -76,7 +77,7 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
                   className="focus-ring flex flex-col items-center gap-1 rounded-btn px-1 py-1.5"
                 >
                   <span className="relative">
-                    <SoftIcon icon={Icon} mark={mark} tone={tone} size="mobile" active={active} />
+                    <SoftIcon icon={sidebarGlyphFor(to, null, Icon)} mark={mark} tone={tone} size="mobile" active={active} />
                     {showsUnread && <UnreadBadge count={unreadMessageCount} />}
                   </span>
                   <span
@@ -101,6 +102,7 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-expanded={drawerOpen}
+                aria-current={activePath && !primary.some(item => item.to === activePath) ? 'location' : undefined}
                 aria-label="Tüm menüyü aç"
                 className="focus-ring flex w-full flex-col items-center gap-1 rounded-btn px-1 py-1.5"
               >
@@ -171,7 +173,7 @@ function NavDrawer({ items, pathname, activePath, onClose, profile, role, onSign
         onKeyDown={keepFocus}
         aria-label="Gezinme menüsü"
         onClick={(e) => e.stopPropagation()}
-        className="panel-mobile-drawer absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto overscroll-contain
+        className="panel-mobile-drawer absolute inset-x-0 bottom-0 max-h-[min(90dvh,calc(100dvh-var(--safe-area-inset-top)))] overflow-y-auto overscroll-contain
                    rounded-t-[2rem] pb-safe-bottom shadow-overlay animate-fade-in-up"
       >
         <div className="panel-mobile-drawer__head sticky top-0 z-10">
@@ -307,7 +309,7 @@ function NavDrawer({ items, pathname, activePath, onClose, profile, role, onSign
                         )}
                       >
                         <span className="relative shrink-0">
-                          <SoftIcon icon={Icon} mark={mark} tone={tone} size="sm" active={active} />
+                          <SoftIcon icon={sidebarGlyphFor(to, null, Icon)} mark={mark} tone={tone} size="sm" active={active} />
                           {showsUnread && <UnreadBadge count={unreadMessageCount} />}
                         </span>
                         <span className="line-clamp-2">{label}</span>

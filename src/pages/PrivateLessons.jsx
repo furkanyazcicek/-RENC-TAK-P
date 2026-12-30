@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { RadioTower, ClipboardCheck, MessageSquareText, ArrowRight } from 'lucide-react'
+import { RadioTower, ClipboardCheck, MessageSquareText, ArrowRight } from '../components/ui/ArtIcon.js'
 import { AppShell } from '../components/ui'
 
 const links = [
@@ -10,7 +10,7 @@ const links = [
 
 export default function PrivateLessons() {
   return (
-    <AppShell title="Özel ders alanı" subtitle="Bağlı olduğun öğretmenle yürüttüğün çalışmalar">
+    <AppShell title="Özel ders alanı">
       <ul className="divide-y divide-line rounded-card border border-line bg-surface">
         {links.map(({ to, label, Icon }) => (
           <li key={to}>

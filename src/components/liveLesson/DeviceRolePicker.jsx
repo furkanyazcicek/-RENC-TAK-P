@@ -1,4 +1,4 @@
-import { Laptop, Monitor, PenLine } from 'lucide-react'
+import { Laptop, Monitor, PenLine } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { DEVICE_ROLES, DEVICE_ROLE_LIST } from '../../lib/liveLesson/deviceRole'
 
@@ -32,6 +32,7 @@ export default function DeviceRolePicker({ value, onChange, className }) {
               key={option.key}
               type="button"
               role="radio"
+              title={option.description}
               aria-checked={active}
               onClick={() => onChange(option.key)}
               className={cn(
@@ -52,7 +53,6 @@ export default function DeviceRolePicker({ value, onChange, className }) {
               <span className={cn('text-sm font-semibold', active ? 'text-brand-800' : 'text-ink')}>
                 {option.label}
               </span>
-              <span className="text-xs leading-snug text-ink/60">{option.description}</span>
             </button>
           )
         })}

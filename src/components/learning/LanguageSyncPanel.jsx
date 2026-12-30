@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Cloud, CloudOff, LoaderCircle, ShieldCheck } from 'lucide-react'
+import { Check, Cloud, CloudOff, LoaderCircle, ShieldCheck } from '../ui/ArtIcon.js'
 import { Button } from '../ui/index.js'
 import { LANGUAGE_SYNC_STATUS, languageSyncStatusLabel } from '../../lib/learning/languageActivity/outbox.js'
 import { useLanguageProgressSync } from './LanguageProgressBoundary.jsx'

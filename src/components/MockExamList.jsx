@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, Target, Trash2 } from 'lucide-react'
+import { ChevronDown, Target, Trash2 } from './ui/ArtIcon.js'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { cn } from '../lib/cn'
@@ -27,11 +27,6 @@ export default function MockExamList({ exams, readOnly = false, onChanged }) {
       <EmptyState
         icon={Target}
         title={readOnly ? 'Deneme sonucu yok' : 'Henüz deneme girmedin'}
-        description={
-          readOnly
-            ? 'Bu öğrenci henüz bir deneme sonucu girmemiş.'
-            : 'İlk deneme sonucunu girdiğinde net gelişimin burada birikmeye başlayacak.'
-        }
         compact
       />
     )

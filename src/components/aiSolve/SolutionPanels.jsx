@@ -13,7 +13,7 @@ import {
   ThumbsDown,
   ThumbsUp,
   XCircle,
-} from 'lucide-react'
+} from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Badge, Button, Card, CardBody, CardHeader } from '../ui'
 import { FEEDBACK_REASONS } from '../../lib/aiSolve'

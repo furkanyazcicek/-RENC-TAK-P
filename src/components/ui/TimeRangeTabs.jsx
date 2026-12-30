@@ -1,4 +1,4 @@
-import { Calendar, CalendarDays, CalendarRange, Sun } from 'lucide-react'
+import { Calendar, CalendarDays, CalendarRange, Sun } from './ArtIcon.js'
 import { cn } from '../../lib/cn'
 
 const ICONS = {

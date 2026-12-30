@@ -6,7 +6,7 @@ import {
   ClipboardList,
   ListTodo,
   Plus,
-} from 'lucide-react'
+} from '../components/ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -92,7 +92,6 @@ export default function Homeworks() {
   return (
     <AppShell
       title="Ödevler"
-      subtitle={isTeacher ? 'Öğrencilerine ödev ata ve takip et' : 'Sana atanan ödevler'}
       loading={loading}
       loadingLabel="Ödevler yükleniyor…"
       showPageIntro={false}
@@ -114,13 +113,6 @@ export default function Homeworks() {
             : firstName
               ? `${firstName}, ödev tablon`
               : 'Ödev tablon'
-        }
-        subtitle={
-          homeworks.length
-            ? `${homeworks.length} ödevin ${stats.done.length} tanesi tamamlandı`
-            : isTeacher
-              ? 'İlk ödevi atadığında takip tablosu burada oluşur'
-              : 'Öğretmenin ödev atadığında burada görünecek'
         }
         badge={
           stats.overdue.length
@@ -147,7 +139,6 @@ export default function Homeworks() {
         <MetricTile
           label="Devam Eden"
           value={stats.pending.length}
-          hint={stats.pending.length ? 'tamamlanmayı bekliyor' : 'bekleyen yok'}
           icon={ListTodo}
           tone="brand"
         />
@@ -161,7 +152,6 @@ export default function Homeworks() {
         <MetricTile
           label="Geciken"
           value={stats.overdue.length}
-          hint={stats.overdue.length ? 'teslim tarihi geçti' : 'gecikme yok'}
           icon={AlarmClock}
           tone={stats.overdue.length ? 'danger' : 'success'}
           onClick={stats.overdue.length ? () => setTab('overdue') : undefined}
@@ -178,11 +168,6 @@ export default function Homeworks() {
       {stats.completionPct != null && homeworks.length > 1 && (
         <Panel
           title="Tamamlanma Oranı"
-          description={
-            isTeacher
-              ? 'Atadığın tüm ödevler içinde tamamlananların payı'
-              : 'Sana atanan tüm ödevler içinde tamamladıklarının payı'
-          }
           icon={CheckCircle2}
           iconTone="#059669"
         >
@@ -204,16 +189,8 @@ export default function Homeworks() {
 
       <Panel
         title="Ödev Listesi"
-        description="Daireye dokunarak bir ödevi tamamlandı olarak işaretleyebilirsin"
         icon={ClipboardList}
         action={<Tabs items={tabs} value={tab} onChange={setTab} />}
-        footnote={
-          tab === 'pending'
-            ? 'Geciken ödevler listenin başında gösterilir.'
-            : tab === 'overdue'
-              ? 'Teslim tarihi bugünden önce olan ve hâlâ tamamlanmamış ödevler.'
-              : null
-        }
       >
         <HomeworkList
           homeworks={visible}
@@ -229,7 +206,6 @@ export default function Homeworks() {
           open={formOpen}
           onClose={() => setFormOpen(false)}
           title="Yeni Ödev Ata"
-          description="Öğrenciyi seç, başlığı yaz ve istersen teslim tarihi belirle."
           maxWidth="max-w-xl"
         >
           <HomeworkForm

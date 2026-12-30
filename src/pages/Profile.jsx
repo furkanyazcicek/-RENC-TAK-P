@@ -1,19 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import {
-  Bell,
-  BellOff,
-  BellRing,
-  CalendarDays,
-  Clock,
-  LogOut,
-  Lock,
-  Mail,
-  ShieldCheck,
-  Target,
-  User,
-  Award,
-} from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
+import { Award, Bell, BellOff, BellRing, LogOut } from '../components/ui/ArtIcon.js'
 
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -42,7 +30,41 @@ import {
 import ExamProfileFields from '../components/ExamProfileFields'
 import StudentParentLinkPanel from '../components/parent/StudentParentLinkPanel'
 import { AppShell, Alert, Badge, Button, Field, Input, useToast } from '../components/ui'
-import { CountdownRing, DashboardHero, MetricTile, Panel } from '../components/dashboard'
+import { CountdownRing, DashboardHero, Panel } from '../components/dashboard'
+
+function SettingsIcon({ name, className, size = 20 }) {
+  return (
+    <img
+      src={`/images/interface/account-settings/${name}.webp`}
+      width={size}
+      height={size}
+      className={className}
+      alt=""
+      draggable={false}
+    />
+  )
+}
+
+function EmailIcon({ className }) {
+  return <SettingsIcon name="email" className={className} />
+}
+
+function PasswordIcon({ className }) {
+  return <SettingsIcon name="password" className={className} />
+}
+
+function SettingsRow({ title, icon, children }) {
+  return <details className="group border-b border-line last:border-b-0">
+    <summary className="focus-ring flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-2 marker:hidden [&::-webkit-details-marker]:hidden">
+      <SettingsIcon name={icon} size={44} className="h-11 w-11 shrink-0 object-contain" />
+      <strong className="min-w-0 flex-1 text-sm font-semibold text-ink">{title}</strong>
+      <ChevronDown size={19} className="shrink-0 text-ink/55 transition-transform group-open:rotate-180" aria-hidden="true" />
+    </summary>
+    <div className="space-y-4 px-4 pb-5 pt-1">
+      {children}
+    </div>
+  </details>
+}
 
 /**
  * Profil — hesaba ait her şey tek sayfada.
@@ -266,7 +288,7 @@ export default function Profile() {
       .toLocaleUpperCase('tr-TR') || '?'
 
   return (
-    <AppShell title="Profilim" subtitle="Hesap bilgilerin ve tercihlerin" width="narrow" showPageIntro={false}>
+    <AppShell title="Profilim" width="narrow" showPageIntro={false}>
       <DashboardHero
         asPageHeader
         eyebrow="Profil"
@@ -279,42 +301,22 @@ export default function Profile() {
 
       {/* ---------- HESAP ÖZETİ (yalnızca öğrenci) ---------- */}
       {isStudent && ownStats && !ownStats.error && (
-        <div className="grid grid-cols-3 gap-4">
-          <MetricTile
-            label="Toplam Çalışma"
-            value={formatMinutes(ownStats.minutes)}
-            icon={Clock}
-            tone="brand"
-          />
-          <MetricTile
-            label="Çalışma Kaydı"
-            value={ownStats.logCount}
-            hint="günlük kayıt"
-            icon={CalendarDays}
-            tone="info"
-          />
-          <MetricTile
-            label="Deneme"
-            value={ownStats.examCount}
-            hint="branş + genel"
-            icon={Target}
-            tone="success"
-          />
-        </div>
+        <dl className="study-account-summary" aria-label="Çalışma özeti">
+          <div><dt>Toplam süre</dt><dd>{formatMinutes(ownStats.minutes)}</dd></div>
+          <div><dt>Günlük kayıt</dt><dd>{ownStats.logCount}</dd></div>
+          <div><dt>Deneme</dt><dd>{ownStats.examCount}</dd></div>
+        </dl>
       )}
 
-      {isStudent && <Panel title="Çalışma rozetlerim" description="Kolay, orta ve zor çalışma hedefleri" icon={Award}>
+      {isStudent && <Panel title="Çalışma rozetlerim" icon={Award}>
         {!ownStats ? <p role="status" className="text-sm text-ink/70">Rozetlerin hazırlanıyor…</p> : ownStats.error ? (
           <div className="space-y-3"><Alert tone="warning">Çalışma rozetlerin yüklenemedi.</Alert><Button variant="secondary" onClick={() => setStatsRefresh(value => value + 1)}>Yeniden dene</Button></div>
         ) : <StudyBadgeCollection key={studentId} stats={ownStats.achievements} />}
       </Panel>}
 
-      {/* ---------- HESAP BİLGİLERİ ---------- */}
-      <Panel
-        title="Hesap Bilgileri"
-        description="Adın uygulamanın her yerinde bu şekilde görünür"
-        icon={User}
-      >
+      <h2 className="font-display text-lg font-bold text-ink">Hesap ayarları</h2>
+      <section className="overflow-hidden rounded-card border border-line bg-surface" aria-label="Hesap ayarları">
+      <SettingsRow title="Hesap bilgileri" icon="identity">
         <form className="flex flex-col gap-4" onSubmit={handleSaveName}>
           <Field label="Ad Soyad" required>
             {({ id }) => (
@@ -329,9 +331,9 @@ export default function Profile() {
             )}
           </Field>
 
-          <Field label="E-posta" hint="E-posta adresi değiştirilemez.">
+          <Field label="E-posta">
             {({ id }) => (
-              <Input id={id} value={user?.email ?? ''} icon={Mail} readOnly disabled />
+              <Input id={id} value={user?.email ?? ''} icon={EmailIcon} readOnly disabled />
             )}
           </Field>
 
@@ -357,33 +359,65 @@ export default function Profile() {
             </Button>
           </div>
         </form>
-      </Panel>
+
+        <form className="flex flex-col gap-4 border-t border-line pt-4" aria-labelledby="account-password-title" onSubmit={handleChangePassword}>
+          <h3 id="account-password-title" className="text-sm font-semibold text-ink">Şifre değiştir</h3>
+          {passwordError && <Alert tone="danger">{passwordError}</Alert>}
+
+          <Field label="Yeni Şifre" hint="En az 6 karakter" required>
+            {({ id }) => (
+              <Input
+                id={id}
+                type="password"
+                icon={PasswordIcon}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••"
+              />
+            )}
+          </Field>
+
+          <Field label="Yeni Şifre (tekrar)" required>
+            {({ id }) => (
+              <Input
+                id={id}
+                type="password"
+                icon={PasswordIcon}
+                autoComplete="new-password"
+                value={passwordAgain}
+                onChange={(e) => setPasswordAgain(e.target.value)}
+                placeholder="••••••"
+              />
+            )}
+          </Field>
+
+          <div>
+            <Button
+              type="submit"
+              loading={savingPassword}
+              disabled={savingPassword || !password || !passwordAgain}
+            >
+              Şifreyi güncelle
+            </Button>
+          </div>
+        </form>
+      </SettingsRow>
 
       {/* ---------- SINAV BİLGİLERİ (yalnızca öğrenci) ---------- */}
       {isStudent && (
-        <Panel
-          title="Sınav Bilgilerin"
-          description="Anasayfandaki geri sayım ve seviyene uygun öneriler bu bilgiden çıkar"
-          icon={Target}
-          iconTone="#059669"
-          footnote="Sınav tarihini boş bırakırsan uygulama son yılların takvimine göre tahmini bir tarih kullanır ve bunu geri sayımın altında belirtir."
-        >
+        <SettingsRow title="Sınav bilgilerin" icon="exam">
           <form className="flex flex-col gap-4" onSubmit={handleSaveExam}>
             {examError && <Alert tone="danger">{examError}</Alert>}
 
             {countdown && (
               <div className="flex flex-wrap items-center gap-5 rounded-card border border-line bg-surface-muted p-4">
-                <CountdownRing countdown={countdown} size={124} stroke={10} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-ink">
-                    {gradeLabel(profile?.grade) ?? 'Sınıf belirtilmedi'}
-                    {profile?.is_exam_year === false ? ' · ara sınıf' : ''}
-                    {profile?.is_exam_year === true ? ' · sınav senesi' : ''}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-ink/60">
-                    Aşağıdaki alanları değiştirdiğinde geri sayım anında güncellenir.
-                  </p>
-                </div>
+                <CountdownRing countdown={countdown} size={124} stroke={10} compact />
+                <p className="min-w-0 flex-1 text-sm font-semibold text-ink">
+                  {gradeLabel(profile?.grade) ?? 'Sınıf belirtilmedi'}
+                  {profile?.is_exam_year === false ? ' · ara sınıf' : ''}
+                  {profile?.is_exam_year === true ? ' · sınav senesi' : ''}
+                </p>
               </div>
             )}
 
@@ -395,41 +429,27 @@ export default function Profile() {
               </Button>
             </div>
           </form>
-        </Panel>
+        </SettingsRow>
       )}
 
-      {/* ---------- VELİ DOĞRULAMA (yalnızca öğrenci) ----------
-          Veli–öğrenci eşleşmesinin başladığı yer burasıdır; veli kendi
-          kayıt ekranından öğrenci seçemez. */}
-      {isStudent && <Panel title="Topluluk"><p className="mb-3 text-sm text-ink/70">Topluluk kullanıcı adı, arkadaşlar ve paylaşım izinlerin.</p><Button as={Link} to="/topluluk" variant="secondary">Topluluğu aç</Button></Panel>}
-      {isStudent && <StudentParentLinkPanel />}
-      {isStudent && privateLessonAccount === user?.id && (
-        <Panel title="Özel ders">
-          <p className="mb-3 text-sm text-ink/70">Bağlı öğretmeninle canlı derslere, ödevlere ve mesajlara buradan ulaşabilirsin.</p>
-          <Button as={Link} to="/ozel-ders" variant="secondary">Özel ders alanını aç</Button>
-        </Panel>
+      {isStudent && (
+        <SettingsRow title="Topluluk" icon="community">
+          <Button as={Link} to="/topluluk" variant="secondary">Topluluğu aç</Button>
+        </SettingsRow>
+      )}
+      {isStudent && (
+        <SettingsRow title="Veli doğrula" icon="parent">
+          <StudentParentLinkPanel />
+        </SettingsRow>
       )}
       {isStudent && privateLessonAccount !== user?.id && lessonArchiveAccount === user?.id && (
-        <Panel title="Geçmiş dersler">
-          <p className="mb-3 text-sm text-ink/70">Geçmiş özel ders kayıtlarına, paylaşılan materyallere ve tahta sayfalarına ulaşabilirsin.</p>
+        <SettingsRow title="Geçmiş dersler" icon="archive">
           <Button as={Link} to="/ders-gecmisi" variant="secondary">Ders geçmişimi aç</Button>
-        </Panel>
+        </SettingsRow>
       )}
 
       {/* ---------- BİLDİRİMLER ---------- */}
-      <Panel
-        title="Bildirimler"
-        description={
-          isStudent
-            ? 'Yeni ödev, mesaj ve soru yanıtı için cihaz bildirimi'
-            : role === 'teacher'
-              ? 'Öğrencilerin mesaj, çalışma, deneme ve tamamlama kayıtları için cihaz bildirimi'
-              : 'Hesabınla ilgili yeni gelişmeler için cihaz bildirimi'
-        }
-        icon={Bell}
-        iconTone="#D97706"
-        footnote="Bildirimler cihaz bazlıdır. iPad veya iPhone'da siteyi önce Safari'deki Paylaş menüsünden Ana Ekran'a ekle, sonra bu ekrandan aç."
-      >
+      <SettingsRow title="Bildirimler" icon="notifications">
         {!pushStatus.supported ? (
           <Alert tone="info">Bu tarayıcı push bildirimlerini desteklemiyor.</Alert>
         ) : pushStatus.permission === 'denied' ? (
@@ -453,18 +473,9 @@ export default function Profile() {
                   <Bell className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
                 )}
               </span>
-              <div>
-                <p className="text-sm font-semibold text-ink">
-                  {pushStatus.subscribed ? 'Bildirimler açık' : 'Bildirimler kapalı'}
-                </p>
-                <p className="text-xs text-ink/60">
-                  {pushStatus.subscribed
-                    ? 'Bu cihazda bildirim alıyorsun.'
-                    : role === 'teacher'
-                      ? 'Açarsan öğrenci hareketlerinden anında haberin olur.'
-                      : 'Açarsan mesaj, yeni ödev ve soru çözümlerinden anında haberin olur.'}
-                </p>
-              </div>
+              <p className="text-sm font-semibold text-ink">
+                {pushStatus.subscribed ? 'Bildirimler açık' : 'Bildirimler kapalı'}
+              </p>
             </div>
             <Button
               variant={pushStatus.subscribed ? 'secondary' : 'primary'}
@@ -476,64 +487,15 @@ export default function Profile() {
             </Button>
           </div>
         )}
-      </Panel>
-
-      {/* ---------- GÜVENLİK ---------- */}
-      <Panel
-        title="Şifre Değiştir"
-        description="Yeni şifreni belirle — bir sonraki girişte bunu kullanacaksın"
-        icon={ShieldCheck}
-        iconTone="#059669"
-      >
-        <form className="flex flex-col gap-4" onSubmit={handleChangePassword}>
-          {passwordError && <Alert tone="danger">{passwordError}</Alert>}
-
-          <Field label="Yeni Şifre" hint="En az 6 karakter" required>
-            {({ id }) => (
-              <Input
-                id={id}
-                type="password"
-                icon={Lock}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••"
-              />
-            )}
-          </Field>
-
-          <Field label="Yeni Şifre (tekrar)" required>
-            {({ id }) => (
-              <Input
-                id={id}
-                type="password"
-                icon={Lock}
-                autoComplete="new-password"
-                value={passwordAgain}
-                onChange={(e) => setPasswordAgain(e.target.value)}
-                placeholder="••••••"
-              />
-            )}
-          </Field>
-
-          <div>
-            <Button
-              type="submit"
-              loading={savingPassword}
-              disabled={savingPassword || !password || !passwordAgain}
-            >
-              Şifreyi güncelle
-            </Button>
-          </div>
-        </form>
-      </Panel>
+      </SettingsRow>
 
       {/* ---------- OTURUM ---------- */}
-      <Panel title="Oturum" description="Bu cihazdaki oturumunu kapat" icon={LogOut} iconTone="#E11D48">
+      <SettingsRow title="Oturum" icon="session">
         <Button variant="danger" icon={LogOut} onClick={signOut}>
           Çıkış yap
         </Button>
-      </Panel>
+      </SettingsRow>
+      </section>
     </AppShell>
   )
 }

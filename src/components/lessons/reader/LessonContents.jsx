@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check } from '../../ui/ArtIcon.js'
 import { Inline } from './Prose'
 
 function ContentsList({ sections, completedSections, documentTitle }) {

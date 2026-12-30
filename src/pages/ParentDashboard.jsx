@@ -2,24 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
-import {
-  CalendarDays,
-  CheckCircle2,
-  Clock,
-  Eye,
-  Flame,
-  Link2,
-  ListChecks,
-  LogOut,
-  PieChart,
-  ShieldCheck,
-  ThumbsUp,
-  Trash2,
-  TrendingUp,
-  UserCheck,
-  UserX,
-  XCircle,
-} from 'lucide-react'
+import { CalendarDays, CheckCircle2, Clock, Eye, Flame, Link2, ListChecks, LogOut, PieChart, ShieldCheck, ThumbsUp, Trash2, TrendingUp, UserCheck, UserX, XCircle } from 'lucide-react'
 
 import MockExamTrendChart from '../components/MockExamTrendChart'
 import BranchExamNetChart from '../components/BranchExamNetChart'
@@ -305,22 +288,22 @@ export default function ParentDashboard() {
 
   const header = (
     <header className="panel-topbar sticky top-0 z-sticky pt-safe-top">
-      <div className="mx-auto flex min-h-[5.25rem] max-w-content items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-[4.5rem] max-w-content items-center justify-between gap-2 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <Logo size="sm" markOnly />
           <div className="min-w-0">
             <h1 className="truncate font-display font-bold leading-tight text-ink">Veli Paneli</h1>
             <p className="flex items-center gap-1.5 truncate text-xs text-ink/60">
               <Eye className="h-3 w-3 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-              Dr. Koç · gözlemci modu
+              Gözlemci modu
             </p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Button variant="secondary" size="sm" icon={Link2} onClick={() => setLinkModal(true)}>
+          <Button variant="secondary" size="sm" icon={Link2} aria-label="Bağlantılar" onClick={() => setLinkModal(true)}>
             <span className="hidden xs:inline">Bağlantılar</span>
           </Button>
-          <Button variant="ghost" size="sm" icon={LogOut} onClick={handleLogout}>
+          <Button variant="ghost" size="sm" icon={LogOut} aria-label="Çıkış yap" onClick={handleLogout}>
             <span className="hidden sm:inline">Çıkış</span>
           </Button>
         </div>
@@ -357,7 +340,6 @@ export default function ParentDashboard() {
           <EmptyState
             icon={UserX}
             title="Henüz bağlı öğrenci yok"
-            description="Öğrencinizin verilerini görebilmek için yukarıdaki alana, öğrencinin kendi profilinden oluşturduğu doğrulama kodunu girin. Bağlantı öğrenci onayladıktan sonra aktifleşir."
             compact
             className="border-dashed shadow-none"
           />
@@ -374,14 +356,6 @@ export default function ParentDashboard() {
     wrong: { title: 'Günlük Yanlış Sayısı Dökümü', field: 'wrong', suffix: ' yanlış', tone: 'text-danger-600' },
   }
   const activeMeta = detailModal ? detailModalMeta[detailModal] : null
-
-  const initials =
-    studentName
-      ?.split(' ')
-      .map((p) => p[0])
-      .slice(0, 2)
-      .join('')
-      .toLocaleUpperCase('tr-TR') || '?'
 
   const lastExamNet = examRows[0]?.totalNet ?? null
 
@@ -418,15 +392,12 @@ export default function ParentDashboard() {
             {/* ---------- KARŞILAMA ---------- */}
             <DashboardHero
               asPageHeader
-              eyebrow="Veli Paneli"
+              className="panel-welcome"
               title={studentName}
-              subtitle="Aşağıdaki tablo yalnızca görüntülemeniz içindir; hiçbir kayıt değiştirilemez."
-              avatar={initials}
-              badge={{ label: 'Gözlemci modu', tone: 'glass' }}
               highlights={[
                 { label: 'Kesintisiz seri', value: streak ? `${streak} gün` : '—' },
                 { label: 'Bu hafta', value: formatMinutes(wow.thisWeek.minutes) },
-                { label: 'İsabet', value: overallAccuracy != null ? `%${overallAccuracy}` : '—' },
+                { label: 'Doğruluk', value: overallAccuracy != null ? `%${overallAccuracy}` : '—' },
               ]}
             />
 
@@ -434,7 +405,7 @@ export default function ParentDashboard() {
             <InsightBar insights={insights} title="Bu haftanın özeti" />
 
             {/* ---------- METRİKLER ---------- */}
-            <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 min-[364px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               <MetricTile
                 label="Toplam Çalışma"
                 value={formatMinutes(overall.minutes)}
@@ -474,7 +445,6 @@ export default function ParentDashboard() {
                 value={overall.incorrect}
                 icon={XCircle}
                 tone="danger"
-                hint="üzerine çalışılacak alan"
                 onClick={() => setDetailModal('wrong')}
               />
             </div>
@@ -485,7 +455,6 @@ export default function ParentDashboard() {
             <div className="grid lg:grid-cols-2 gap-5">
               <Panel
                 title="Çalışma Düzeni"
-                description="Son 14 gün — koyu kareler daha uzun çalışılan günler"
                 icon={Flame}
                 iconTone="#D97706"
                 footnote={
@@ -520,7 +489,6 @@ export default function ParentDashboard() {
 
               <Panel
                 title="Ders Bazlı Çalışma Dağılımı"
-                description="Çözülen soruların derslere göre payı (tüm zamanlar)"
                 icon={ListChecks}
                 iconTone="#DB2777"
               >
@@ -534,7 +502,6 @@ export default function ParentDashboard() {
             {/* ---------- GÜNLÜK DAĞILIM ---------- */}
             <Panel
               title="Günlük Ders/Konu Dağılımı"
-              description="Bir tarih seçerek o günün soru dağılımını görebilirsiniz"
               icon={PieChart}
               iconTone="#0891B2"
               action={
@@ -559,7 +526,6 @@ export default function ParentDashboard() {
                 <EmptyState
                   icon={CalendarDays}
                   title="Bir tarih seçin"
-                  description="Sağ üstteki takvimden gün seçtiğinizde o günün ders ve konu bazlı soru dağılımı burada görünür."
                   compact
                   className="border-dashed shadow-none"
                 />
@@ -585,9 +551,6 @@ export default function ParentDashboard() {
               <div className="flex items-end justify-between gap-3 flex-wrap">
                 <div>
                   <h2 className="section-title">Deneme Sınavı Sonuçları</h2>
-                  <p className="mt-0.5 text-sm text-ink/60">
-                    Bir denemeye tıklayarak ders bazlı net dökümünü açabilirsiniz.
-                  </p>
                 </div>
                 {lastExamNet != null && (
                   <Badge tone="brand" icon={TrendingUp}>
@@ -606,11 +569,6 @@ export default function ParentDashboard() {
 
               <Panel
                 title="Net Gelişimi"
-                description={
-                  activeExamType
-                    ? `${activeExamType} denemelerinin net seyri — türler ayrı gösterilir`
-                    : undefined
-                }
                 icon={TrendingUp}
                 iconTone="#059669"
               >
@@ -625,7 +583,6 @@ export default function ParentDashboard() {
               {branchExams.length > 0 && (
                 <Panel
                   title="Branş Denemeleri"
-                  description="Tek ders üzerine çözülen denemelerin net gelişimi"
                   icon={TrendingUp}
                   iconTone="#7C3AED"
                 >
@@ -652,7 +609,6 @@ export default function ParentDashboard() {
                 <EmptyState
                   icon={ListChecks}
                   title="Henüz ödev atanmamış"
-                  description="Koç tarafından ödev atandığında burada durumuyla birlikte görünecek."
                   compact
                 />
               ) : (

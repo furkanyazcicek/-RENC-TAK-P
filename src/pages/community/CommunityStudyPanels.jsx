@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, CircleHelp, Clock3, Minus, NotebookPen, Plus } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowDownRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clock3, History, Minus, Pencil, Plus } from '../../components/ui/ArtIcon.js'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import { calcNet, buildSubjectPerformance, resolveBranchExamNet } from '../../lib/examHelpers'
 import { accuracy, combineStudyEntries, examTotalNet, splitBySource, totals, subjectBreakdown, toKey } from '../../lib/insights'
@@ -8,7 +9,9 @@ import { buildTopicStats } from '../../lib/topicHelpers'
 import { splitSubjectTopic, subjectOf } from '../../lib/subjectSplit'
 import { branchExamMinutes, mockExamMinutes } from '../../lib/examDuration'
 import { compareStudyPeriods, studyMetricDelta } from '../../lib/studyComparison'
-import { buildTopicStudyNeeds, TOPIC_STUDY_BANDS, TOPIC_STUDY_MIN_QUESTIONS } from '../../lib/topicStudyNeeds'
+import { buildTopicStudyNeeds, topicIdentity, TOPIC_STUDY_BANDS, TOPIC_STUDY_MIN_QUESTIONS } from '../../lib/topicStudyNeeds'
+import AnalysisIcon from '../../components/study/AnalysisIcon'
+import '../../styles/analysis.css'
 import StudyStopwatchCard from '../../components/study/StudyStopwatchCard'
 
 const dateLabel = date => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
@@ -61,25 +64,45 @@ export function createPreviewStudyData() {
   return { dailyLogs, mockExams, branchExams }
 }
 
-function PageHeading({ title, subtitle }) {
-  return <header className="cd-page-title"><div><h1>{title}</h1><p>{subtitle}</p></div></header>
+function PageHeading({ title }) {
+  return <header className="cd-page-title"><div><h1>{title}</h1></div></header>
 }
 
 function Segmented({ choices, value, onChange, label }) {
   return <div className="cd-segment cd-chart-segment" role="group" aria-label={label}>{choices.map(([id, text]) => <button type="button" key={id} aria-pressed={id === value} onClick={() => onChange(id)}>{text}</button>)}</div>
 }
 
-function TopicLine({ row, onFilter }) {
-  return <button className="cd-list-line" type="button" onClick={() => onFilter(row.subject,row.topic)}><span><strong>{row.topic}</strong><small>{row.subject} · {row.correct + row.incorrect + row.empty} soru · {number(calcNet(row.correct,row.incorrect))} net</small></span><b>{row.accuracy == null ? '—' : `%${row.accuracy}`}</b><ChevronRight size={17} /></button>
+function TopicLine({ row, onSelect }) {
+  return <button className="cd-list-line" type="button" onClick={() => onSelect(row.key)}><span><strong>{row.topic}</strong><small>{row.subject} · {row.correct + row.incorrect + row.empty} soru · {number(calcNet(row.correct,row.incorrect))} net</small></span><b>{row.accuracy == null ? '—' : `%${row.accuracy}`}</b><ChevronRight size={17} /></button>
 }
 
 function DailyRecord({ row, showDate, onEdit }) {
   const { subject, topic } = splitSubjectTopic(row.topic)
   const n = row.correct + row.incorrect + row.empty
-  return <article className="cd-log-row"><div className="cd-log-top"><div><strong>{subject}</strong><small>{topic}{showDate ? ` · ${dateLabel(row.study_date)}` : ''}</small></div><span className="cd-log-time"><Clock3 size={14} />{displayStudyMinutes(row.duration_minutes)}</span></div><dl className="cd-log-results"><div className="cd-result-correct"><dt>Doğru</dt><dd>{row.correct}</dd></div><div className="cd-result-incorrect"><dt>Yanlış</dt><dd>{row.incorrect}</dd></div><div><dt>Boş</dt><dd>{row.empty}</dd></div><div className="cd-log-net"><dt>Net</dt><dd>{n ? number(calcNet(row.correct,row.incorrect)) : '—'}</dd></div></dl>{onEdit&&<button className="cd-text-button" type="button" onClick={()=>onEdit(row)}>Kaydı düzenle</button>}</article>
+  return <article className="cd-log-row"><div className="cd-log-top"><div><strong>{subject}</strong><small>{topic}{showDate ? ` · ${dateLabel(row.study_date)}` : ''}</small></div><span className="cd-log-time"><Clock3 size={14} />{displayStudyMinutes(row.duration_minutes)}</span></div><dl className="cd-log-results"><div className="cd-result-correct"><dt>Doğru</dt><dd>{row.correct}</dd></div><div className="cd-result-incorrect"><dt>Yanlış</dt><dd>{row.incorrect}</dd></div><div><dt>Boş</dt><dd>{row.empty}</dd></div><div className="cd-log-net"><dt>Net</dt><dd>{n ? number(calcNet(row.correct,row.incorrect)) : '—'}</dd></div></dl>{onEdit&&<button className="cd-text-button cd-edit-record" type="button" onClick={()=>onEdit(row)}><Pencil size={16} />Kaydı düzenle</button>}</article>
 }
 
-export function WorkView({ onOpen, notebookItems = [], ownPosts = [], logs, timer, openManual, openTimed, onDiscard, stopwatchContent, workLinks, onEdit }) {
+function WorkShortcuts({ items, section, onToggle }) {
+  return <nav className="cd-work-list" aria-label="Çalışma kısayolları">
+    {items.map(({ label, icon, to, description, count }) => {
+      const Action = to ? Link : 'button'
+      const props = to ? { to } : {
+        type: 'button',
+        'aria-expanded': section === label,
+        onClick: () => onToggle(section === label ? '' : label),
+      }
+      return <Action key={label} className="cd-work-shortcut" title={description} {...props}>
+        <span className="cd-subject-illustration">
+          <img src={`/images/interface/study-${icon}.webp`} alt="" width="52" height="52" />
+        </span>
+        <span>{label}</span>
+        {count && <small>{count}</small>}
+      </Action>
+    })}
+  </nav>
+}
+
+export function WorkView({ onOpen, notebookItems = [], logs, timer, openManual, openTimed, onDiscard, stopwatchContent, workLinks, onEdit }) {
   const today = toKey(new Date())
   const [selectedDate, setSelectedDate] = useState(today)
   const [history, setHistory] = useState(false)
@@ -88,21 +111,88 @@ export function WorkView({ onOpen, notebookItems = [], ownPosts = [], logs, time
   const shown = logs.filter(row => history || row.study_date === selectedDate).sort((a,b) => b.study_date.localeCompare(a.study_date))
   const summary = totals(shown)
   return <>
-    <PageHeading title="Çalışmalarım" subtitle="Çalışma süren, soru kayıtların ve defterin" />
+    <PageHeading title="Çalışmalarım" />
+    <WorkShortcuts items={workLinks ?? [
+      { label: 'Defterim', icon: 'notebook', description: 'Kişisel kaynaklarım', count: `${notebookItems.length} çözüm` },
+    ]} section={section} onToggle={setSection} />
+    {section === 'Defterim' && <div className="cd-section"><h2>Kaynak çözümler</h2>{notebookItems.length ? notebookItems.map(item => <button key={item.solutionId} className="cd-list-line" onClick={() => onOpen(item.postId)}><span>{item.title}</span><ChevronRight size={18} /></button>) : <p>Bir çözümü defterine kaydettiğinde burada görünecek.</p>}</div>}
     <div className="cd-today-overview"><div><span>Bugün</span><strong>{displayStudyMinutes(todaySummary.minutes)}</strong></div><div><span>Çözülen soru</span><strong>{todaySummary.solved}</strong></div><div><span>Günlük net</span><strong>{todaySummary.solved ? number(calcNet(todaySummary.correct,todaySummary.incorrect)) : '—'}</strong></div></div>
     {stopwatchContent || <StudyStopwatchCard timer={timer} onFinish={openTimed} onSave={openTimed} onDiscard={onDiscard} />}
-    <section className="cd-section cd-daily-panel"><div className="cd-study-heading"><div><h2>Günlük çalışma takibi</h2><p>Tüm kendi çalışma kayıtların</p></div><button className="cd-primary cd-add-record" onClick={openManual}><Plus size={18} />Kayıt ekle</button></div>
-      <div className="cd-daily-filter"><label><CalendarDays size={17} /><input aria-label="Kayıt tarihi" type="date" max={today} value={selectedDate} onChange={event => { setSelectedDate(event.target.value); setHistory(false) }} /></label><button className="cd-secondary" type="button" aria-pressed={history} onClick={() => setHistory(!history)}>{history ? 'Seçili gün' : 'Tüm kayıtlar'}</button></div>
+    <section className="cd-section cd-daily-panel">
+      <div className="cd-study-heading">
+        <h2>Günlük çalışma takibi</h2>
+        <button type="button" className="cd-primary cd-add-record" onClick={openManual}>
+          <Plus size={18} aria-hidden="true" />Kayıt ekle
+        </button>
+      </div>
+      <div className="cd-daily-filter">
+        <label>
+          <CalendarDays size={18} aria-hidden="true" />
+          <input aria-label="Kayıt tarihi" type="date" max={today} value={selectedDate}
+            onChange={event => { setSelectedDate(event.target.value); setHistory(false) }} />
+        </label>
+        <button className="cd-secondary" type="button" aria-pressed={history} onClick={() => setHistory(!history)}>
+          <History size={17} aria-hidden="true" />{history ? 'Seçili gün' : 'Tüm kayıtlar'}
+        </button>
+      </div>
       <div className="cd-daily-summary"><span>{shown.length} kayıt</span><strong>{displayStudyMinutes(summary.minutes)} · {summary.solved} soru</strong></div>
       <div className="cd-log-list">{shown.length ? shown.map(row => <DailyRecord key={row.id} row={row} showDate={history} onEdit={onEdit}/>) : <p>Bu gün için çalışma kaydı yok.</p>}</div>
     </section>
-    {workLinks || <div className="cd-work-list">{[{name:'Sorunlu sorular',value:`${ownPosts.length} soru`,Icon:CircleHelp,color:'mint',copy:'Çözüm takibi'},{name:'Defterim',value:`${notebookItems.length} çözüm`,Icon:NotebookPen,color:'peach',copy:'Kişisel kaynaklarım'}].map(({ name,value,Icon,color,copy }) => <button key={name} className="cd-work-row" aria-expanded={section===name} onClick={() => setSection(section===name?'':name)}><span className={`cd-work-icon ${color}`}><Icon size={24} strokeWidth={1.65} /></span><span><strong>{name}</strong><small>{copy}</small></span><b>{value}</b><ChevronRight size={17} /></button>)}</div>}
-    {section === 'Sorunlu sorular' && <div className="cd-section"><h2>Sorularım</h2>{ownPosts.map(post => <button className="cd-list-line" key={post.id} onClick={() => onOpen(post.id)}><span>{post.topic}</span><ChevronRight size={18} /></button>)}</div>}
-    {section === 'Defterim' && <div className="cd-section"><h2>Kaynak çözümler</h2>{notebookItems.length ? notebookItems.map(item => <button key={item.solutionId} className="cd-list-line" onClick={() => onOpen(item.postId)}><span>{item.title}</span><ChevronRight size={18} /></button>) : <p>Bir çözümü defterine kaydettiğinde burada görünecek.</p>}</div>}
   </>
 }
 
 const COLORS = { correct: 'var(--cd-chart-correct)', incorrect: 'var(--cd-chart-incorrect)', empty: 'var(--cd-chart-empty)' }
+const ANALYSIS_TABS = [
+  ['study', 'Çalışma'], ['answers', 'Soru'], ['exams', 'Deneme'],
+  ['branch', 'Branş'], ['comparison', 'Kıyasla'], ['topics', 'Konular'],
+]
+
+function AnalysisTabs({ tab, onChange }) {
+  return (
+    <div className="analysis-tabs" role="group" aria-label="Analiz grafiği">
+      {ANALYSIS_TABS.map(([id, label]) => (
+        <button type="button" key={id} aria-pressed={tab === id} onClick={() => onChange(id)}>
+          <AnalysisIcon name={id} size={40} />
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function AnalysisTitle({ icon, children }) {
+  return <h2 className="analysis-title"><AnalysisIcon name={icon} />{children}</h2>
+}
+
+export function AnalysisEmpty({ icon, children, action }) {
+  return (
+    <div className="analysis-empty">
+      <AnalysisIcon name={icon} size={62} />
+      <p role="status">{children}</p>
+      {action}
+    </div>
+  )
+}
+
+function StudyMetrics({ summary, estimated, accurate, metric, onChange }) {
+  const valueId = useId()
+  const values = [
+    ['minutes', 'Süre', durationLabel(summary.minutes, estimated)],
+    ['solved', 'Soru', number(summary.solved)],
+    ['accuracy', 'İsabet', accurate == null ? '—' : `%${number(accurate)}`],
+  ]
+  return (
+    <div className="analysis-metrics" role="group" aria-label="Çalışma ölçüsü">
+      {values.map(([id, label, value]) => (
+        <button key={id} type="button" aria-label={label} aria-describedby={`${valueId}-${id}`} aria-pressed={id === metric} onClick={() => onChange(id)}>
+          <span>{label}</span>
+          <strong id={`${valueId}-${id}`}>{value}</strong>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 const AXIS = { fill: 'var(--cd-muted)', fontSize: 10 }
 const fullDate = date => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 const durationLabel = (minutes, estimated) => `${estimated ? '≈ ' : ''}${displayStudyMinutes(minutes)}`
@@ -122,6 +212,7 @@ function TimelinePopover({ row, kind, percentage, valueKey, percentageLabel, pos
 }
 
 function Timeline({ rows, kind, metric = 'minutes', compact = false, selected, onSelect }) {
+  const gradientId = useId()
   const plot = useRef(null)
   const scroll = useRef(null)
   const plotFrame = useRef(null)
@@ -185,7 +276,11 @@ function Timeline({ rows, kind, metric = 'minutes', compact = false, selected, o
     choose(rows[next])
     plot.current?.children[next]?.focus({ preventScroll: true })
   }
-  const axis = <XAxis dataKey="key" tickFormatter={key => labels.get(key)} tick={AXIS} tickLine={false} axisLine={false} minTickGap={14} height={28} />
+  const weekdayLabels = !line && rows.length === 7
+  const axisLabel = weekdayLabels
+    ? key => new Date(key + 'T12:00:00Z').toLocaleDateString('tr-TR', { weekday: 'short', timeZone: 'UTC' })
+    : key => labels.get(key)
+  const axis = <XAxis dataKey="key" tickFormatter={axisLabel} interval={weekdayLabels ? 0 : 'preserveEnd'} tick={AXIS} tickLine={false} axisLine={false} minTickGap={8} height={28} />
   const grid = <CartesianGrid vertical={false} stroke="var(--cd-line)" strokeDasharray="3 4" />
   const describe = row => {
     const title = row.name ? `${row.name}, ${row.label}` : fullDate(row.date)
@@ -197,27 +292,38 @@ function Timeline({ rows, kind, metric = 'minutes', compact = false, selected, o
   const selectedValue = selectedRow && (kind === 'net' ? netLabel(selectedRow.net) : percentage ? `%${selectedRow[valueKey]} ${percentageLabel}` : `${durationLabel(selectedRow.minutes, selectedRow.estimated)} · ${number(selectedRow.solved)} soru`)
   const columns = line && rows.length > 1 ? `0.5fr ${'1fr '.repeat(rows.length - 2)}0.5fr` : `repeat(${rows.length}, minmax(0, 1fr))`
   return <div className="cd-timeline">
-    <div className="cd-chart-hint"><span>{line ? 'Bir noktaya' : 'Bir sütuna'} dokunarak ayrıntısını gör</span>{rows.length > 7 && <span>Kaydırarak tümünü gör</span>}</div>
-    <div className="cd-chart-readout" role="status">
+    <div className="analysis-axis-caption">
+      <span>{percentage ? percentageLabel : kind === 'net' ? 'Net' : kind === 'answers' || metric === 'solved' ? 'Soru sayısı' : 'Dakika'}</span>
+      {rows.length > 7 && <span>Kaydırarak incele ↔</span>}
+    </div>
+    <div className={kind === 'topicNet' ? 'cd-chart-readout' : 'sr-only'} role="status">
       <span>{selectedRow ? (selectedRow.name ? `${selectedRow.name} · ${selectedRow.label}` : fullDate(selectedRow.date)) : 'Seçili gün'}</span>
       <strong>{selectedValue || 'Ölçüm yok'}</strong>
     </div>
     <div className="cd-chart-frame" ref={plotFrame}>
       <div className="cd-chart-scroll" ref={scroll}>
-        <div className={`cd-chart-area ${compact ? 'compact' : ''}`} style={rows.length >= 7 ? { minWidth: rows.length * 40 + 40 } : undefined}>
+        <div className={`cd-chart-area ${compact ? 'compact' : ''}`} style={rows.length > 7 ? { minWidth: rows.length * 44 + 40 } : undefined}>
           <div className="cd-chart-visual" aria-hidden="true">
             <ResponsiveContainer width="100%" height="100%">
-              {line ? <LineChart data={rows} margin={{ left: 0, right: 6, top: 12, bottom: 2 }}>
+              {line ? <LineChart data={rows} margin={{ left: 0, right: 12, top: 12, bottom: 2 }}>
                 {grid}{axis}
                 <YAxis tick={AXIS} tickLine={false} axisLine={false} width={34} domain={percentage ? [0, 100] : ['auto', 'auto']} tickFormatter={percentage ? value => `%${value}` : undefined} />
                 <Line type="monotone" dataKey={valueKey} stroke="var(--cd-accent)" strokeWidth={2.8} dot={({ cx, cy, payload }) => <circle key={payload.key} cx={cx} cy={cy} r={payload.key === activeKey ? 6 : 3.5} fill={payload.key === activeKey ? 'var(--cd-accent)' : 'var(--cd-surface)'} stroke="var(--cd-accent)" strokeWidth={2} />} isAnimationActive={false} />
-              </LineChart> : <BarChart data={rows} margin={{ left: 0, right: 6, top: 12, bottom: 2 }} barCategoryGap="24%">
+              </LineChart> : <BarChart data={rows} margin={{ left: 0, right: 6, top: 12, bottom: 2 }} barCategoryGap="19%">
+                <defs>
+                  <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stopColor="var(--analysis-bar-top)" />
+                    <stop offset="100%" stopColor="var(--analysis-bar-base)" />
+                  </linearGradient>
+                </defs>
                 {grid}{axis}<YAxis tick={AXIS} tickLine={false} axisLine={false} width={34} allowDecimals={false} />
-                {kind === 'answers' ? Object.entries(COLORS).map(([key, color]) => <Bar key={key} dataKey={key} stackId="answers" fill={color} isAnimationActive={false}>{rows.map(row => <Cell key={row.key} opacity={row.key === activeKey ? 1 : .72} />)}</Bar>) : <Bar dataKey={valueKey} fill="var(--cd-accent)" radius={[5, 5, 2, 2]} maxBarSize={30} isAnimationActive={false}>{rows.map(row => <Cell key={row.key} opacity={row.key === activeKey ? 1 : .64} />)}</Bar>}
+                {kind === 'answers' ? Object.entries(COLORS).map(([key, color]) => <Bar key={key} dataKey={key} stackId="answers" fill={color} isAnimationActive={false}>{rows.map(row => <Cell key={row.key} opacity={row.key === activeKey ? 1 : .72} />)}</Bar>) : <Bar dataKey={valueKey} radius={[8, 8, 3, 3]} maxBarSize={40} isAnimationActive={false}>
+                  {rows.map(row => <Cell key={row.key} fill={row.key === activeKey ? 'var(--cd-accent)' : `url(#${gradientId})`} />)}
+                </Bar>}
               </BarChart>}
             </ResponsiveContainer>
           </div>
-          <div className="cd-chart-hit-area" ref={plot} role="group" aria-label={kind === 'net' ? 'Grafikteki denemeler' : 'Grafikteki günler'} style={{ gridTemplateColumns: columns }} onPointerLeave={() => setHovered(null)}>
+          <div className="cd-chart-hit-area" data-line={line} ref={plot} role="group" aria-label={kind === 'net' ? 'Grafikteki denemeler' : 'Grafikteki günler'} style={{ gridTemplateColumns: columns }} onPointerLeave={() => setHovered(null)}>
             {rows.map((row, index) => <button type="button" key={row.key} tabIndex={index === Math.max(0, selectedIndex) ? 0 : -1} aria-pressed={row.key === selected} data-preview={row.key === activeKey} aria-label={describe(row)}
               onPointerEnter={event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setHovered(row.key) }}
               onPointerMove={event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') { setFocused(null); setHovered(row.key) } }}
@@ -233,7 +339,16 @@ function Timeline({ rows, kind, metric = 'minutes', compact = false, selected, o
 }
 
 function ChartHeader({ title, readout, detail, children }) {
-  return <div className="cd-chart-heading"><div><h2>{title}</h2><strong>{readout}</strong>{detail && <small>{detail}</small>}</div>{children}</div>
+  return (
+    <div className="cd-chart-heading">
+      <div>
+        <h2>{title}</h2>
+        {readout && <strong>{readout}</strong>}
+        {detail && <small>{detail}</small>}
+      </div>
+      {children}
+    </div>
+  )
 }
 
 function AnswerResults({ result, net, netTitle = 'Net' }) {
@@ -253,13 +368,17 @@ function SelectionHeading({ title, subtitle, rows, selected, onSelect }) {
 }
 
 function DayList({ rows, selected, onSelect, today }) {
-  return <div className="cd-day-history">
-    <h3>Gün gün çalışma geçmişi</h3>
+  return <details className="cd-day-history">
+    <summary>
+      <AnalysisIcon name="calendar" />
+      <span>Çalışma geçmişi</span>
+      <ChevronRight size={18} aria-hidden="true" />
+    </summary>
     <div className="cd-day-list-head"><span>Tarih</span><span>Çalışma süresi</span><span>Soru</span></div>
     <div className="cd-day-list" role="group" aria-label="Günlük çalışma geçmişi">
       {[...rows].reverse().map(row => <button type="button" key={row.key} aria-pressed={row.key === selected} onClick={() => onSelect(row.key)} className="cd-day-row"><span><strong>{row.date === today ? 'Bugün' : row.label}</strong><small>{row.date === today ? row.label : fullDate(row.date).split(' ').at(-1)}</small></span><span>{durationLabel(row.minutes, row.estimated)}</span><strong>{number(row.solved)}</strong></button>)}
     </div>
-  </div>
+  </details>
 }
 
 function DayDetail({ row, rows, onSelect, today, dailyLogs, mockExams, branchExams, detailRef }) {
@@ -270,7 +389,7 @@ function DayDetail({ row, rows, onSelect, today, dailyLogs, mockExams, branchExa
   const dailyNet = split.logs.solved ? calcNet(split.logs.correct, split.logs.incorrect) : null
   const hasExams = general.length + branches.length > 0
   return <div className="cd-chart-selection" ref={detailRef}>
-    <SelectionHeading subtitle={row.date === today ? 'Bugün · seçili gün' : 'Seçili gün'} title={fullDate(row.date)} rows={rows} selected={row.key} onSelect={onSelect} />
+    <SelectionHeading subtitle={row.date === today ? 'Bugün' : 'Seçili gün'} title={fullDate(row.date)} rows={rows} selected={row.key} onSelect={onSelect} />
     <DetailMetrics items={[["Çalışma süresi", durationLabel(row.minutes, row.estimated)], ['Toplam soru', number(row.solved)], ['İsabet', row.accuracy == null ? '—' : `%${row.accuracy}`]]} />
     <AnswerResults result={row} net={dailyNet} netTitle="Günlük net" />
     {hasExams && <div className="cd-day-source"><span>Günlük çalışma <b>{displayStudyMinutes(split.logs.minutes)} · {split.logs.solved} soru</b></span><span>Denemeler <b>{durationLabel(split.exams.minutes, split.hasEstimatedDuration)} · {split.exams.solved} soru</b></span></div>}
@@ -301,7 +420,7 @@ function ExamDetail({ row, rows, onSelect, exam, branch = false }) {
 function SubjectChart({ title, rows, selected, onSelect, exams = false, children }) {
   const [opened, setOpened] = useState(null)
   return <section className="cd-section cd-subject-analysis">
-    <h2>{title}</h2>
+    <AnalysisTitle icon={exams ? 'subjects' : 'distribution'}>{title}</AnalysisTitle>
     <div className="cd-subject-chart-list">{rows.map(row => <button type="button" className="cd-chart-subject" key={row.subject} aria-pressed={row.subject === selected} onClick={() => { setOpened(row.subject); onSelect(row.subject) }}>
       <span>{row.subject}</span><strong>{exams ? netLabel(row.avgNet) : `${number(row.solved)} soru`}</strong>
       <div className="cd-subject-track"><i style={{ width: `${Math.min(100, Math.max(0, exams ? row.success : row.pct))}%` }} /></div>
@@ -415,6 +534,7 @@ function ComparisonView({ entries, mockExams, today }) {
   const [chosenType, setChosenType] = useState('TYT')
   const examType = examTypes.includes(chosenType) ? chosenType : examTypes[0]
   const comparison = useMemo(() => compareStudyPeriods({ entries, mockExams, today, days, examType }), [entries, mockExams, today, days, examType])
+  const hasRecords = comparison.subjects.length > 0
   const performance = metric === 'accuracy' || metric === 'net'
   const rows = comparison.subjects.filter(row => metric === 'net'
     ? row.current.net != null || row.previous.net != null
@@ -432,44 +552,49 @@ function ComparisonView({ entries, mockExams, today }) {
   return <>
     <section className="cd-section cd-compare-card">
       <div className="cd-compare-heading">
-        <div><h2>Dönem karşılaştırması</h2><p>Bir önceki eşit süreli dönemle kıyasla.</p></div>
+        <div><h2>Dönem karşılaştırması</h2></div>
         <Segmented label="Karşılaştırma dönemi" choices={[[7, 'Haftalık'], [30, 'Aylık']]} value={days} onChange={setDays} />
       </div>
       <div className="cd-compare-dates">
         <div><span>Önceki {days} gün</span><strong>{rangeText(comparison.previousDates)}</strong></div>
         <div><span>Son {days} gün</span><strong>{rangeText(comparison.currentDates)}</strong></div>
       </div>
-      <div className="cd-compare-heading cd-compare-graph-heading"><div><h3>Derslere göre değişim</h3><p>{metric === 'accuracy' ? 'İsabet farkı · yüzde puan' : metric === 'net' ? 'Genel denemelerde ders başına ortalama net farkı' : 'İki dönemin kayıtlı toplamları arasındaki fark'}</p></div></div>
-      <Segmented label="Karşılaştırma ölçüsü" choices={COMPARISON_METRICS} value={metric} onChange={setMetric} />
-      {metric === 'net' && examTypes.length > 0 && <label className="cd-branch-select">Deneme türü<select value={examType} onChange={event => setChosenType(event.target.value)}>{examTypes.map(type => <option key={type}>{type}</option>)}</select></label>}
-      {rows.length ? <>
-        <div className="cd-compare-tally" aria-label="Derslerin değişim özeti">
-          <span data-direction="up"><ArrowUpRight size={16} /> <b>{up}</b> {performance ? 'ilerleme' : 'artış'}</span>
-          <span data-direction="down"><ArrowDownRight size={16} /> <b>{down}</b> {performance ? 'gerileme' : 'azalış'}</span>
-          <span><Minus size={16} /> <b>{same}</b> sabit</span>
-          {missing > 0 && <span>{missing} ölçüm eksik</span>}
-        </div>
-        <div className="cd-compare-axis" aria-hidden="true"><div><span>{performance ? 'Gerileme' : 'Azalış'}</span><span>0</span><span>{performance ? 'İlerleme' : 'Artış'}</span></div></div>
-        <div className="cd-compare-graph" role="group" aria-label="Derslerin değişim grafiği">
-          {rows.map(row => <button type="button" className="cd-compare-row" key={row.subject} aria-pressed={row.subject === selected.subject} onClick={() => setSelectedSubject(row.subject)}>
-            <span className="cd-compare-name"><strong>{row.subject}</strong><small>{comparisonValue(row.previous, metric)} → {comparisonValue(row.current, metric)}</small></span>
-            <span className="cd-compare-track" aria-hidden="true">
-              {row.delta != null && <i data-direction={row.delta > 0 ? 'up' : row.delta < 0 ? 'down' : 'same'} style={{ width: row.delta === 0 ? undefined : `${50 * Math.abs(row.delta) / scale}%` }} />}
-            </span>
-            <ComparisonChange delta={row.delta} metric={metric} estimated={row.current.estimated || row.previous.estimated} />
-            {selectedSubject === row.subject && <span className="cd-chart-row-note">{metric === 'net' ? `Deneme sayısı ${row.previous.examCount} → ${row.current.examCount}` : metric === 'accuracy' ? `Soru sayısı ${number(row.previous.solved)} → ${number(row.current.solved)}` : `İsabet ${comparisonValue(row.previous, 'accuracy')} → ${comparisonValue(row.current, 'accuracy')}`}</span>}
-          </button>)}
-        </div>
-        <SubjectComparisonDetail row={selected} metric={metric} examType={examType} />
-        <p className="cd-chart-note">{metric === 'accuracy' ? 'İsabet, doğru cevapların işaretlenen sorulara oranıdır. Boşlar bu orana dahil değildir.' : metric === 'net' ? 'Aynı sınav türündeki genel denemeler karşılaştırılır. Her dönemin deneme adedi ayrıntıda gösterilir.' : 'Grafik, kayıtlı çalışma miktarındaki değişimi gösterir.'}</p>
-      </> : <p>Bu dönemlerde karşılaştırılabilecek {metric === 'net' ? 'deneme sonucu' : 'çalışma kaydı'} yok.</p>}
+      {hasRecords ? <>
+        <div className="cd-compare-heading cd-compare-graph-heading"><div><h3>Derslere göre değişim</h3></div></div>
+        <Segmented label="Karşılaştırma ölçüsü" choices={COMPARISON_METRICS} value={metric} onChange={setMetric} />
+        {metric === 'net' && examTypes.length > 0 && <label className="cd-branch-select">Deneme türü<select value={examType} onChange={event => setChosenType(event.target.value)}>{examTypes.map(type => <option key={type}>{type}</option>)}</select></label>}
+        {rows.length ? <>
+          <div className="cd-compare-tally" aria-label="Derslerin değişim özeti">
+            <span data-direction="up"><ArrowUpRight size={16} /> <b>{up}</b> {performance ? 'ilerleme' : 'artış'}</span>
+            <span data-direction="down"><ArrowDownRight size={16} /> <b>{down}</b> {performance ? 'gerileme' : 'azalış'}</span>
+            <span><Minus size={16} /> <b>{same}</b> sabit</span>
+            {missing > 0 && <span>{missing} ölçüm eksik</span>}
+          </div>
+          <div className="cd-compare-axis" aria-hidden="true"><div><span>{performance ? 'Gerileme' : 'Azalış'}</span><span>0</span><span>{performance ? 'İlerleme' : 'Artış'}</span></div></div>
+          <div className="cd-compare-graph" role="group" aria-label="Derslerin değişim grafiği">
+            {rows.map(row => <button type="button" className="cd-compare-row" key={row.subject} aria-pressed={row.subject === selected.subject} onClick={() => setSelectedSubject(row.subject)}>
+              <span className="cd-compare-name"><strong>{row.subject}</strong><small>{comparisonValue(row.previous, metric)} → {comparisonValue(row.current, metric)}</small></span>
+              <span className="cd-compare-track" aria-hidden="true">
+                {row.delta != null && <i data-direction={row.delta > 0 ? 'up' : row.delta < 0 ? 'down' : 'same'} style={{ width: row.delta === 0 ? undefined : `${50 * Math.abs(row.delta) / scale}%` }} />}
+              </span>
+              <ComparisonChange delta={row.delta} metric={metric} estimated={row.current.estimated || row.previous.estimated} />
+              {selectedSubject === row.subject && <span className="cd-chart-row-note">{metric === 'net' ? `Deneme sayısı ${row.previous.examCount} → ${row.current.examCount}` : metric === 'accuracy' ? `Soru sayısı ${number(row.previous.solved)} → ${number(row.current.solved)}` : `İsabet ${comparisonValue(row.previous, 'accuracy')} → ${comparisonValue(row.current, 'accuracy')}`}</span>}
+            </button>)}
+          </div>
+          <SubjectComparisonDetail row={selected} metric={metric} examType={examType} />
+        </> : <p>Bu dönemlerde karşılaştırılabilecek {metric === 'net' ? 'deneme sonucu' : 'çalışma kaydı'} yok.</p>}
+      </> : (
+        <AnalysisEmpty icon="comparison">
+          Bu iki dönemde kayıt yok.
+        </AnalysisEmpty>
+      )}
     </section>
-    <section className="cd-section cd-compare-card">
-      <h2>Genel dönem özeti</h2>
+    {hasRecords && <section className="cd-section cd-compare-card">
+      <AnalysisTitle icon="trend">Genel dönem özeti</AnalysisTitle>
       <ComparisonSummary comparison={comparison} />
       <p className="cd-chart-note">Çalışma ve soru toplamlarına denemeler dahil.{comparison.current.estimated || comparison.previous.estimated ? ' ≈ Tahmini deneme süresi içerir.' : ''}</p>
       {!comparison.previous.recordCount && <p className="cd-chart-note">Önceki döneme ait çalışma kaydı bulunmuyor.</p>}
-    </section>
+    </section>}
   </>
 }
 
@@ -521,7 +646,7 @@ function topicAction(row) {
   return 'Konu sonuçların güçlü görünüyor. Kısa tekrarlarla bilgini canlı tut.'
 }
 
-function TopicNeedDetail({ row, onFilter }) {
+function TopicNeedDetail({ row }) {
   const [selectedDate, setSelectedDate] = useState(null)
   const trend = row.trend.map(point => ({ ...point, key: point.date, label: dateLabel(point.date) }))
   const chosen = trend.find(point => point.key === selectedDate) || trend.at(-1)
@@ -540,16 +665,15 @@ function TopicNeedDetail({ row, onFilter }) {
       <Timeline rows={trend} kind="topicNet" compact selected={chosen.key} onSelect={setSelectedDate} />
       <div className="cd-topic-day-results"><span><b>{number(chosen.correct)}</b> doğru</span><span><b>{number(chosen.incorrect)}</b> yanlış</span><span><b>{number(chosen.empty)}</b> boş</span><span><b>{number(chosen.net)}</b> net</span></div>
     </div>}
-    <button type="button" className="cd-secondary cd-topic-question-link" onClick={() => onFilter(row.subject, row.topic)}>İlgili soruları gör <ChevronRight size={17} /></button>
   </div>
 }
 
-function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, onFilter }) {
+function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, initialKey }) {
   const [days, setDays] = useState(30)
   const [subject, setSubject] = useState('all')
   const [status, setStatus] = useState('all')
   const [metric, setMetric] = useState('net')
-  const [selectedKey, setSelectedKey] = useState(null)
+  const [selectedKey, setSelectedKey] = useState(initialKey)
   const all = useMemo(() => buildTopicStudyNeeds({ dailyLogs, branchExams, topicOptions, today, days }), [dailyLogs, branchExams, topicOptions, today, days])
   const subjects = [...new Set(all.map(row => row.subject))].sort((a, b) => a.localeCompare(b, 'tr'))
   const bySubject = subject === 'all' ? all : all.filter(row => row.subject === subject)
@@ -558,19 +682,26 @@ function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, onFilter 
   if (metric === 'errors') rows.sort((a, b) => (b.incorrect + b.empty) - (a.incorrect + a.empty))
   const chosen = rows.find(row => row.key === selectedKey) || rows[0]
   return <section className="cd-section cd-topic-needs-card">
-    <div className="cd-compare-heading"><div><h2>Konu eksikleri</h2><p>Hangi konulara daha fazla çalışmalısın?</p></div><Segmented label="Konu analiz dönemi" choices={[[7, '7 gün'], [30, '30 gün'], [60, '60 gün']]} value={days} onChange={setDays} /></div>
-    <label className="cd-branch-select">Ders<select value={subject} onChange={event => { setSubject(event.target.value); setStatus('all'); setSelectedKey(null) }}><option value="all">Tüm dersler</option>{subjects.map(name => <option key={name}>{name}</option>)}</select></label>
-    <div className="cd-topic-overview" role="group" aria-label="Konu çalışma önceliği filtreleri">{totalsByStatus.map(([key, count]) => <button type="button" key={key} data-status={key} aria-pressed={status === key} onClick={() => setStatus(status === key ? 'all' : key)}><strong>{count}</strong><small>{TOPIC_STATUS[key].short}</small></button>)}</div>
-    <div className="cd-topic-graph-heading"><div><h3>{metric === 'net' ? 'Konu başarı sıralaması' : 'Yanlış ve boş soru dağılımı'}</h3><p>{status === 'all' ? `${rows.length} konu · ${metric === 'net' ? 'çalışma önceliğine göre' : 'yanlış ve boş sayısına göre'}` : `${rows.length} konu · ${TOPIC_STATUS[status].label}`}</p></div>{status !== 'all' && <button type="button" className="cd-text-button" onClick={() => setStatus('all')}>Tümü</button>}</div>
-    <Segmented label="Konu grafiği ölçüsü" choices={[["net", "Net başarısı"], ["errors", "Yanlış + boş"]]} value={metric} onChange={setMetric} />
-    {chosen ? <><TopicNeedGraph rows={rows} metric={metric} selected={chosen.key} onSelect={setSelectedKey} /><TopicNeedDetail key={chosen.key} row={chosen} onFilter={onFilter} /></> : <p className="cd-chart-note">Bu filtreye uygun konu bulunmuyor.</p>}
-    <div className="cd-topic-method"><h4>Öncelik nasıl hesaplanıyor?</h4><p>Net başarısı, netin toplam soru sayısına oranıdır (en düşük %0). En az {TOPIC_STUDY_MIN_QUESTIONS} soru ölçülen konularda %{TOPIC_STUDY_BANDS.priority} altı öncelikli, %{TOPIC_STUDY_BANDS.priority}–{TOPIC_STUDY_BANDS.review - 1} arası pekiştirme, %{TOPIC_STUDY_BANDS.review} ve üzeri güçlü olarak gösterilir. Daha az soru kaydı olan konular ölçüm bekler.</p><p>Konusu belirtilmiş günlük kayıtlar ve branş denemeleri kullanılır. ≈ işaretli süreler tahmindir.</p></div>
+    <div className="cd-compare-heading"><div><h2>Konu eksikleri</h2></div><Segmented label="Konu analiz dönemi" choices={[[7, '7 gün'], [30, '30 gün'], [60, '60 gün']]} value={days} onChange={setDays} /></div>
+    {all.length > 0 ? <>
+      <label className="cd-branch-select">Ders<select value={subject} onChange={event => { setSubject(event.target.value); setStatus('all'); setSelectedKey(null) }}><option value="all">Tüm dersler</option>{subjects.map(name => <option key={name}>{name}</option>)}</select></label>
+      <div className="cd-topic-overview" role="group" aria-label="Konu çalışma önceliği filtreleri">{totalsByStatus.map(([key, count]) => <button type="button" key={key} data-status={key} aria-pressed={status === key} onClick={() => setStatus(status === key ? 'all' : key)}><strong>{count}</strong><small>{TOPIC_STATUS[key].short}</small></button>)}</div>
+      <div className="cd-topic-graph-heading"><div><h3>{metric === 'net' ? 'Konu başarı sıralaması' : 'Yanlış ve boş soru dağılımı'}</h3><p>{rows.length} konu</p></div>{status !== 'all' && <button type="button" className="cd-text-button" onClick={() => setStatus('all')}>Tümü</button>}</div>
+      <Segmented label="Konu grafiği ölçüsü" choices={[["net", "Net başarısı"], ["errors", "Yanlış + boş"]]} value={metric} onChange={setMetric} />
+      {chosen ? <><TopicNeedGraph rows={rows} metric={metric} selected={chosen.key} onSelect={setSelectedKey} /><TopicNeedDetail key={chosen.key} row={chosen} /></> : <p className="cd-chart-note">Bu filtreye uygun konu bulunmuyor.</p>}
+      <details className="cd-topic-method"><summary>Öncelik nasıl hesaplanıyor?</summary><p>Net başarısı, netin toplam soru sayısına oranıdır (en düşük %0). En az {TOPIC_STUDY_MIN_QUESTIONS} soru ölçülen konularda %{TOPIC_STUDY_BANDS.priority} altı öncelikli, %{TOPIC_STUDY_BANDS.priority}–{TOPIC_STUDY_BANDS.review - 1} arası pekiştirme, %{TOPIC_STUDY_BANDS.review} ve üzeri güçlü olarak gösterilir. Daha az soru kaydı olan konular ölçüm bekler.</p><p>Konusu belirtilmiş günlük kayıtlar ve branş denemeleri kullanılır. ≈ işaretli süreler tahmindir.</p></details>
+    </> : (
+      <AnalysisEmpty icon="topics">
+        Son {days} günde konu kaydı yok.
+      </AnalysisEmpty>
+    )}
   </section>
 }
 
-export function AnalysisView({ onFilter, data, topicOptions = [], initialTab = 'study', actions }) {
+export function AnalysisView({ data, topicOptions = [], initialTab = 'study', actions }) {
   const { dailyLogs, mockExams, branchExams } = data
   const today = toKey(new Date())
+  const pageRef = useRef(null)
   const dayDetailRef = useRef(null)
   const [tab, setTab] = useState(initialTab)
   const [metric, setMetric] = useState('minutes')
@@ -621,60 +752,104 @@ export function AnalysisView({ onFilter, data, topicOptions = [], initialTab = '
   const estimated = dailyRows.some(row => row.estimated)
   const changePeriod = value => { setPeriod(value); if (selectedDate < offsetStudyDate(today, 1 - value)) setSelectedDate(today) }
   const dailyTab = tab === 'study' || tab === 'answers'
+  const hasDailyData = tab === 'answers' ? summary.solved > 0 : range.length > 0
+  const [topicKey, setTopicKey] = useState(null)
+  const openTopics = label => {
+    setTopicKey(label ? topicIdentity(label)?.key : null)
+    setTab('topics')
+    pageRef.current?.scrollIntoView({ block: 'start' })
+  }
   const selectHistoryDay = key => {
     setSelectedDate(key)
     dayDetailRef.current?.scrollIntoView({ block: 'nearest' })
   }
-  return <>
-    <PageHeading title="Analiz" subtitle="Akademik gelişimini takip et" />
-    {actions}
-    {tab !== 'comparison' && tab !== 'topics' && <div className="cd-metric-row cd-study-metrics"><div><small>Çalışma</small><strong>{durationLabel(summary.minutes, estimated)}</strong></div><div><small>Toplam soru</small><strong>{number(summary.solved)}</strong></div><div><small>İsabet</small><strong>{accurate == null ? '—' : `%${accurate}`}</strong></div></div>}
-    <div className="cd-analysis-tabs"><Segmented label="Analiz grafiği" choices={[["study", "Çalışma"], ["answers", "Soru"], ["exams", "Deneme"], ["branch", "Branş"], ["comparison", "Kıyasla"], ["topics", "Konular"]]} value={tab} onChange={setTab} /></div>
+  return <div className="analysis-page" ref={pageRef}>
+    <header className="analysis-head">
+      <h1>Analiz</h1>
+      {actions}
+    </header>
+    <AnalysisTabs tab={tab} onChange={value => { setTopicKey(null); setTab(value) }} />
     {tab === 'comparison' && <ComparisonView entries={entries} mockExams={mockExams} today={today} />}
-    {tab === 'topics' && <TopicNeedsView dailyLogs={dailyLogs} branchExams={branchExams} topicOptions={topicOptions} today={today} onFilter={onFilter} />}
+    {tab === 'topics' && <TopicNeedsView dailyLogs={dailyLogs} branchExams={branchExams} topicOptions={topicOptions} today={today} initialKey={topicKey} />}
     {dailyTab && <section className="cd-section cd-analysis-card">
-      <ChartHeader title={tab === 'study' ? 'Çalışma ritmi' : 'Soru çözüm dağılımı'} readout={tab === 'answers' || metric === 'solved' ? `${number(summary.solved)} soru` : durationLabel(summary.minutes, estimated)} detail={`Son ${period} gün · denemeler dahil`}><Segmented label="Tarih aralığı" choices={[[7, '7 gün'], [30, '30 gün']]} value={period} onChange={changePeriod} /></ChartHeader>
-      {tab === 'study' && <Segmented label="Çalışma ölçüsü" choices={[["minutes", "Süre"], ["solved", "Soru"]]} value={metric} onChange={setMetric} />}
-      <Timeline rows={dailyRows} kind={tab === 'answers' ? 'answers' : 'study'} metric={metric} selected={day.key} onSelect={setSelectedDate} />
-      {tab === 'answers' && <div className="cd-period-answers"><small>Son {period} günün toplamı</small><AnswerResults result={summary} net={dailySummary.solved ? calcNet(dailySummary.correct, dailySummary.incorrect) : null} netTitle="Günlük net" /></div>}
-      <DayDetail row={day} rows={dailyRows} onSelect={setSelectedDate} today={today} dailyLogs={dailyLogs} mockExams={mockExams} branchExams={branchExams} detailRef={dayDetailRef} />
-      <DayList rows={dailyRows} selected={day.key} onSelect={selectHistoryDay} today={today} />
+      <ChartHeader
+        title={tab === 'study' ? 'Çalışma ritmi' : 'Soru dağılımı'}
+        detail={`${dailyRows[0].label} – ${dailyRows.at(-1).label}`}
+      >
+        <Segmented label="Tarih aralığı" choices={[[7, '7 gün'], [30, '30 gün']]} value={period} onChange={changePeriod} />
+      </ChartHeader>
+      {hasDailyData ? <>
+        {tab === 'study' ? (
+          <StudyMetrics summary={summary} estimated={estimated} accurate={accurate} metric={metric} onChange={setMetric} />
+        ) : (
+          <div className="cd-period-answers">
+            <strong>{number(summary.solved)} soru</strong>
+            <AnswerResults result={summary} net={dailySummary.solved ? calcNet(dailySummary.correct, dailySummary.incorrect) : null} netTitle="Günlük net" />
+          </div>
+        )}
+        {tab === 'study' && metric === 'accuracy' ? (
+          accuracyRows.length
+            ? <Timeline rows={accuracyRows} kind="accuracy" selected={day.key} onSelect={setSelectedDate} />
+            : <p>Bu dönemde isabet oranını hesaplamak için işaretlenmiş soru yok.</p>
+        ) : (
+          <Timeline rows={dailyRows} kind={tab} metric={metric} selected={day.key} onSelect={setSelectedDate} />
+        )}
+        <DayDetail row={day} rows={dailyRows} onSelect={setSelectedDate} today={today} dailyLogs={dailyLogs} mockExams={mockExams} branchExams={branchExams} detailRef={dayDetailRef} />
+        <DayList rows={dailyRows} selected={day.key} onSelect={selectHistoryDay} today={today} />
+      </> : (
+        <AnalysisEmpty
+          icon={tab}
+          action={actions && <Link to="/gunluk-takip">Çalışma kaydet <ChevronRight size={16} /></Link>}
+        >
+          {tab === 'study'
+            ? `Son ${period} günde çalışma kaydı yok.`
+            : `Son ${period} günde soru kaydı yok.`}
+        </AnalysisEmpty>
+      )}
     </section>}
     {tab === 'exams' && <>
       <section className="cd-section cd-analysis-card">
-        <ChartHeader title={`${type || 'Genel deneme'} net gelişimi`} readout={netLabel(examRows.at(-1)?.net)} detail={`${examRows.length} deneme · son sonuç`}>
-          <Segmented label="Deneme türü" choices={examTypes.map(value => [value, value])} value={type} onChange={value => { setExamType(value); setExamKey(null); setExamSubject(null) }} />
+        <ChartHeader title={`${type || 'Genel deneme'} net gelişimi`} readout={chosenExam && netLabel(examRows.at(-1).net)} detail={chosenExam && `${examRows.length} deneme`}>
+          {examTypes.length > 1 && <Segmented label="Deneme türü" choices={examTypes.map(value => [value, value])} value={type} onChange={value => { setExamType(value); setExamKey(null); setExamSubject(null) }} />}
         </ChartHeader>
         {chosenExam ? <>
           <Timeline rows={examRows} kind="net" selected={chosenExam.key} onSelect={setExamKey} />
           <ExamDetail row={chosenExam} rows={examRows} onSelect={setExamKey} exam={selectedExams.find(exam => exam.id === chosenExam.key)} />
-        </> : <p>Henüz deneme sonucu yok.</p>}
+        </> : <AnalysisEmpty icon="exams">Henüz genel deneme sonucu yok.</AnalysisEmpty>}
       </section>
       {examLesson && <SubjectChart title="Derslere göre deneme netleri" rows={examSubjects} selected={examLesson.subject} onSelect={setExamSubject} exams>
         <ExamSubjectDetail lesson={examLesson} exams={selectedExams} type={type} />
       </SubjectChart>}
     </>}
     {tab === 'branch' && <section className="cd-section cd-analysis-card">
-      <ChartHeader title="Branş denemesi net grafiği" readout={netLabel(branchRows.at(-1)?.net)} detail={`${branchRows.length} ${selectedBranch || ''} denemesi`} />
-      <label className="cd-branch-select">Ders<select value={selectedBranch || ''} onChange={event => { setBranchSubject(event.target.value); setBranchKey(null) }}>{branchSubjects.map(value => <option key={value}>{value}</option>)}</select></label>
+      <ChartHeader title="Branş denemesi net grafiği" readout={chosenBranch && netLabel(branchRows.at(-1).net)} detail={chosenBranch && `${branchRows.length} ${selectedBranch || ''} denemesi`} />
+      {branchSubjects.length > 0 && <label className="cd-branch-select">Ders<select value={selectedBranch || ''} onChange={event => { setBranchSubject(event.target.value); setBranchKey(null) }}>{branchSubjects.map(value => <option key={value}>{value}</option>)}</select></label>}
       {chosenBranch ? <>
         <Timeline rows={branchRows} kind="net" selected={chosenBranch.key} onSelect={setBranchKey} />
         <ExamDetail row={chosenBranch} rows={branchRows} onSelect={setBranchKey} exam={branchExams.find(exam => exam.id === chosenBranch.key)} branch />
         <div className="cd-branch-list">{[...branchRows].reverse().map(row => <button type="button" className="cd-list-line cd-exam-row" key={row.key} aria-pressed={row.key === chosenBranch.key} onClick={() => setBranchKey(row.key)}>
           <span><strong>{row.name}</strong><small>{row.label}</small></span><b>{netLabel(row.net)}</b><ChevronRight size={15} />
         </button>)}</div>
-      </> : <p>Henüz branş denemesi yok.</p>}
+      </> : <AnalysisEmpty icon="branch">Henüz branş denemesi sonucu yok.</AnalysisEmpty>}
     </section>}
-    {tab === 'answers' && <section className="cd-section cd-analysis-card">
-      <ChartHeader title="İsabet gelişimi" readout={accuracyRows.length ? `%${accuracyRows.at(-1).accuracy}` : '—'} detail="Son ölçülen gün · doğru / işaretlenen soru" />
+    {tab === 'answers' && hasDailyData && <section className="cd-section cd-analysis-card">
+      <ChartHeader title="İsabet gelişimi" readout={accuracyRows.length ? `%${accuracyRows.at(-1).accuracy}` : '—'} />
       {accuracyRows.length ? <>
         <Timeline rows={accuracyRows} kind="accuracy" compact selected={day.key} onSelect={setSelectedDate} />
         <div className="cd-chart-selection"><h3>{fullDate(day.date)}</h3><DetailMetrics items={[["İsabet", day.accuracy == null ? '—' : `%${day.accuracy}`], ['İşaretlenen', number(day.correct + day.incorrect)], ['Doğru', number(day.correct)]]} /></div>
       </> : <p>Bu aralıkta işaretlenmiş soru sonucu yok.</p>}
     </section>}
-    {dailyTab && lesson && <SubjectChart title="Derslere göre soru dağılımı" rows={subjectRows} selected={lesson.subject} onSelect={setStudySubject}>
+    {dailyTab && hasDailyData && lesson && <SubjectChart title="Derslere göre soru dağılımı" rows={subjectRows} selected={lesson.subject} onSelect={setStudySubject}>
       <StudySubjectDetail lesson={lesson} dailyRows={dailyRows} />
     </SubjectChart>}
-    {tab !== 'comparison' && tab !== 'topics' && <section className="cd-section"><div className="cd-topic-graph-heading"><h2>Konu bazlı gelişim</h2><button type="button" className="cd-text-button" onClick={() => setTab('topics')}>Eksikleri incele <ChevronRight size={16} /></button></div>{topics.length ? topics.slice(0, 8).map(row => <TopicLine key={row.key} row={row} onFilter={onFilter} />) : <p>Bu tarih aralığında soru sonucu yok.</p>}</section>}
-  </>
+    {tab !== 'comparison' && tab !== 'topics' && topics.length > 0 && (
+      <section className="cd-section">
+        <div className="cd-topic-graph-heading">
+          <AnalysisTitle icon="inspect">Konu bazlı gelişim</AnalysisTitle>
+          <button type="button" className="cd-text-button" onClick={() => openTopics()}>Eksikleri incele <ChevronRight size={16} /></button>
+        </div>
+        {topics.slice(0, 8).map(row => <TopicLine key={row.key} row={row} onSelect={openTopics} />)}
+      </section>
+    )}
+  </div>
 }

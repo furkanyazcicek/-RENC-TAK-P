@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CheckCircle2, GraduationCap, Loader2, LogIn, ShieldAlert, XCircle } from 'lucide-react'
+import { CheckCircle2, GraduationCap, Loader2, LogIn, ShieldAlert, XCircle } from '../../components/ui/ArtIcon.js'
 import { Alert, Button, Card, CardBody, EmptyState, Logo } from '../../components/ui'
-import AuroraBackground from '../../components/ui/AuroraBackground'
 import { useLessonAuth } from '../../lib/liveLesson/preview'
 import { isSchemaMissing, previewInvite, respondInvite } from '../../lib/liveLesson/api'
 import SchemaMissingNotice from '../../components/liveLesson/SchemaMissingNotice'
@@ -209,7 +208,6 @@ export default function TeacherInvitePage() {
 
   return (
     <div className="relative grid min-h-screen place-items-center p-4">
-      <AuroraBackground variant="page" />
       <div className="relative z-10 w-full max-w-lg">
         <div className="mb-5 flex justify-center">
           <Logo />

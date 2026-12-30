@@ -1,4 +1,4 @@
-import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowRight, TrendingDown, TrendingUp } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import Sparkline from './Sparkline'
 import SoftIcon from '../ui/SoftIcon'
@@ -84,20 +84,20 @@ export default function MetricTile({
       onClick={onClick}
       data-tone={t.softTone}
       className={cn(
-        'metric-editorial group relative w-full overflow-hidden rounded-[1.35rem] p-5 text-left',
-        'transition-all duration-200 ease-smooth',
+        'metric-editorial group relative w-full overflow-hidden rounded-card p-4 text-left',
+        'transition-colors duration-150',
         clickable &&
-          'focus-ring cursor-pointer hover:-translate-y-1',
+          'focus-ring cursor-pointer hover:border-brand-300',
         className
       )}
     >
-      <div className="flex items-center gap-3.5">
-        {Icon && <SoftIcon icon={Icon} tone={t.softTone} size="lg" className="group-hover:scale-105" />}
-        <span className="min-w-0 text-xs font-extrabold leading-snug text-ink/54">{label}</span>
+      <div className="flex items-center gap-2">
+        {Icon && <SoftIcon icon={Icon} tone={t.softTone} size="xs" />}
+        <span className="min-w-0 text-xs font-semibold leading-snug text-ink/75 break-words">{label}</span>
       </div>
 
       {/* Değer kendi satırında kalır; uzun süre ve soru sayıları kırpılmaz. */}
-      <p className="mt-3 break-words font-display text-2xl font-extrabold leading-none tabular text-ink sm:text-[1.85rem]">
+      <p className="mt-3 break-words font-display text-2xl font-semibold leading-none tabular text-ink sm:text-[1.85rem]">
         {value}
       </p>
 
@@ -108,7 +108,7 @@ export default function MetricTile({
             {delta && (
               <span
                 className={cn(
-                  'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs font-bold',
+                  'inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-2xs font-bold',
                   deltaTone
                 )}
               >

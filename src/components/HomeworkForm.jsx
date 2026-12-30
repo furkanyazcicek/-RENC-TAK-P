@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus } from './ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
@@ -90,7 +90,7 @@ export default function HomeworkForm({ onAssigned, defaultStudentId, bare = fals
         )}
       </Field>
 
-      <Field label="Açıklama" hint="İsteğe bağlı — kaynak, sayfa aralığı vb.">
+      <Field label="Açıklama">
         {({ id }) => (
           <Textarea
             id={id}

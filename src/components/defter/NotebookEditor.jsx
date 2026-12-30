@@ -311,7 +311,7 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
         <div className="defter-title-meta">
           <button type="button" className={`defter-folder-btn ${folder ? `defter-folder-${folder.color}` : ''}`} onClick={() => setMoveOpen(true)}>
             {folder ? <FolderDot color={folder.color}/> : <FolderInput size={15} aria-hidden="true"/>}
-            <span>{folder ? folderPath(live, folder.id) : 'Klasöre koy'}</span>
+            <span>{folder ? folderPath(live, folder.id) : 'Klasöre taşı'}</span>
           </button>
           <span className="defter-save" title={cloudIssue ? CLOUD_ISSUE[cloudIssue] : undefined}><span className={`defter-sync-dot is-${cloudIssue === 'too-large' ? 'offline' : sync.tone}`} aria-hidden="true"/><span role="status">{cloudIssue === 'too-large' ? 'Yalnız bu cihazda' : sync.text}</span></span>
         </div>
@@ -342,7 +342,7 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
       onAudio={() => setAudioOpen(true)} preview={preview}/>
     <NotebookSource source={sourceOpen ? doc.sources?.find(x => x.id === page.sourceId) : null} onClose={() => setSourceOpen(false)}/>
 
-    <Drawer open={pagesOpen} onClose={() => setPagesOpen(false)} title="Sayfalar" description={`${doc.pages.length} sayfa`} side="right" width="lg"
+    <Drawer className="defter-root" open={pagesOpen} onClose={() => setPagesOpen(false)} title="Sayfalar" description={`${doc.pages.length} sayfa`} side="right" width="lg"
       footer={<Button icon={Plus} disabled={doc.pages.length >= MAX_PAGES} onClick={() => { setPagesOpen(false); addPage(null, { after: index }) }}>Bu sayfadan sonra yeni sayfa</Button>}>
       <div className="defter-page-grid">
         {doc.pages.map((p, i) => <div key={p.id} className="defter-page-card" aria-current={i === index ? 'page' : undefined}>
@@ -361,14 +361,14 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
       </div>
     </Drawer>
 
-    <Drawer open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Not ayarları" description={`Sayfa ${index + 1} / ${doc.pages.length}`}>
+    <Drawer className="defter-root" open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Not ayarları" description={`Sayfa ${index + 1} / ${doc.pages.length}`}>
       <div className="defter-settings">
         <section>
           <h3>Not</h3>
           <Field label="Not adı"><Input aria-label="Not adı" value={doc.title} maxLength={120} onChange={e => update({ ...doc, title: e.target.value })}/></Field>
           <Field label="Ders veya konu" hint="İsteğe bağlı"><Input aria-label="Ders veya konu" value={doc.subject} maxLength={80} onChange={e => update({ ...doc, subject: e.target.value })}/></Field>
           <div className="defter-settings-actions">
-            <Button variant="secondary" icon={FolderInput} onClick={() => setMoveOpen(true)}>{folder ? `Klasör: ${folder.name}` : 'Klasöre koy'}</Button>
+            <Button variant="secondary" icon={FolderInput} onClick={() => setMoveOpen(true)}>{folder ? `Klasör: ${folder.name}` : 'Klasöre taşı'}</Button>
             <Button variant="secondary" icon={Star} onClick={() => onSave({ ...latest.current, favorite: !latest.current.favorite })}>{doc.favorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}</Button>
           </div>
         </section>
@@ -393,7 +393,6 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
         <section>
           <h3>Kayıt</h3>
           <p className="defter-help">{!cloud ? 'Önizlemede not yalnız bu tarayıcıda saklanır.' : cloudUnavailable ? 'Not şimdilik bu cihazda. Hesap eşitlemesi açılınca kendiliğinden gönderilecek.' : cloudIssue ? CLOUD_ISSUE[cloudIssue] : 'Not her değişiklikte bu cihaza, birkaç saniye içinde de hesabına kaydedilir. Başka cihazdan giriş yaptığında burada görünür.'}</p>
-          <p className="defter-help">Serbest çizimin sonunda kalemi kaldırmadan kısa süre sabit tutarsan çizgi, daire, dikdörtgen, üçgen ve oklar düzeltilir. Silgi bir çizginin tamamını kaldırır; geri al ile geri getirebilirsin.</p>
           <div className="defter-settings-actions">
             <Button variant="secondary" icon={ImageIcon} onClick={exportImage}>Bu sayfayı görsel indir</Button>
             <Button variant="secondary" icon={Download} onClick={() => onExport(doc)}>Yedeğini indir</Button>
@@ -403,13 +402,13 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
       </div>
     </Drawer>
 
-    <Drawer open={textsOpen} onClose={() => setTextsOpen(false)} title="Sayfa metinleri" description="Klavyeyle yazdığın notların okunabilir görünümü.">
+    <Drawer className="defter-root" open={textsOpen} onClose={() => setTextsOpen(false)} title="Sayfa metinleri">
       {page.items.filter(x => x.kind === 'text').length
         ? page.items.filter(x => x.kind === 'text').map(item => <div key={item.id} className="defter-readable-text"><p>{item.text}</p><Button variant="ghost" icon={Type} onClick={() => { setTextsOpen(false); openText(page.id, null, item) }}>Düzenle</Button></div>)
         : <div className="space-y-4"><p className="text-ink/70">Bu sayfaya henüz yazılı bir not eklemedin.</p><Button icon={Type} onClick={() => { setTextsOpen(false); openText(page.id) }}>Metin ekle</Button></div>}
     </Drawer>
 
-    <Modal open={templatesOpen} onClose={() => setTemplatesOpen(false)} title="Şablonlu sayfa ekle" description="Seçtiğin şablon notun sonuna yeni sayfa olarak eklenir.">
+    <Modal open={templatesOpen} onClose={() => setTemplatesOpen(false)} title="Şablonlu sayfa ekle">
       <div className="defter-template-grid">{Object.entries(PAPERS).map(([id, label]) => <button key={id} type="button" onClick={() => { setTemplatesOpen(false); addPage(id) }}>
         <span className={`defter-template-preview defter-template-${id}`} aria-hidden="true"/><span>{label}</span>
       </button>)}</div>
@@ -422,7 +421,7 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
       title={`Sayfa ${(confirm?.index ?? 0) + 1} silinsin mi?`} description="Bu sayfadaki yazı ve çizimler kalıcı olarak kaldırılır. Bu işlem geri alınamaz."
       onConfirm={() => { const at = confirm.index; setConfirm(null); deletePage(at) }}/>
 
-    <Modal open={Boolean(textEdit)} onClose={() => setTextEdit(null)} title="Sayfaya yaz" description="Notun sayfada taşınabilir bir metin olarak duracak.">
+    <Modal open={Boolean(textEdit)} onClose={() => setTextEdit(null)} title="Sayfaya yaz">
       <form onSubmit={saveText} className="space-y-4">
         <Field label="Notun"><Textarea aria-label="Notun" value={text} onChange={e => setText(e.target.value)} rows={7} maxLength={10000} placeholder="Aklındaki düşünce, bir formül veya kısa bir özet…" autoFocus/></Field>
         <Field label="Yazı boyutu"><Select aria-label="Yazı boyutu" value={textSize} onChange={e => setTextSize(Number(e.target.value))}><option value={18}>Küçük</option><option value={24}>Normal</option><option value={32}>Büyük</option></Select></Field>

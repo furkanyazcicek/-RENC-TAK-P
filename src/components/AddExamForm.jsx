@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FlaskConical, Save } from 'lucide-react'
+import { FlaskConical, Save } from './ui/ArtIcon.js'
 import { useAuth } from '../context/AuthContext'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
@@ -224,7 +224,6 @@ export default function AddExamForm({ studentId, onAdded, bare = false }) {
     <Card as="form" onSubmit={handleSubmit}>
       <CardHeader
         title="Branş Denemesi Ekle"
-        description="Tek bir dersten çözülen denemenin sonucu"
         icon={FlaskConical}
       />
       <CardBody className="flex flex-col gap-4">{fields}</CardBody>

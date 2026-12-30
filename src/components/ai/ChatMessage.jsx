@@ -1,4 +1,4 @@
-import { RefreshCw, Sparkles, TriangleAlert } from 'lucide-react'
+import { RefreshCw, Sparkles, TriangleAlert } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Avatar, Button } from '../ui'
 import ActionCard from './ActionCard'

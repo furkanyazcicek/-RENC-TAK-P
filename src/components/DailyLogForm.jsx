@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PenLine, Save } from 'lucide-react'
+import { PenLine, Save } from './ui/ArtIcon.js'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { resolveTopicLabel } from '../lib/topicHelpers'
@@ -88,7 +88,6 @@ export default function DailyLogForm({ onSubmitted, existingTopics = [] }) {
     <Card as="form" onSubmit={handleSubmit}>
       <CardHeader
         title="Bugün Ne Çalıştın?"
-        description="Tek bir ders/konu için süre ve soru sayılarını gir"
         icon={PenLine}
       />
       <CardBody className="flex flex-col gap-4">
@@ -106,7 +105,7 @@ export default function DailyLogForm({ onSubmitted, existingTopics = [] }) {
             )}
           </Field>
 
-          <Field label="Çalışma Süresi" hint="Dakika cinsinden">
+          <Field label="Çalışma Süresi">
             {({ id }) => (
               <Input
                 id={id}
@@ -122,7 +121,7 @@ export default function DailyLogForm({ onSubmitted, existingTopics = [] }) {
           </Field>
         </div>
 
-        <Field label="Konu" hint="Ders - Konu biçiminde yaz, örn. Matematik - Türev" required>
+        <Field label="Konu" required>
           {({ id }) => (
             <TopicAutocomplete
               id={id}
@@ -199,7 +198,7 @@ export default function DailyLogForm({ onSubmitted, existingTopics = [] }) {
           </div>
         )}
 
-        <Field label="Not" hint="İsteğe bağlı — zorlandığın yerler, kaynak adı vb.">
+        <Field label="Not">
           {({ id }) => (
             <Textarea
               id={id}

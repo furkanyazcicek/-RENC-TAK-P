@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarClock, Check, Sparkles } from 'lucide-react'
+import { CalendarClock, Check, Sparkles } from './ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -114,10 +114,6 @@ export default function ExamSetupCard({ onSaved, onSnooze }) {
           <h2 className="font-display text-lg font-extrabold text-ink">
             Hangi sınava hazırlanıyorsun?
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-ink/65">
-            Bu üç soruyu yanıtladığında Anasayfanda sınava kalan süreyi gösteren geri sayım
-            açılır; AI Koç da önerilerini seviyene göre verir.
-          </p>
         </div>
       </div>
 

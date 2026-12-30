@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, ClipboardCheck, ImagePlus, X, XCircle } from 'lucide-react'
+import { CheckCircle2, ClipboardCheck, ImagePlus, X, XCircle } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { useAuth } from '../../context/AuthContext'
 import { Alert, Badge, Button, Card, CardBody, CardHeader } from '../ui'
@@ -271,7 +271,6 @@ export default function CheckWorkPanel({ sessionId, questionText, onResult }) {
     <Card>
       <CardHeader
         title="Çözümünü kontrol edeyim"
-        description="Kendi çözümünün fotoğrafını yükle — ilk nerede saptığını bulayım"
         icon={ClipboardCheck}
       />
       <CardBody className="flex flex-col gap-4">
@@ -303,7 +302,6 @@ export default function CheckWorkPanel({ sessionId, questionText, onResult }) {
           >
             <ImagePlus className="h-6 w-6 text-brand-600" strokeWidth={1.8} aria-hidden="true" />
             <span className="text-sm font-semibold text-ink">Çözümünün fotoğrafını ekle</span>
-            <span className="text-xs text-ink/60">Kâğıdını düz açıyla, aydınlık çek</span>
           </button>
         )}
 

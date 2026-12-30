@@ -6,7 +6,7 @@ export const ANASAYFA_ICERIGI = {
   kitap: {
     baslik: ['Çalışmanı kaydet.', 'Eksiklerini gör.', 'İlerlemeni izle.'],
     ustYazi: 'DRKOÇ / ÖĞRENCİ TAKİBİ VE AKADEMİK ANALİZ',
-    aciklama: 'Günlük çalışmalarını, deneme sonuçlarını, sorunlu sorularını ve notlarını tek yerde tut.',
+    aciklama: 'Günlük çalışmalarını, deneme sonuçlarını ve notlarını tek yerde tut.',
     demo: 'Çalışma alanını aç',
     demoYardim: 'Ücretsiz öğrenci hesabı',
     kaydir: 'Kaydırarak kitabı keşfet',
@@ -31,7 +31,7 @@ export const ANASAYFA_ICERIGI = {
       { id: 'anasayfa', ad: 'Ana Sayfa', eylem: 'Bugün', baslik: 'Çalışma alanın\ntek bir yerde.', aciklama: 'Son kayıtlarını ve hedeflerine\nkalan zamanı izle.', alt: 'Günlük çalışmalar · Sonuçlar · Hedefler' },
       { id: 'gunluk-takip', ad: 'Günlük Takip', eylem: 'Kaydet', baslik: 'Her çalışma,\nbir adım ileri.', aciklama: 'Dersini, süreni ve soru sonuçlarını\nkendi kayıtlarınla takip et.', alt: 'Süre · Doğru · Yanlış · Boş' },
       { id: 'analiz', ad: 'Analiz', eylem: 'İlerlemeni gör', baslik: 'Yalnız sonucunu değil,\ngelişimini gör.', aciklama: 'Denemelerini birlikte değerlendir.\nEksiklerine kendi verinle bak.', alt: 'Örnek veri · Kişisel sonuç değildir' },
-      { id: 'sorular', ad: 'Sorunlu Sorular', eylem: 'Tekrar et', baslik: 'Takıldığın soruyu\nbir daha unutma.', aciklama: 'Sorunu kaydet, durumunu izle.\nVarsa öğretmeninin çözümüne dön.', alt: 'Soru arşivi · Öğretmen geri bildirimi' },
+      { id: 'denemeler', ad: 'Denemelerim', eylem: 'Karşılaştır', baslik: 'Deneme sonuçlarını\nbirlikte incele.', aciklama: 'Derslerine göre netlerini ve\nzaman içindeki değişimi gör.', alt: 'Genel denemeler · Branş denemeleri' },
       { id: 'defterim', ad: 'Defterim', eylem: 'Not al', baslik: 'Kendi notların,\nkendi düzenin.', aciklama: 'Notlarını ve çizimlerini\nbir arada sakla.', alt: 'Defterler · Notlar · Çizimler' },
     ],
   },
@@ -187,10 +187,10 @@ export const ANASAYFA_ICERIGI = {
         id: 'ogrenci',
         etiket: 'Öğrenci',
         baslik: 'Bugünkü işine odaklanır.',
-        aciklama: 'Günlük kayıtlar, analizler, sorunlu sorular ve kişisel defter tek çalışma alanında.',
+        aciklama: 'Günlük kayıtlar, analizler ve kişisel defter tek çalışma alanında.',
         ozellikler: [
           'Deneme ve çalışma gelişimini aynı bağlamda izler.',
-          'Takıldığı soruları ve kendi notlarını saklar.',
+          'Kendi notlarını saklar.',
         ],
       },
       {

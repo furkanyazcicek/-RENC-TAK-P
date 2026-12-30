@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react'
+import { Info } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { formatMinutes } from '../../lib/insights'
 

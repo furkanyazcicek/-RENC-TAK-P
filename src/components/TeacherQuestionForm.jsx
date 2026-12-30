@@ -35,7 +35,7 @@ export default function TeacherQuestionForm({ onSubmitted }) {
           </Select>
         )}
       </Field>
-      <QuestionForm bare teacherMode studentId={studentId} onSubmitted={onSubmitted} />
+      <QuestionForm studentId={studentId} onSubmitted={onSubmitted} />
     </div>
   )
 }

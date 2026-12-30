@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Download, ExternalLink, Maximize2, Minus, Plus, X } from 'lucide-react'
+import { Download, ExternalLink, Maximize2, Minus, Plus, X } from './ui/ArtIcon.js'
 import { cn } from '../lib/cn'
 import { openPdfDocument, renderPageToCanvas } from '../lib/pdf'
 import useProtectedQuestionMedia from '../hooks/useProtectedQuestionMedia'

@@ -7,7 +7,7 @@ import {
   Sparkles,
   Square,
   Trash2,
-} from 'lucide-react'
+} from '../components/ui/ArtIcon.js'
 
 import { useAuth } from '../context/AuthContext'
 import {
@@ -491,9 +491,6 @@ export default function AICoach() {
   return (
     <AppShell
       title="AI Koç"
-      subtitle={captureMode && new URLSearchParams(location.search).get('capture-state') === 'free-engine'
-        ? 'Örnek öğrenci verisi · ücretsiz motorun yerel testi'
-        : 'Kayıtlarınla çalışan ücretsiz kişisel koçun'}
       headerAction={
         <div className="flex items-center gap-1.5">
           <IconButton
@@ -645,7 +642,6 @@ export default function AICoach() {
           <EmptyState
             icon={Sparkles}
             title="Henüz sohbet yok"
-            description="AI Koç’a ilk sorunu sorduğunda burada birikmeye başlar."
           />
         ) : (
           <ul className="flex flex-col divide-y divide-line">
@@ -696,11 +692,6 @@ function WelcomeScreen({ name, onSelect }) {
         <h2 className="font-display text-xl font-extrabold text-ink">
           {name ? `Merhaba ${name}` : 'Merhaba'}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-ink/65">
-          Konu analizi, deneme karşılaştırması ve çalışma planı isteyebilirsin.
-          Yanıtlar erişilebilen kendi öğrenme kayıtlarından hazırlanır;
-          plan ve tercihlerin yalnız onayınla kaydedilir.
-        </p>
         <div className="mt-3 flex justify-center">
           <Badge tone="neutral" size="sm">
             Ücretsiz · yalnız senin kayıtların

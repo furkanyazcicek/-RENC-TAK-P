@@ -1,21 +1,20 @@
+import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
-import {
-  ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Coins, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, LockKeyhole,
-  Maximize2, MessageCircle, Paperclip, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, Trophy, UserRound, UsersRound, X, Zap,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, LockKeyhole, Maximize2, MessageCircle, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, UsersRound, X } from 'lucide-react'
+import { Coins, Trophy, Zap } from '../../components/ui/ArtIcon.js'
+import CommunitySubjectRail from './CommunitySubjectRail'
 import { useAuth } from '../../context/AuthContext'
 import { AppShell, Button, Modal } from '../../components/ui'
-import { supabase } from '../../lib/supabaseClient'
-import { hydrateAcademicQuestionMedia } from '../../lib/learning/academicActivity/media'
 import { communityRpc, communityWrite, socialRead, socialWrite, communityMediaReady, communityPhotoUrl, prepareCommunityPhoto, uploadCommunityPhoto } from '../../lib/communityClient'
-import { PeriodBars } from './CommunityFriendComparison'
+import FeaturedBadges from './FeaturedBadges'
+import ProfileSettingsMenu from './ProfileSettingsMenu'
 import StudyBadgeCollection from '../../components/study/StudyBadgeCollection'
 import { buildStudyAchievements } from '../../lib/studyAchievements'
 import { readStudentStudyRecords } from '../../lib/studentStudyRecords'
 import ImageLightbox from '../../components/ImageLightbox'
 import { POINT_LEVELS, POINT_RANK_PERIODS, QUESTION_REWARDS, pointLevel } from '../../lib/communityPoints'
-import { CommunityProfileHero, CommunityBadgeShelf, ProfileSolutionHistory } from './CommunityProfileShowcase'
+import { CommunityProfileHero, CommunityBadgeShelf, ProfileQuestion, ProfileSolutionHistory } from './CommunityProfileShowcase'
 import '../../styles/community-live.css'
 import '../../styles/community-discover.css'
 
@@ -136,10 +135,9 @@ function Participation({ status, refresh }) {
       </> : status.status === 'suspended' && !status.leftAt ? <>
         <h2>Topluluk erişimin duraklatıldı</h2><p>Katılımının yeniden değerlendirilmesi için DRKOÇ yönetimine başvurabilirsin.</p>
       </> : !status.joinEnabled ? <>
-        <h2>Katılım henüz açık değil</h2><p>Topluluk erişimi açıldığında buradan katılabilirsin.</p>
+        <h2>Katılım henüz açık değil</h2>
       </> : <>
         <h2>Öğrenme topluluğuna katıl</h2>
-        <p>{automatic ? 'Kullanıcı adını seç, topluluk kurallarını kabul et ve hemen katıl.' : 'Mevcut hesabınla katıl. Toplulukta kendine bir takma ad seçebilirsin.'}</p>
         {!status.emailConfirmed ? <p className="community-live-error">Önce hesabının e-posta doğrulamasını tamamla.</p> : <form className="cd-form community-inline-form"
           onSubmit={event => { event.preventDefault(); join(alias, grade) }}>
           <label>Kullanıcı adı<input value={alias} onChange={e => setAlias(e.target.value.toLowerCase())} minLength={3} maxLength={24} pattern="[a-zA-Z0-9_]+" autoComplete="off" required placeholder="ornek_takma_ad" /></label>
@@ -149,8 +147,8 @@ function Participation({ status, refresh }) {
             <ul>
               <li>Gerçek adını, okulunu, telefonunu, e-postanı, konumunu ve sosyal medya adresini paylaşma.</li>
               <li>Sorular ve çözümler yayın öncesinde yetkili tarafından incelenir. Anonim paylaşım seçilebilir.</li>
-              <li>Katkı puanları, sıralamalar, çalışma başarımları ve arkadaş kıyaslamaları kendi izinlerine bağlıdır. Öğretmen ve veliye ait kişisel kayıtlar özel kalır.</li>
-              <li>Arkadaşlık karşılıklı kabul gerektirir. Bildirilen mesajlar yetkili tarafından incelenebilir. İstediğin zaman engelleyebilir ve katılımını duraklatabilirsin.</li>
+              <li>Katkı puanları, sıralamalar ve çalışma başarımları kendi izinlerine bağlıdır. Öğretmen ve veliye ait kişisel kayıtlar özel kalır.</li>
+              <li>İstediğin zaman katılımını duraklatabilirsin.</li>
               <li>18 yaşından küçüksen velinin bilgisi ve izniyle katıl. Kurallara aykırı içerik gizlenebilir.</li>
               {!automatic && <li>Katılımın yetkili tarafından incelenir.</li>}
             </ul>
@@ -168,19 +166,24 @@ function Participation({ status, refresh }) {
   </>
 }
 
-function CommunityPhoto({ questionId, solutionId, label = 'Soru görseli', compact = false }) {
+function useNearViewport() {
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
-  const [url, setUrl] = useState(null)
-  const [error, setError] = useState('')
-  const [retry, setRetry] = useState(0)
-  const [zoom, setZoom] = useState(false)
   useEffect(() => {
     if (!ref.current || typeof IntersectionObserver === 'undefined') { setVisible(true); return }
     const observer = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { setVisible(true); observer.disconnect() } }, { rootMargin: '160px' })
     observer.observe(ref.current)
     return () => observer.disconnect()
   }, [])
+  return [ref, visible]
+}
+
+function CommunityPhoto({ questionId, solutionId, label = 'Soru görseli', compact = false }) {
+  const [ref, visible] = useNearViewport()
+  const [url, setUrl] = useState(null)
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
+  const [zoom, setZoom] = useState(false)
   useEffect(() => {
     if (!visible) return
     let current = true
@@ -191,7 +194,7 @@ function CommunityPhoto({ questionId, solutionId, label = 'Soru görseli', compa
   return <div ref={ref} className={'community-photo'+(compact?' community-photo-compact':' cd-hybrid-photo')}>
     {url && !error ? <button className={compact?"cd-hybrid-attachment":"cd-media"} type="button" onClick={async () => {
       try { setUrl(await communityPhotoUrl(questionId, solutionId)); setZoom(true) } catch (e) { setError(e.message) }
-    }} aria-label={label + ' büyüt'}><img src={url} alt={label} loading="lazy" onError={() => setError('Görsel yüklenemedi.')} />{compact&&<span><Paperclip size={14}/>Soru görseli<Search size={14}/></span>}</button>
+    }} aria-label={label + ' büyüt'}><img src={url} alt={label} loading="lazy" onError={() => setError('Görsel yüklenemedi.')} />{compact&&<span className="cd-attachment-zoom"><Search size={15}/></span>}</button>
       : error ? <div className="community-live-note"><ErrorMessage message={error} /><button className="cd-secondary" onClick={() => { setError(''); setRetry(v => v+1) }}>Tekrar dene</button></div>
         : <div className="community-photo-placeholder" role="status">Görsel hazırlanıyor…</div>}
     {zoom && url && <ImageLightbox items={[{src:url,label}]} index={0} onClose={() => setZoom(false)} />}
@@ -218,29 +221,47 @@ function PhotoPicker({ photo, onPhoto, disabled, onProcessing }) {
   </div>
 }
 
-function Composer({ catalog, status, questionId, solutionId, source, pointBalance, reward = 0, onDone, onClose }) {
+const guestDraftKey = 'drkoc:question-draft'
+
+function readGuestDraft() {
+  try {
+    return sessionStorage.getItem(guestDraftKey)?.trim().slice(0, 2000) || ''
+  } catch {
+    return ''
+  }
+}
+
+function Composer({ catalog, status, questionId, solutionId, pointBalance, reward = 0, onDone, onClose }) {
   const attachOnly = Boolean(questionId && solutionId === 'question') || Boolean(solutionId && solutionId !== 'question')
   const solution = Boolean(questionId && !attachOnly)
-  const [body, setBody] = useState(source?.content || '')
+  const [draft] = useState(() => attachOnly || solution ? '' : readGuestDraft())
+  const [body, setBody] = useState(draft)
+
+  // Girişten önceki taslak, yalnızca yazma izni olan öğrencinin formu açıldığında tüketilir.
+  useEffect(() => {
+    if (!draft) return
+    try {
+      sessionStorage.removeItem(guestDraftKey)
+    } catch { /* Depolama kapalıysa form yine kullanılabilir. */ }
+  }, [draft])
+
   const [caption, setCaption] = useState('')
   const [anonymous, setAnonymous] = useState(true)
   const [rewardPoints, setRewardPoints] = useState(pointBalance >= 10 ? 10 : 5)
   const [photo, setPhoto] = useState(null)
   const [processing,setProcessing]=useState(false)
-  const originalPhoto = useAction()
   const [createdId, setCreatedId] = useState(attachOnly ? (solutionId === 'question' ? questionId : solutionId) : null)
   const request = useRef(crypto.randomUUID())
   const fingerprint = useRef(null)
   const action = useAction()
-  const initialTopic = catalog.find(row => row.subject === source?.subject && row.topic === source?.topic)
-  const [context, setContext] = useState(initialTopic?.context || (status.grade <= 8 ? 'LGS' : 'TYT'))
+  const [context, setContext] = useState(status.grade <= 8 ? 'LGS' : 'TYT')
   const contexts = [...new Set(catalog.map(row => row.context))]
   const subjects = [...new Set(catalog.filter(row => row.context === context).map(row => row.subject))]
-  const [subject, setSubject] = useState(initialTopic?.subject || source?.subject || '')
+  const [subject, setSubject] = useState('')
   const topics = catalog.filter(row => row.context === context && row.subject === subject)
-  const [topicId, setTopicId] = useState(initialTopic?.id || '')
+  const [topicId, setTopicId] = useState('')
   const selectedPhoto=photo
-  const readyToSubmit = !processing && !originalPhoto.busy && (attachOnly ? photo : (body.trim() || selectedPhoto) && (solution || (topicId && (createdId || pointBalance >= rewardPoints))))
+  const readyToSubmit = !processing && (attachOnly ? photo : (body.trim() || selectedPhoto) && (solution || (topicId && (createdId || pointBalance >= rewardPoints))))
   function submit(event) {
     event.preventDefault()
     action.run(async () => {
@@ -261,18 +282,8 @@ function Composer({ catalog, status, questionId, solutionId, source, pointBalanc
     }, onDone)
   }
   return <form className="cd-form cd-composer cd-hybrid-composer" onSubmit={submit}>
-    {source && <p className="community-live-note">Kişisel arşivinden seçtiğin soru metni burada. Paylaşacağın içeriği kontrol et. Öğretmen yanıtı ve dosyaları ayrıca izin verilmeden aktarılmaz.</p>}
     {!attachOnly&&<label className="cd-hybrid-main-field">{solution?'Çözümün':'Sorunu yaz'}<textarea rows={4} value={body} maxLength={solution?3000:2000} disabled={!!createdId} onChange={e=>setBody(e.target.value)} placeholder={solution?'Çözüm adımlarını anlat…':'Soruyu buraya yaz veya fotoğraf ekle…'}/></label>}
     {status.mediaEnabled && <PhotoPicker photo={photo} onPhoto={setPhoto} onProcessing={setProcessing} disabled={action.busy || (createdId && !attachOnly)} />}
-    {status.mediaEnabled && !createdId && !photo && (source?.image_url||source?.image_path) &&
-      <Button variant="secondary" icon={ImagePlus} loading={originalPhoto.busy} onClick={()=>originalPhoto.run(async()=>{
-        const [record]=await hydrateAcademicQuestionMedia([source])
-        if(!record.image_url)throw new Error('Kişisel görsel açılamadı.')
-        const response=await fetch(record.image_url,{cache:'no-store'})
-        if(!response.ok)throw new Error('Kişisel görsel açılamadı.')
-        return prepareCommunityPhoto(await response.blob())
-      },value=>setPhoto(value))}>Kişisel sorumdaki görseli ekle</Button>}
-    <ErrorMessage message={originalPhoto.error}/>
     {!attachOnly&&!solution&&<label className="cd-hybrid-note-field"><span>Nerede takıldın?<small>İsteğe bağlı</small></span><textarea rows={2} maxLength={1000} value={caption} disabled={!!createdId} onChange={e=>setCaption(e.target.value)} placeholder="Anlamakta zorlandığın adım…"/></label>}
     {!attachOnly&&!solution&&<fieldset className="cd-composer-details"><legend>Soru bilgileri · {gradeName(status.grade)}</legend><div className="cd-composer-detail-grid">
       <label>Sınav / düzey<span className="cd-filter-select"><select value={context} disabled={!!createdId} onChange={e=>{setContext(e.target.value);setSubject('');setTopicId('')}}>{contexts.map(item=><option key={item}>{item}</option>)}</select><ChevronDown size={16}/></span></label>
@@ -296,7 +307,7 @@ function Author({ post, onProfile }) {
     <span className="cd-post-author">
       {post.anonymous || post.own ? <strong>{post.anonymous ? 'Anonim öğrenci' : '@'+post.author}{post.own ? ' · Sen' : ''}</strong>
         : <button className="community-author-link" onClick={() => onProfile(post.author)}>@{post.author}</button>}
-      <span title={formatted(post.createdAt)}>{[post.grade && gradeName(post.grade),!post.anonymous && post.authorPoints!=null && 'Seviye '+pointLevel(post.authorPoints).number,relativeDate(post.createdAt)].filter(Boolean).join(' · ')}</span>
+      <span title={formatted(post.createdAt)}>{relativeDate(post.createdAt)}</span>
     </span>
   </div>
 }
@@ -320,14 +331,14 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
   const operate = (name, payload) => action.run(() => communityWrite(name, { questionId: post.id, ...payload }), onChange)
   return <article className="cd-post community-live-post">
     <div className="cd-post-head"><Author post={post} onProfile={onProfile} /><QuestionReward post={post}/>{!detail && <button className="cd-icon" type="button" aria-label="Soru seçenekleri" onClick={()=>setMenu(true)}><Ellipsis size={23}/></button>}</div>
-    <div className="cd-topic-row">{detail?<span className="cd-topic-link">{post.subject} / {post.topic}</span>:<button type="button" className="cd-topic-link" onClick={open}>{post.subject}<span> / </span>{post.topic}</button>}<span className="cd-state" data-tone={post.solved?'solved':post.solutionCount?'proposed':'waiting'}><StatusIcon size={13}/>{published ? post.solved ? 'Çözüldü' : post.solutionCount ? 'Çözüm önerildi' : 'Çözüm bekliyor' : STATES[post.status]}</span></div>
+    <div className="cd-topic-row">{detail?<span className="cd-topic-link">{post.subject} / {post.topic}</span>:<button type="button" className="cd-topic-link" onClick={open}>{post.subject}<span> · </span>{post.topic}</button>}{(detail || !published) && <span className="cd-state" data-tone={post.solved?'solved':post.solutionCount?'proposed':'waiting'}><StatusIcon size={13}/>{published ? post.solved ? 'Çözüldü' : post.solutionCount ? 'Çözüm önerildi' : 'Çözüm bekliyor' : STATES[post.status]}</span>}</div>
     <div className="cd-hybrid-content" data-compact-attachment={compact||undefined} data-detail={detail||undefined}>
       {(hasText || (!detail && post.caption)) && <div className="cd-hybrid-copy">
         {hasText && (detail ? <h1 className="cd-hybrid-question">{post.question}</h1>
           : <button type="button" className="cd-hybrid-question community-question-open" onClick={open}>
             <span>{post.question}</span><Maximize2 size={16} aria-hidden="true"/>
           </button>)}
-        {!detail && post.caption && <p className="cd-hybrid-note">{post.caption}</p>}
+        {!detail && (!hasText || compact) && post.caption && <p className="cd-hybrid-note">{post.caption}</p>}
       </div>}
       {post.hasMedia&&<CommunityPhoto questionId={post.id} compact={compact}/>}
       {post.expectsMedia&&!post.hasMedia&&<p className="community-live-note">Fotoğraf henüz yüklenmedi.</p>}
@@ -338,9 +349,9 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
     </div>
     <div className="cd-post-body cd-hybrid-post-body">
       {published && <div className="cd-actions">
-        <button type="button" className={'cd-action '+(post.liked?'is-liked':'')} aria-label={post.liked?'Beğeniyi geri al':'Soruyu beğen'} aria-pressed={post.liked} disabled={post.own||action.busy||readOnly} onClick={()=>operate('like',{enabled:!post.liked})}><Heart size={25} strokeWidth={1.8} fill={post.liked?'currentColor':'none'} /><span>{num(post.likes)}</span></button>
-        {detail?<span className="cd-action"><MessageCircle size={25}/>{num(post.solutionCount)} çözüm</span>:<button type="button" className="cd-action cd-hybrid-solve" onClick={open}><MessageCircle size={25} strokeWidth={1.7} /><span>{post.solutionCount?`${num(post.solutionCount)} Çözüm`:'Çözüm ekle'}</span></button>}
-        <button type="button" className={'cd-action cd-bookmark '+(post.saved?'is-saved':'')} aria-label={post.saved?'Kaydı kaldır':'Soruyu kaydet'} aria-pressed={post.saved} disabled={action.busy||readOnly} onClick={()=>operate('save',{enabled:!post.saved})}><Bookmark size={25} strokeWidth={1.7} fill={post.saved?'currentColor':'none'} /></button>
+        <button type="button" className={'cd-action '+(post.liked?'is-liked':'')} aria-label={post.liked?'Beğeniyi geri al':'Soruyu beğen'} aria-pressed={post.liked} disabled={post.own||action.busy||readOnly} onClick={()=>operate('like',{enabled:!post.liked})}><Heart size={22} strokeWidth={1.9} fill={post.liked?'currentColor':'none'} /><span>{num(post.likes)}</span></button>
+        {detail?<span className="cd-action"><MessageCircle size={25}/>{num(post.solutionCount)} çözüm</span>:<button type="button" className="cd-action cd-hybrid-solve" onClick={open}><MessageCircle size={22} strokeWidth={1.9} /><span>{post.solutionCount?`${num(post.solutionCount)} çözüm`:'Çözüm ekle'}</span></button>}
+        <button type="button" className={'cd-action cd-bookmark '+(post.saved?'is-saved':'')} aria-label={post.saved?'Kaydı kaldır':'Soruyu kaydet'} aria-pressed={post.saved} disabled={action.busy||readOnly} onClick={()=>operate('save',{enabled:!post.saved})}><Bookmark size={22} strokeWidth={1.9} fill={post.saved?'currentColor':'none'} /></button>
       </div>}
       <ErrorMessage message={action.error} />
       {!detail&&!published&&<button className="cd-post-link" type="button" onClick={()=>onOpen(post.id)}>{published ? post.solutionCount ? 'Çözümleri incele' : 'Bu soruda yardımcı ol' : 'Gönderiyi incele'}<ChevronRight size={15}/></button>}
@@ -352,32 +363,22 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
   </article>
 }
 
-function ExploreHeading({ grade, onFilter, pointBalance, onRank }) {
-  return <div className="cd-feed-intro cd-discover-intro"><div><h1>Keşfet<span>.</span></h1><p>Öğrenme topluluğu · Soru ve çözümler</p></div><div className="cd-discover-intro-actions">{onFilter&&<button className="cd-level cd-discover-grade" type="button" onClick={onFilter}><GraduationCap size={20}/><span>{grade ? gradeName(grade) : 'Tüm sınıflar'}</span><ChevronDown size={15}/></button>}{onRank&&<button className="cd-level cd-discover-rank-trigger" type="button" onClick={onRank}><Coins size={18}/><span className="cd-mobile-point-label"><strong>{pointBalance==null?'Puanların':num(pointBalance)+' puan'}</strong><small>Sıralama</small></span></button>}</div></div>
+function ExploreHeading({ pointBalance, onRank }) {
+  return <div className="cd-feed-intro cd-discover-intro">
+    <h1>Sorular</h1>
+    {onRank && <button className="cd-level cd-discover-rank-trigger" type="button" onClick={onRank} aria-label="Puanların ve sıralama">
+      <Coins size={18} />{pointBalance == null ? 'Puanlar' : num(pointBalance) + ' puan'}
+    </button>}
+  </div>
 }
 
-function Feed({ kind, status, catalog, version, onOpen, onChange, onProfile, onCompose, initialSearch = '', pointBalance, onRank }) {
-  const [sort, setSort] = useState('suitable')
-  const [search, setSearch] = useState(initialSearch)
-  const [query, setQuery] = useState(initialSearch)
-  const [subject, setSubject] = useState('')
-  const [topic, setTopic] = useState('')
-  const [grade, setGrade] = useState('')
-  const [filterOpen, setFilterOpen] = useState(false)
+function useQuestionPages(kind, version, filters, sort) {
   const [rows, setRows] = useState([])
   const [cursor, setCursor] = useState(null)
   const [more, setMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const sequence = useRef(0)
-  const subjects = useMemo(()=>{
-    const available=[...new Set(catalog.map(row=>row.subject))]
-    const first=['Matematik','Fizik','Kimya','Biyoloji','Türkçe'].filter(subject=>available.includes(subject))
-    return [...first,...available.filter(subject=>!first.includes(subject))]
-  }, [catalog])
-  useEffect(()=>{const timer=setTimeout(()=>setQuery(search.trim()),300);return()=>clearTimeout(timer)},[search])
-  const selectedGrade = grade || (sort==='suitable' ? status.grade : '')
-  const filters = useMemo(()=>({p_subject:subject||null,p_topic:topic||null,p_grade:selectedGrade?Number(selectedGrade):null,p_sort:sort==='suitable'?'newest':sort,p_search:query||null}),[subject,topic,selectedGrade,sort,query])
   const load = useCallback(async (before = null) => {
     const request = ++sequence.current
     setLoading(true);setError('')
@@ -392,19 +393,45 @@ function Feed({ kind, status, catalog, version, onOpen, onChange, onProfile, onC
     finally { if(request===sequence.current)setLoading(false) }
   }, [kind, filters, sort])
   useEffect(()=>{load();return()=>{sequence.current++}},[load,version])
+  return { rows, cursor, more, loading, error, load }
+}
+
+function Feed({ kind, status, catalog, version, onOpen, onChange, onProfile, onCompose, initialSearch = '', pointBalance, onRank }) {
+  const [sort, setSort] = useState('suitable')
+  const [search, setSearch] = useState(initialSearch)
+  const [query, setQuery] = useState(initialSearch)
+  const [subject, setSubject] = useState('')
+  const [topic, setTopic] = useState('')
+  const [grade, setGrade] = useState('')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const subjects = useMemo(()=>{
+    const available=[...new Set(catalog.map(row=>row.subject))]
+    const first=['Matematik','Fizik','Kimya','Biyoloji','Türkçe','Coğrafya','Geometri','Tarih','İngilizce'].filter(subject=>available.includes(subject))
+    return [...first,...available.filter(subject=>!first.includes(subject))]
+  }, [catalog])
+  useEffect(()=>{const timer=setTimeout(()=>setQuery(search.trim()),300);return()=>clearTimeout(timer)},[search])
+  const selectedGrade = grade || (sort==='suitable' ? status.grade : '')
+  const filters = useMemo(()=>({p_subject:subject||null,p_topic:topic||null,p_grade:selectedGrade?Number(selectedGrade):null,p_sort:sort==='suitable'?'newest':sort,p_search:query||null}),[subject,topic,selectedGrade,sort,query])
+  const { rows, cursor, more, loading, error, load } = useQuestionPages(kind, version, filters, sort)
+  const sortOptions = [['suitable','Bana uygun'],['unanswered','Cevap bekleyen'],['solved','Çözülmüş'],['newest','En yeni'],['popular','Popüler'],...(COMMUNITY_CONNECTIONS && status.socialEnabled?[['friends','Arkadaşlarım']]:[])]
   return <>
     {kind==='feed' && <div className="community-feed-filters">
-      <ExploreHeading grade={selectedGrade} onFilter={()=>setFilterOpen(true)} pointBalance={pointBalance} onRank={onRank}/>
-      <div className="cd-discover-search-row"><label className="cd-discover-search"><Search size={20}/><input type="search" value={search} maxLength={80} onChange={e=>setSearch(e.target.value)} placeholder="Ders, konu veya soru ara" aria-label="Topluluk sorularında ara"/></label><button type="button" className="cd-primary cd-discover-ask" disabled={!status.writeEnabled} onClick={onCompose}><Plus size={20}/>Soru sor</button></div>
-      <div className="cd-feed-controls cd-discover-controls"><Segments className="cd-discover-segment" items={[['suitable','Bana uygun'],['unanswered','Cevap bekleyen'],['solved','Çözülmüş'],['newest','En yeni'],['popular','Popüler'],...(status.socialEnabled?[['friends','Arkadaşlarım']]:[])]} selected={sort} onSelect={value=>{setSort(value); if(value==='suitable')setGrade('')}} label="Akış sıralaması"/>
+      <ExploreHeading pointBalance={pointBalance} onRank={onRank}/>
+      <div className="cd-discover-search-row"><label className="cd-discover-search"><Search size={20}/><input type="search" value={search} maxLength={80} onChange={e=>setSearch(e.target.value)} placeholder="Soru ara" aria-label="Topluluk sorularında ara"/></label><button type="button" className="cd-primary cd-discover-ask" disabled={!status.writeEnabled} onClick={onCompose}><Plus size={20}/>Soru sor</button></div>
+      <CommunitySubjectRail
+        subjects={subjects}
+        value={subject}
+        onChange={next => { setSubject(next); setTopic('') }}
+      />
+      <div className="cd-feed-controls cd-discover-controls"><Segments className="cd-discover-segment" items={sortOptions} selected={sort} onSelect={value=>{setSort(value); if(value==='suitable')setGrade('')}} label="Akış sıralaması"/>
         <button className="cd-icon cd-filter-button" type="button" aria-label="Soru filtreleri" aria-expanded={filterOpen} onClick={()=>setFilterOpen(true)}><SlidersHorizontal size={23} strokeWidth={1.7}/></button></div>
-      <div className="cd-subjects" aria-label="Dersler">{['',...subjects].map((item,index)=><button key={item} aria-pressed={subject===item} type="button" onClick={()=>{setSubject(item);setTopic('')}}><span className={`cd-subject-dot tone-${index%6}`}/>{item||'Tümü'}</button>)}</div>
       {(query||topic)&&<div className="cd-active-filter">{query&&<button onClick={()=>{setQuery('');setSearch('')}}>{query}<X size={14}/></button>}{topic&&<button onClick={()=>setTopic('')}>{catalog.find(row=>row.id===topic)?.topic||'Konu'}<X size={14}/></button>}</div>}
       <Modal community open={filterOpen} onClose={()=>setFilterOpen(false)} title="Soruları filtrele">
         <form className="cd-form community-inline-form" onSubmit={e=>{e.preventDefault();setQuery(search.trim());setFilterOpen(false)}}>
         <label>Soru ara<input value={search} onChange={e=>setSearch(e.target.value)} maxLength={80} placeholder="Ders, konu veya soru"/></label>
         <label>Ders<select value={subject} onChange={e=>{setSubject(e.target.value);setTopic('')}}><option value="">Tüm dersler</option>{subjects.map(item=><option key={item}>{item}</option>)}</select></label>
         <label>Konu<select value={topic} disabled={!subject} onChange={e=>setTopic(e.target.value)}><option value="">Tüm konular</option>{catalog.filter(row=>row.subject===subject).map(row=><option value={row.id} key={row.id}>{row.topic} · {row.context}</option>)}</select></label>
+        <label>Sıralama<select value={sort} onChange={e=>{setSort(e.target.value);if(e.target.value==='suitable')setGrade('')}}>{sortOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
         <label>Sınıf<select value={selectedGrade||''} onChange={e=>{setGrade(e.target.value);if(sort==='suitable')setSort('newest')}}><option value="">Tümü</option>{Array.from({length:9},(_,i)=>i+5).map(g=><option value={g} key={g}>{gradeName(g)}</option>)}</select></label>
 
         <div className="study-record-actions"><button className="cd-secondary" type="button" onClick={()=>{setSubject('');setTopic('');setGrade('');setSearch('');setQuery('');setSort('newest')}}>Sıfırla</button><button className="cd-primary" type="submit">Soruları göster</button></div>
@@ -465,7 +492,7 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
           {s.status==='published'&&status.writeEnabled&&<>
             <Button variant="secondary" icon={ThumbsUp} disabled={s.own||action.busy} aria-pressed={s.voted} onClick={()=>perform('vote',{solutionId:s.id,enabled:!s.voted})}>Faydalı · {num(s.votes)}</Button>
             {post.own&&!s.own&&<Button variant="secondary" disabled={action.busy} onClick={()=>perform(s.best?'unaccept':'accept',s.best?{}:{solutionId:s.id})}>{s.best?'Seçimi kaldır':'En iyi çözüm seç'}</Button>}
-            {!s.own&&<><Button variant="ghost" icon={Flag} onClick={()=>setModal({type:'report',solutionId:s.id})}>Bildir</Button><Button variant="ghost" onClick={()=>setModal({type:'block',solutionId:s.id})}>Engelle</Button></>}
+            {!s.own&&<Button variant="ghost" icon={Flag} onClick={()=>setModal({type:'report',solutionId:s.id})}>Bildir</Button>}
           </>}
           {s.own&&status.writeEnabled&&s.status!=='withdrawn'&&<Button variant="secondary" onClick={()=>setModal({type:'withdrawSolution',solutionId:s.id})}>Çözümü geri çek</Button>}
           {s.own&&s.status==='pending'&&s.expectsMedia&&!s.hasMedia&&status.mediaEnabled&&<Button icon={ImagePlus} variant="secondary" onClick={()=>setModal({type:'attach',solutionId:s.id})}>Eksik fotoğrafı yükle</Button>}
@@ -475,24 +502,22 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
         {post.own && post.status!=='withdrawn' && <Button variant="ghost" onClick={()=>setModal({type:'withdraw'})}>Paylaşımı geri çek</Button>}
         {post.own && post.status==='pending' && post.expectsMedia && !post.hasMedia && status.mediaEnabled &&
           <Button variant="secondary" icon={ImagePlus} onClick={()=>setModal({type:'attach',solutionId:'question'})}>Eksik fotoğrafı yükle</Button>}
-        {!post.own && post.status==='published' && <>
-          <Button variant="ghost" icon={Flag} onClick={()=>setModal({type:'report'})}>Soruyu bildir</Button>
-          <Button variant="ghost" onClick={()=>setModal({type:'block'})}>Soruyu paylaşanı engelle</Button>
-        </>}
+        {!post.own && post.status==='published' &&
+          <Button variant="ghost" icon={Flag} onClick={()=>setModal({type:'report'})}>Soruyu bildir</Button>}
       </div>}
       <ErrorMessage message={action.error}/>
-      <Modal community open={Boolean(modal)} onClose={close} title={modal?.type==='report'?'İçeriği bildir':modal?.type==='solve'?'Çözüm paylaş':modal?.type==='attach'?'Fotoğraf yükle':modal?.type==='block'?'Öğrenciyi engelle':'İçeriği geri çek'}>
+      <Modal community open={Boolean(modal)} onClose={close} title={modal?.type==='report'?'İçeriği bildir':modal?.type==='solve'?'Çözüm paylaş':modal?.type==='attach'?'Fotoğraf yükle':'İçeriği geri çek'}>
         {modal?.type==='report'&&<ReportForm onReport={reason=>communityWrite('report',{questionId:id,solutionId:modal.solutionId,reason})} onClose={()=>{close();changed()}}/>}
         {modal?.type==='solve'&&<Composer catalog={catalog} status={status} questionId={id} reward={!post.own&&!post.rewardAwarded&&!post.rewardRefunded?post.reward:0} onDone={()=>{close();changed()}} onClose={close}/>}
         {modal?.type==='attach'&&<Composer catalog={catalog} status={status} questionId={id} solutionId={modal.solutionId} onDone={()=>{close();changed()}} onClose={close}/>}
-        {['block','withdraw','withdrawSolution'].includes(modal?.type)&&<div className="community-confirm">
-          <p>{modal.type==='block'?'Bu öğrenciyle topluluk etkileşimin ve arkadaşlık bağlantın kesilecek.': 'İçerik topluluk görünümünden kaldırılır ve kendi kayıt geçmişinde saklanır.'}</p>
+        {['withdraw','withdrawSolution'].includes(modal?.type)&&<div className="community-confirm">
+          <p>İçerik topluluk görünümünden kaldırılır ve kendi kayıt geçmişinde saklanır.</p>
           <ErrorMessage message={action.error}/>
           <Button variant="danger" loading={action.busy} onClick={()=>{
-            const after=()=>{close();changed();if(modal.type==='block'&&!modal.solutionId)onBack()}
+            const after=()=>{close();changed()}
             if(modal.type==='withdrawSolution')action.run(()=>communityRpc('community_withdraw_own_solution',{p_id:modal.solutionId}),after)
             else perform(modal.type,{solutionId:modal.solutionId},after)
-          }}>{modal.type==='block'?'Engelle':'Geri çek'}</Button>
+          }}>Geri çek</Button>
           <Button variant="secondary" onClick={close}>Vazgeç</Button>
         </div>}
       </Modal>
@@ -530,31 +555,6 @@ function Friends({ status, onProfile, onMessage, initialSearch = '', requests = 
   </>
 }
 
-function Comparison({ alias = null }) {
-  const [days,setDays]=useState('7')
-  const resource=useResource('community_social_read',{p_kind:'study_comparison',p_alias:alias,p_query:days,p_limit:100})
-  const [selection,setSelection]=useState(null)
-  const [chosen,setChosen]=useState(null)
-  return <section className="cd-section cd-friend-comparison">
-    <h2>Arkadaşlarla çalışma karşılaştırması</h2>
-    <Segments items={[[ '7','7 gün'],['30','30 gün']]} selected={days} onSelect={setDays} label="Karşılaştırma dönemi"/>
-    <State resource={resource} empty="Karşılaştırma verisi yok.">{data=>{
-      const people=data.friends||[]
-      const selected=chosen===null?people.slice(0,1):people.filter(p=>chosen.includes(p.username))
-      const rows=[{id:'me',username:'Sen',...data.own},...selected.map(p=>({...p,id:p.username}))]
-      return <>{people.length?<>
-        <div className="cd-friend-picker" aria-label="Karşılaştırılacak arkadaşlar">{people.map(p=><button key={p.username} type="button" aria-pressed={selected.some(x=>x.username===p.username)} onClick={()=>setChosen(previous=>{
-          const current=previous??people.slice(0,1).map(x=>x.username)
-          return current.includes(p.username)?current.filter(x=>x!==p.username):[...current,p.username]
-        })}>@{p.username}</button>)}</div>
-        <PeriodBars metric="minutes" rows={rows} selected={selection||'me'} onSelect={setSelection}/>
-        <PeriodBars metric="solved" rows={rows} selected={selection||'me'} onSelect={setSelection}/>
-        <p className="cd-chart-note">Yalnızca paylaşım izni veren arkadaşların dönem toplamları. ≈ Tahmini süre.</p>
-      </>:<p>Karşılaştırmasını paylaşan arkadaşın henüz yok.</p>}</>
-    }}</State>
-  </section>
-}
-
 function ContributionOverview({ summary, board, period, onPeriod, onSeeAll, onProfile, onOwnProfile, full = false }) {
   if (!summary.data) return <State resource={summary} empty="Puanların henüz yüklenemedi.">{()=>null}</State>
   const total = Number(summary.data.earnedPoints || 0)
@@ -565,31 +565,62 @@ function ContributionOverview({ summary, board, period, onPeriod, onSeeAll, onPr
   const displayed = full ? leaders : leaders.slice(0, 3)
   const showOwnRow = ownRank && !displayed.some(person=>person.own)
   return <div className="cd-discover-contributions" data-full={full || undefined}>
-    <section className="cd-point-wallet" aria-label="Soru puanın"><span className="cd-context-icon"><Coins size={20} /></span><div><h2>Soru puanın</h2><small>Soru sor, çözümle kazan</small></div><strong>{num(summary.data.pointBalance)}<span> puan</span></strong></section>
+    <section className="cd-point-wallet" aria-label="Soru puanın"><span className="cd-context-icon"><Coins size={20} /></span><div><h2>Soru puanın</h2></div><strong>{num(summary.data.pointBalance)}<span> puan</span></strong></section>
     <section className="cd-discover-xp cd-point-level-card" aria-label="Topluluk seviyen">
       <div className="cd-discover-xp-heading"><span className="cd-level-medallion" aria-hidden="true">{level.number}</span><div><h2>Seviye {level.number}</h2><small>{level.name}</small></div><div className="cd-level-total"><strong>{total.toLocaleString('tr-TR')}<span> puan</span></strong><small>Toplam kazanılan</small></div></div>
       {level.next ? <><div className="cd-discover-xp-progress" role="progressbar" aria-label={`${level.next.name} seviyesine ilerleme`} aria-valuenow={total} aria-valuemin={level.minimum} aria-valuemax={level.next.minimum}><span style={{ width: `${level.progress}%` }} /></div><div className="cd-discover-xp-meta"><span>{level.next.name}</span><span>{(level.next.minimum - total).toLocaleString('tr-TR')} puan kaldı</span></div></> : <p className="cd-point-level-max">En üst seviyedesin.</p>}
       <button type="button" className="cd-text-button cd-discover-badge-link" onClick={onOwnProfile}><Zap size={16} /> {num(summary.data.xp)} XP · Rozetlerim <ChevronRight size={15} /></button>
     </section>
     <section className="cd-discover-leaders" aria-label="Puan sıralaması">
-      <div className="cd-discover-section-head"><h2><Trophy size={17} />En çok puan kazananlar</h2></div>
+      <div className="cd-discover-section-head"><h2><Trophy size={22} />Puan sıralaması</h2></div>
       <div className="cd-segment cd-ranking-period" role="group" aria-label="Sıralama dönemi">{POINT_RANK_PERIODS.map(item => <button key={item.id} type="button" aria-pressed={period === item.id} onClick={() => onPeriod(item.id)}>{item.label}</button>)}</div>
       <div className="cd-ranking-caption"><span>{periodInfo.description}{full&&leaders.length===100?' · İlk 100':''}</span><span>Kazanılan puan</span></div>
       {board.loading&&!board.data?<p role="status">Sıralama yükleniyor…</p>:board.error?<><ErrorMessage message={board.error}/><button className="cd-text-button" onClick={board.refresh}>Yeniden dene</button></>:displayed.length ? <ol>{[...displayed, ...(showOwnRow ? [ownRank] : [])].map(person => <li key={person.username} data-own={person.own || undefined}><button type="button" onClick={() => person.own ? onOwnProfile() : onProfile(person.username)}><span className="cd-discover-rank" aria-label={`${person.rank}. sıra`}>{person.rank}</span><span className="cd-avatar">{person.username.slice(0,2).toUpperCase()}</span><span className="cd-discover-leader-name"><strong>{person.own ? 'Sen' : `@${person.username}`}</strong><small>Seviye {pointLevel(person.total).number} · {pointLevel(person.total).name}</small></span><b>{num(person.points)}</b></button></li>)}</ol> : <p className="cd-discover-leader-empty">Bu dönemde henüz puan kazanılmadı.</p>}
-      {board.data&&!ownRank && <p className="cd-discover-leader-empty">Bu dönem henüz sıralamada değilsin.</p>}
+      {displayed.length > 0 && !ownRank && <p className="cd-discover-leader-empty">Bu dönem henüz sıralamada değilsin.</p>}
       {!full && <button type="button" className="cd-text-button cd-ranking-more" onClick={onSeeAll}>Tüm sıralama <ChevronRight size={15} /></button>}
     </section>
-    {full && <section className="cd-point-level-list" aria-label="Puan seviyeleri"><h2>Puan seviyeleri</h2><p>Seviyen bugüne kadar çözümlerden kazandığın toplam puana göre belirlenir.</p><ol>{POINT_LEVELS.map(item => <li key={item.number} data-current={level.number === item.number || undefined}><span className="cd-level-medallion">{item.number}</span><span><strong>{item.name}</strong><small>Seviye {item.number}</small></span><b>{item.minimum.toLocaleString('tr-TR')}+ puan</b>{item.number === level.number && <CheckCircle2 size={15} aria-label="Mevcut seviyen" />}</li>)}</ol></section>}
+    {full && <section className="cd-point-level-list" aria-label="Puan seviyeleri"><h2>Puan seviyeleri</h2><ol>{POINT_LEVELS.map(item => <li key={item.number} data-current={level.number === item.number || undefined}><span className="cd-level-medallion">{item.number}</span><span><strong>{item.name}</strong><small>Seviye {item.number}</small></span><b>{item.minimum.toLocaleString('tr-TR')}+ puan</b>{item.number === level.number && <CheckCircle2 size={15} aria-label="Mevcut seviyen" />}</li>)}</ol></section>}
   </div>
 }
 
-function ProfileHistory({ own, entries, questions, saved, onOpen, onWithdraw, status }) {
+function SharedQuestion({ post, onOpen }) {
+  const [ref, visible] = useNearViewport()
+  const hasReplies = post.status === 'published' && post.solutionCount > 0
+  const detail = useResource('community_read', { p_kind: 'detail', p_id: post.id }, visible && hasReplies)
+  const current = detail.data
+  if (current && (!current.own || current.id !== post.id || current.status !== 'published')) return null
+  return <div ref={ref} className="cd-shared-question">
+    <ProfileQuestion post={current || post} onOpen={onOpen} Photo={CommunityPhoto} solutions={current?.solutions}>
+      {hasReplies && (!visible || detail.loading ? <p className="cd-my-question-note" role="status">Çözümler yükleniyor…</p>
+        : detail.error ? <div className="cd-my-question-note"><ErrorMessage message={detail.error} />
+          <Button variant="secondary" onClick={detail.refresh}>Yeniden dene</Button></div>
+        : !current && <p className="cd-my-question-note">Bu soru artık görünür değil.</p>)}
+    </ProfileQuestion>
+  </div>
+}
+
+function SharedQuestions({ onOpen, version }) {
+  const { rows, cursor, more, loading, error, load } = useQuestionPages('mine', version)
+  const posts = rows.filter(post => post.own && ['published', 'pending'].includes(post.status))
+  return <div className="cd-my-questions">
+    {posts.map(post => <SharedQuestion key={post.id} post={post} onOpen={onOpen} />)}
+    {loading && <p role="status" className="community-live-note">Sorular yükleniyor…</p>}
+    {!loading && !error && !more && !posts.length && <p className="cd-profile-history-empty">Henüz bir soru paylaşmadın.</p>}
+    {error && <ErrorMessage message={error} />}
+    {(more || error) && <Button variant="secondary" loading={loading} onClick={() => load(rows.length ? cursor : null)}>
+      {error ? 'Yeniden dene' : 'Daha fazla göster'}
+    </Button>}
+  </div>
+}
+
+function ProfileHistory({ own, entries, questions, saved, onOpen, onWithdraw, status, version }) {
   const [tab,setTab]=useState('solutions')
   return <section className="cd-section">
-    <Segments items={own?[['solutions','Çözümlerim'],['questions','Sorularım'],['saved','Kaydedilenler']]:[['solutions','Çözümler'],['questions','Sorular']]} selected={tab} onSelect={setTab} label="Profil katkıları" className="cd-profile-tabs"/>
-    {tab==='solutions'?<State resource={entries} empty={own?'Henüz çözüm paylaşmadın.':'Gösterilecek çözüm bulunmuyor.'}>{rows=><ProfileSolutionHistory entries={own?rows.map(row=>({post:row.post,solution:{id:row.id,text:row.text,status:row.status,createdAt:row.created_at,votes:row.votes,best:row.best,rewardEarned:row.reward_earned}})):rows} own={own} onOpen={onOpen} onWithdraw={status.writeEnabled?onWithdraw:undefined}/>}</State>
+    <Segments items={own?[['solutions','Çözümlerim'],['mine','Sorularım'],['saved','Kaydedilenler']]:[['solutions','Çözümler'],['questions','Sorular']]} selected={tab} onSelect={setTab} label="Profil katkıları" className="cd-profile-tabs"/>
+    {own && tab === 'mine' ? <SharedQuestions onOpen={onOpen} version={version} />
+    :tab==='solutions'?<State resource={entries} empty={own?'Henüz çözüm paylaşmadın.':'Gösterilecek çözüm bulunmuyor.'}>{rows=><ProfileSolutionHistory entries={own?rows.map(row=>({post:row.post,solution:{id:row.id,text:row.text,status:row.status,createdAt:row.created_at,votes:row.votes,best:row.best,rewardEarned:row.reward_earned}})):rows} own={own} onOpen={onOpen} onWithdraw={status.writeEnabled?onWithdraw:undefined}/>}</State>
     :<State resource={tab==='saved'?saved:questions} empty={tab==='saved'?'Henüz kaydettiğin soru yok.':'Gösterilecek soru bulunmuyor.'}>{rows=>rows.map(post=><button className="cd-profile-solution-row" key={post.id} type="button" onClick={()=>onOpen(post.id)}><span className="cd-profile-solution-icon"><CircleHelp size={21}/></span><span className="cd-profile-solution-copy"><small>{post.subject} · {post.topic}</small><strong>{post.question}</strong><span className="cd-profile-solution-meta">{STATES[post.status]} · {num(post.solutionCount)} çözüm</span></span><ChevronRight size={17}/></button>)}</State>}
-    {own&&tab!=='solutions'&&<Link className="cd-text-button" to={tab==='saved'?'/anasayfa?bolum=kayitli':'/anasayfa?bolum=paylasimlar'}>Tüm {tab==='saved'?'kaydedilenleri':'sorularımı'} göster <ChevronRight size={16}/></Link>}
+    {own&&tab==='saved'&&<Link className="cd-text-button" to="/anasayfa?bolum=kayitli">Tüm kaydedilenleri göster <ChevronRight size={16}/></Link>}
   </section>
 }
 
@@ -597,16 +628,12 @@ function PeerProfile({ alias, status, onBack, onMessage, onOpen }) {
   const resource=useResource('community_social_read',{p_kind:'profile',p_alias:alias})
   const history=useResource('community_member_history',{p_alias:alias},Boolean(resource.data?.stats))
   const action=useAction()
-  const [block,setBlock]=useState(false)
   return <><Button icon={ArrowLeft} variant="ghost" onClick={onBack}>Geri dön</Button>
     <State resource={resource} empty="Bu profil görünür değil.">{person=><>
-      <CommunityProfileHero avatar={<span className="cd-avatar large">{person.username.slice(0,2).toUpperCase()}</span>} name={'@'+person.username} subtitle="Öğrenme topluluğu" stats={person.stats} earnedPoints={person.stats?.earnedPoints||0} socialActions={<RelationshipButtons person={person} onMessage={onMessage} onAction={(username,name)=>action.run(()=>socialWrite(name,{username}),()=>{resource.refresh();history.refresh()})} readOnly={!status.writeEnabled||action.busy}/>}/>
+      <CommunityProfileHero avatar={<span className="cd-avatar large">{person.username.slice(0,2).toUpperCase()}</span>} name={'@'+person.username} stats={person.stats} earnedPoints={person.stats?.earnedPoints||0} socialActions={COMMUNITY_CONNECTIONS && <RelationshipButtons person={person} onMessage={onMessage} onAction={(username,name)=>action.run(()=>socialWrite(name,{username}),()=>{resource.refresh();history.refresh()})} readOnly={!status.writeEnabled||action.busy}/>}/>
       <ErrorMessage message={action.error}/>
       {person.stats?<><CommunityBadgeShelf stats={person.stats} earnedPoints={person.stats.earnedPoints||0}/><ProfileHistory entries={{...history,data:history.data?.solutions}} questions={{...history,data:history.data?.questions}} onOpen={onOpen} status={status}/></>:<p className="community-live-note"><LockKeyhole size={18}/> Katkı başarımları gizli.</p>}
       {person.studyStats && <section className="cd-section"><h2>Çalışma başarımları</h2><div className="community-stats-grid"><div><strong>{num(person.studyStats.currentStreak)}</strong><small>Günlük seri</small></div><div><strong>{num(person.studyStats.longestStreak)}</strong><small>En uzun seri</small></div><div><strong>{num(person.studyStats.totalQuestions)}</strong><small>Toplam soru</small></div></div><StudyBadgeCollection stats={person.studyStats} own={false}/></section>}
-      {person.relationship==='friend'&&<Comparison alias={person.username}/>}
-      {status.writeEnabled&&<Button variant="secondary" onClick={()=>setBlock(true)}>Öğrenciyi engelle</Button>}
-      <Modal community title="Öğrenciyi engelle" open={block} onClose={()=>setBlock(false)}><div className="community-confirm"><p>Topluluk ve mesaj bağlantınız kesilecek.</p><Button variant="danger" loading={action.busy} onClick={()=>action.run(()=>socialWrite('block',{username:person.username}),onBack)}>Engelle</Button><ErrorMessage message={action.error}/><Button variant="secondary" onClick={()=>setBlock(false)}>Vazgeç</Button></div></Modal>
     </>}</State>
   </>
 }
@@ -663,19 +690,33 @@ function ProfileSettings({ settings,status,onSaved,onClose }) {
   const [draft,setDraft]=useState(settings)
   const action=useAction()
   const update=(name,value)=>setDraft(previous=>({...previous,[name]:value}))
-  return <form className="cd-form community-inline-form" onSubmit={e=>{e.preventDefault();action.run(()=>socialWrite('profile_update',draft),onSaved)}}>
+  function save(event) {
+    event.preventDefault()
+    if (!status.writeEnabled) return
+    // Eski hesaplarda açık kalmış kıyaslama iznini yeni tercihlerle birlikte kapat.
+    action.run(() => socialWrite('profile_update', { ...draft, compareWithFriends: false }), onSaved)
+  }
+  return <form className="cd-form community-inline-form" onSubmit={save}>
     <label>Kullanıcı adı<input value={draft.username} onChange={e=>update('username',e.target.value.toLowerCase())} pattern="[a-zA-Z0-9_]{3,24}" maxLength={24} required/></label>
-    <label className="community-check"><input type="checkbox" checked={draft.discoverable} onChange={e=>update('discoverable',e.target.checked)}/><span>Öğrenciler beni kullanıcı adımla bulabilsin</span></label>
-    <label>Topluluk başarımlarımı kimler görebilir?<select value={draft.visibility} onChange={e=>update('visibility',e.target.value)}><option value="private">Yalnızca ben</option><option value="friends">Arkadaşlarım</option><option value="community">Topluluktaki öğrenciler</option></select></label>
-    <p className="community-live-note">Kullanıcı adın aramaya açıksa ve topluluk başarımların öğrencilere görünürse haftalık ve aylık puan sıralamasında yer alabilirsin. Anonim çözümlerin yalnız kendi puan toplamına yansır.</p>
-    <label>Çalışma başarımlarımı kimler görebilir?<select value={draft.studyVisibility} onChange={e=>update('studyVisibility',e.target.value)}><option value="private">Yalnızca ben</option><option value="friends">Arkadaşlarım</option><option value="community">Topluluktaki öğrenciler</option></select></label>
-    <label className="community-check"><input type="checkbox" checked={draft.compareWithFriends} onChange={e=>update('compareWithFriends',e.target.checked)}/><span>Son 7 ve 30 günlük çalışma ve soru toplamlarımı arkadaşlarımla paylaş</span></label>
+    <label className="community-check"><input type="checkbox" checked={draft.discoverable} onChange={e=>update('discoverable',e.target.checked)}/><span>Kullanıcı adım toplulukta görünür olsun</span></label>
+    <label>Topluluk başarımlarımı kimler görebilir?<select value={draft.visibility} onChange={e=>update('visibility',e.target.value)}><option value="private">Yalnızca ben</option>{(COMMUNITY_CONNECTIONS || settings.visibility==='friends') && <option value="friends">Mevcut arkadaşlarım</option>}<option value="community">Topluluktaki öğrenciler</option></select></label>
+    <p className="community-live-note">Kullanıcı adın görünürse ve topluluk başarımların öğrencilere görünürse haftalık ve aylık puan sıralamasında yer alabilirsin. Anonim çözümlerin yalnız kendi puan toplamına yansır.</p>
+    <label>Çalışma başarımlarımı kimler görebilir?<select value={draft.studyVisibility} onChange={e=>update('studyVisibility',e.target.value)}><option value="private">Yalnızca ben</option>{(COMMUNITY_CONNECTIONS || settings.studyVisibility==='friends') && <option value="friends">Mevcut arkadaşlarım</option>}<option value="community">Topluluktaki öğrenciler</option></select></label>
     <ErrorMessage message={action.error}/>
-    <Button type="submit" loading={action.busy} disabled={!status.writeEnabled}>Kaydet</Button><Button variant="secondary" onClick={onClose}>Vazgeç</Button>
+    {!status.writeEnabled && <p className="community-live-note">Gizlilik ayarların şu anda salt okunur.</p>}
+    <Button type="submit" loading={action.busy} disabled={!status.writeEnabled}>Kaydet</Button>
+    <Button type="button" variant="secondary" onClick={onClose}>Vazgeç</Button>
   </form>
 }
 
-function OwnProfile({ status,refresh,onOpen,summary,onChanged }) {
+function PrivacyPanel({ status, onClose, onSaved }) {
+  const settings = useResource('community_social_read', { p_kind: 'settings' })
+  return <State resource={settings} empty="Profil ayarları bulunamadı.">
+    {data => <ProfileSettings settings={data} status={status} onClose={onClose} onSaved={onSaved} />}
+  </State>
+}
+
+function OwnProfile({ status,refresh,onOpen,summary,onChanged,version }) {
   const {profile,user}=useAuth()
   const [studyStats,setStudyStats]=useState(null)
   const [studyVersion,setStudyVersion]=useState(0)
@@ -688,28 +729,41 @@ function OwnProfile({ status,refresh,onOpen,summary,onChanged }) {
     }).catch(()=>{if(!controller.signal.aborted)setStudyStats({account:user.id,error:true})})
     return()=>controller.abort()
   },[user?.id,studyVersion])
-  const settings=useResource('community_social_read',{p_kind:'settings'},status.socialEnabled)
-  const blocks=useResource('community_block_list')
   const solutions=useResource('community_own_solutions')
-  const questions=useResource('community_read',{p_kind:'mine',p_limit:15})
   const saved=useResource('community_read',{p_kind:'saved',p_limit:15})
   const [modal,setModal]=useState(null)
   const close=useCallback(()=>setModal(null),[])
   const action=useAction()
   return <>
-    <header className="cd-page-title"><div><h1>Profil</h1><p>Kişisel çalışma ve topluluk katkıların</p></div></header>
-    <CommunityProfileHero avatar={<span className="cd-avatar large" data-subject="Matematik">{status.username.slice(0,2).toUpperCase()}</span>} name={profile?.full_name||'Profilim'} username={'@'+status.username} subtitle={gradeName(status.grade)} stats={summary.data} earnedPoints={summary.data?.earnedPoints||0} pointBalance={summary.data?.pointBalance} identityAction={status.socialEnabled&&settings.data&&<button type="button" className="cd-secondary cd-edit-profile" disabled={!status.writeEnabled} onClick={()=>setModal({type:'settings',data:settings.data})}>Düzenle</button>} socialActions={<div className="cd-profile-social-actions">{status.socialEnabled&&<><Link className="cd-secondary" to="/anasayfa?bolum=arkadaslar"><UsersRound size={19}/>Arkadaşlar</Link><Link className="cd-secondary" to="/anasayfa?bolum=mesajlar"><MessageCircle size={19}/>Mesajlar</Link></>}<Link className="cd-secondary" to="/profil"><UserRound size={19}/>Hesap ayarları</Link></div>}/>
-    <State resource={summary} empty="Henüz katkı yok.">{data=><CommunityBadgeShelf stats={data} earnedPoints={data.earnedPoints||0} own/>}</State>
-    <ProfileHistory own entries={solutions} questions={questions} saved={saved} onOpen={onOpen} status={status} onWithdraw={id=>setModal({type:'withdraw',id})}/>
-    <section className="cd-section"><h2>Çalışma rozetlerim</h2>{!studyStats||studyStats.account!==user?.id?<p role="status">Rozetlerin hazırlanıyor…</p>:studyStats?.error?<><p>Çalışma rozetlerin yüklenemedi.</p><Button variant="secondary" onClick={()=>setStudyVersion(value=>value+1)}>Yeniden dene</Button></>:<StudyBadgeCollection stats={studyStats.achievements}/>}</section>
+    <ProfileSettingsMenu
+      privacy={status.socialEnabled && (dismiss => (
+        <PrivacyPanel status={status} onClose={dismiss} onSaved={() => { dismiss(); onChanged(); refresh() }} />
+      ))}
+      participation={dismiss => (
+        <div className="community-confirm">
+          <p>Katılımını duraklattığında profilin ve paylaşımların topluluktan gizlenir. Kişisel çalışma kayıtların hesabında kalır.</p>
+          <Button variant="secondary" onClick={() => { dismiss(); action.clear(); setModal({type:'leave'}) }}>Topluluktan ayrıl</Button>
+        </div>
+      )}
+    />
+    <CommunityProfileHero avatar={<span className="cd-avatar large" data-subject="Matematik">{status.username.slice(0,2).toUpperCase()}</span>} name={profile?.full_name||'Profilim'} username={'@'+status.username} subtitle={gradeName(status.grade)} stats={summary.data} earnedPoints={summary.data?.earnedPoints||0} pointBalance={summary.data?.pointBalance}
+      featuredBadges={<FeaturedBadges
+        stats={summary.data} study={studyStats?.account === user?.id ? studyStats.achievements : null}
+        earnedPoints={summary.data?.earnedPoints} failed={!!(summary.error || studyStats?.error)}
+        retry={() => { summary.refresh(); setStudyVersion(version => version + 1) }}
+      />}
+      socialActions={COMMUNITY_CONNECTIONS && status.socialEnabled && <>
+        <Link className="cd-secondary" to="/anasayfa?bolum=arkadaslar"><UsersRound size={19}/>Arkadaşlar</Link>
+        <Link className="cd-secondary" to="/anasayfa?bolum=mesajlar"><MessageCircle size={19}/>Mesajlar</Link>
+      </>} />
+    <ProfileHistory own version={version} entries={solutions} saved={saved} onOpen={onOpen} status={status} onWithdraw={id=>{action.clear();setModal({type:'withdraw',id})}}/>
+    <details className="cd-profile-collection">
+      <summary>Rozet koleksiyonum</summary>
+      <State resource={summary} empty="Henüz katkı yok.">{data=><CommunityBadgeShelf stats={data} earnedPoints={data.earnedPoints||0} own/>}</State>
+      <section className="cd-section"><h2>Çalışma rozetlerim</h2>{!studyStats||studyStats.account!==user?.id?<p role="status">Rozetlerin hazırlanıyor…</p>:studyStats?.error?<><p>Çalışma rozetlerin yüklenemedi.</p><Button variant="secondary" onClick={()=>setStudyVersion(value=>value+1)}>Yeniden dene</Button></>:<StudyBadgeCollection stats={studyStats.achievements}/>}</section>
+    </details>
 
-    {status.socialEnabled&&<State resource={settings} empty="Profil ayarları bulunamadı.">{data=><section className="cd-section"><div className="community-detail-heading"><h2>Gizlilik ayarları</h2><Button variant="secondary" disabled={!status.writeEnabled} onClick={()=>setModal({type:'settings',data})}>Düzenle</Button></div><p>{data.discoverable?'Kullanıcı adın aramada görünür.':'Kullanıcı adı aramasında gizlisin.'}</p><p>Puan sıralamasında {data.discoverable&&data.visibility==='community'?'görünebilirsin.':'yalnızca kendi sıranı görebilirsin.'}</p><p>Çalışma karşılaştırması {data.compareWithFriends?'açık':'gizli'}.</p></section>}</State>}
-    {status.socialEnabled&&<Comparison/>}
-    <section className="cd-section"><h2>Engellenen öğrenciler</h2><State resource={blocks} empty="Engellediğin öğrenci yok.">{rows=>rows.map(row=><div key={row.id} className="community-detail-heading"><p>{row.label}</p><Button variant="secondary" size="sm" disabled={!status.writeEnabled||action.busy} onClick={()=>action.run(()=>communityRpc('community_unblock_id',{p_id:row.id}),()=>{blocks.refresh();onChanged()})}>Engeli kaldır</Button></div>)}</State></section>
-    <section className="cd-section"><h2>Katılım</h2><p>Katılımını duraklatabilir, topluluk profilini gizleyebilirsin.</p><Button variant="secondary" onClick={()=>setModal({type:'leave'})}>Topluluktan ayrıl</Button></section>
-    <ErrorMessage message={action.error}/>
-    <Modal community open={Boolean(modal)} onClose={close} title={modal?.type==='settings'?'Topluluk gizlilik ayarları':modal?.type==='withdraw'?'Çözümü geri çek':'Topluluktan ayrıl'}>
-      {modal?.type==='settings'&&<ProfileSettings settings={modal.data} status={status} onClose={close} onSaved={()=>{close();settings.refresh();onChanged();refresh()}}/>}
+    <Modal community open={Boolean(modal)} onClose={close} title={modal?.type==='withdraw'?'Çözümü geri çek':'Topluluktan ayrıl'}>
       {modal?.type==='withdraw'&&<div className="community-confirm"><p>Çözümün topluluk görünümünden kaldırılacak.</p><Button variant="danger" loading={action.busy} onClick={()=>action.run(()=>communityRpc('community_withdraw_own_solution',{p_id:modal.id}),()=>{close();solutions.refresh();onChanged()})}>Geri çek</Button><ErrorMessage message={action.error}/><Button variant="secondary" onClick={close}>Vazgeç</Button></div>}
       {modal?.type==='leave'&&<div className="community-confirm"><p>Topluluk erişimin duraklar, içeriklerin diğer üyelerden gizlenir. Kişisel çalışma verilerin hesabında kalır.</p><Button variant="danger" loading={action.busy} onClick={()=>action.run(()=>communityRpc('community_leave'),()=>{close();refresh()})}>Katılımı duraklat</Button><ErrorMessage message={action.error}/><Button variant="secondary" onClick={close}>Vazgeç</Button></div>}
     </Modal>
@@ -748,7 +802,7 @@ function Moderation({ status }) {
   const close=useCallback(()=>setReview(null),[])
   if(!status.moderator)return <section className="cd-section"><h1>Topluluk</h1><p>Topluluk moderasyonu ayrı yetki gerektirir.</p><Button as={Link} to="/ogretmen" variant="secondary">Öğretmen alanına dön</Button></section>
   return <>
-    <header className="cd-page-title"><div><h1>Topluluk moderasyonu</h1><p>Katılım, yayın ve bildirim incelemesi</p></div><Button variant="secondary" icon={RefreshCw} onClick={queue.refresh}>Yenile</Button></header>
+    <header className="cd-page-title"><div><h1>Topluluk moderasyonu</h1></div><Button variant="secondary" icon={RefreshCw} onClick={queue.refresh}>Yenile</Button></header>
     <MediaAvailability enabled={status.mediaEnabled}/>
     <Segments items={[[ 'members','Katılım'],['content','İçerik kuyruğu'],['published','Yayınlananlar'],['messages','Mesaj bildirimleri']]} selected={section} onSelect={setSection} label="Moderasyon kuyrukları"/>
     <State resource={queue} empty="Bu kuyrukta inceleme bekleyen kayıt yok.">{items=><div className="cd-feed">{items.map((item,index)=><article className="cd-section community-review-card" key={item.username||item.solution_id||item.question_id||item.id||index}>
@@ -777,22 +831,24 @@ const COMMUNITY_VIEWS = { profil:'profile', arkadaslar:'friends', mesajlar:'inbo
 const VIEW_QUERY = Object.fromEntries(Object.entries(COMMUNITY_VIEWS).map(([key,value])=>[value,key]))
 
 function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) {
-  const { user }=useAuth()
   const { key:locationKey }=useLocation()
   const [params,setParams]=useSearchParams()
   const requestedView = COMMUNITY_VIEWS[params.get('bolum')] || 'feed'
-  const view = !status.socialEnabled&&['friends','inbox'].includes(requestedView) ? 'profile' : requestedView
+  const view = (!COMMUNITY_CONNECTIONS || !status.socialEnabled)&&['friends','inbox'].includes(requestedView) ? 'profile' : requestedView
   const [detail,setDetail]=useState(null)
   const [peer,setPeer]=useState(null)
   const [detailOrigin,setDetailOrigin]=useState(null)
   const [thread,setThread]=useState(null)
-  const [source,setSource]=useState(null)
-  const [sourceError,setSourceError]=useState('')
   const [version,setVersion]=useState(0)
   const [notice,setNotice]=useState('')
   const feedPosition=useRef(null)
   const catalog=useResource('community_catalog')
-  const requestedSource=params.get('kaynak')
+  useEffect(() => {
+    if (status.writeEnabled && !params.size && readGuestDraft()) {
+      setParams({ bolum: 'paylas' }, { replace: true })
+    }
+  }, [status.writeEnabled, params, setParams])
+
   const composeRequested=params.get('paylas')==='1'
   const closeCompose=useCallback(()=>{
     setParams(previous=>{const next=new URLSearchParams(previous);next.delete('paylas');next.delete('kaynak');if(next.get('bolum')==='paylas')next.delete('bolum');return next},{replace:true})
@@ -800,8 +856,9 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   const changed=()=>{setVersion(v=>v+1);refreshPoints()}
   const feedView = ['feed','mine','saved'].includes(view)
   const showFeed = feedView && !thread && !peer && !detailOrigin
+  const showProfile = view === 'profile' && !thread && !peer && !detailOrigin
   const open=(id,trigger)=>{
-    feedPosition.current = showFeed ? { top:window.scrollY, trigger } : null
+    feedPosition.current = showFeed || showProfile ? { top:window.scrollY, trigger } : null
     setDetailOrigin(peer)
     setDetail(id)
     setPeer(null)
@@ -824,42 +881,36 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   useEffect(()=>{setDetail(null);setPeer(status.socialEnabled?params.get('uye'):null);setThread(null);setDetailOrigin(null);window.scrollTo({top:0})},[locationKey,status.socialEnabled])
   useEffect(()=>{
     if(!composeRequested||!status.writeEnabled)return
-    let current=true
-    async function prepare(){
-      setSourceError('')
-      setSource(null)
-      if(requestedSource){
-        const {data,error}=await supabase.from('questions').select('id,content,subject,topic,origin,image_url,image_path').eq('id',requestedSource).eq('student_id',user.id).maybeSingle()
-        if(!current)return
-        if(error||!data||data.origin==='teacher_shared')setSourceError('Kişisel soru kaydı bulunamadı. Dilersen yeni bir soru yazabilirsin.')
-        else setSource(data)
-      }
-      if(current){const next=new URLSearchParams(params);next.delete('paylas');next.delete('kaynak');next.set('bolum','paylas');setParams(next,{replace:true})}
-    }
-    prepare()
-    return()=>{current=false}
-  },[composeRequested,requestedSource,status.writeEnabled,user.id,setParams,params.toString()])
-  const tabs=[['feed','Akış'],['mine','Paylaşımlarım'],['saved','Kayıtlılar'],...(status.socialEnabled?[['friends','Arkadaşlar'],['inbox','Mesajlar']]:[]),['profile','Profilim']]
+    const next = new URLSearchParams(params)
+    next.delete('paylas')
+    next.delete('kaynak')
+    next.set('bolum', 'paylas')
+    setParams(next, { replace: true })
+  },[composeRequested,status.writeEnabled,setParams,params])
+  const tabs=[['feed','Akış'],['mine','Paylaşımlarım'],['saved','Kayıtlılar'],...(COMMUNITY_CONNECTIONS && status.socialEnabled?[['friends','Arkadaşlar'],['inbox','Mesajlar']]:[]),['profile','Profilim']]
   const showComposer = params.get('bolum')==='paylas' && status.writeEnabled
-  const openCompose = ()=>{setSource(null);setParams({paylas:'1'})}
+  const openCompose = ()=>{setParams({paylas:'1'})}
   if(showComposer)return <section className="cd-composer-page"><header className="cd-page-title"><button className="cd-icon" type="button" aria-label="Geri dön" onClick={closeCompose}><ArrowLeft size={23}/></button><div><h1>Soru paylaş</h1><p>Sorun yayınlanmadan önce incelenecek.</p></div></header>
-    <ErrorMessage message={sourceError}/><State resource={catalog} empty="Konu kataloğu bulunamadı.">{topics=><State resource={summary} empty="Puan bakiyesi bulunamadı.">{points=><Composer catalog={topics} status={status} source={source} pointBalance={points.pointBalance} onClose={closeCompose} onDone={()=>{closeCompose();setSource(null);changeView('mine');changed();setNotice('Sorun inceleme kuyruğuna gönderildi.')}}/>}</State>}</State></section>
+    <State resource={catalog} empty="Konu kataloğu bulunamadı.">{topics=><State resource={summary} empty="Puan bakiyesi bulunamadı.">{points=><Composer catalog={topics} status={status} pointBalance={points.pointBalance} onClose={closeCompose} onDone={()=>{closeCompose();changeView('mine');changed();setNotice('Sorun inceleme kuyruğuna gönderildi.')}}/>}</State>}</State></section>
   return <>
     {view!=='feed'&&view!=='profile'&&!detail&&!peer&&!thread&&<nav className="community-live-tabs" aria-label="Topluluk gezinme">{tabs.map(([id,label])=><button type="button" key={id} aria-current={view===id?'page':undefined} onClick={()=>changeView(id)}>{label}</button>)}</nav>}
     {notice&&view==='mine'&&<div className="community-status" role="status"><Check size={18}/>{notice}<button aria-label="Bildirimi kapat" onClick={()=>setNotice('')}>×</button></div>}
-    {params.get('paylas')==='1'&&!status.writeEnabled&&<p className="community-live-note" role="status">Şu anda topluluğa soru paylaşımı kapalı. Kendi sorunu <Link className="cd-text-button" to="/sorular?ekle=1">kişisel arşivine kaydedebilirsin.</Link></p>}
-    {!status.socialEnabled&&['friends','inbox'].includes(requestedView)&&<p className="community-live-note">Arkadaşlık ve mesajlaşma şu anda kullanılamıyor.</p>}
-    <ErrorMessage message={sourceError}/>
+    {params.get('paylas')==='1'&&!status.writeEnabled&&<p className="community-live-note" role="status">Şu anda topluluğa soru paylaşımı kapalı.</p>}
+    {COMMUNITY_CONNECTIONS && !status.socialEnabled&&['friends','inbox'].includes(requestedView)&&<p className="community-live-note">Arkadaşlık ve mesajlaşma şu anda kullanılamıyor.</p>}
+    
     {showFeed && <div hidden={Boolean(detail)}>
       <State resource={catalog} empty="Konu kataloğu henüz hazır değil.">{topics=><Feed key={view+':'+(params.get('ara')||'')} kind={view} status={status} catalog={topics} version={version} onOpen={open} onChange={changed} onProfile={onProfile} onCompose={openCompose} initialSearch={params.get('ara')||''} pointBalance={summary.data?.pointBalance} onRank={onRank}/>}</State>
     </div>}
+    {showProfile && <div className="cd-own-profile" hidden={Boolean(detail)}>
+      <OwnProfile status={status} refresh={refreshStatus} onOpen={open} summary={summary} onChanged={changed} version={version}/>
+    </div>}
     {thread?<Thread key={thread} alias={thread} status={status} onBack={()=>{setThread(null);changeView('inbox')}}/>
-      :peer?<PeerProfile key={peer} alias={peer} status={status} onBack={()=>{setPeer(null);if(params.has('uye'))changeView('friends');refreshPoints()}} onMessage={onMessage} onOpen={open}/>
+      :peer?<PeerProfile key={peer} alias={peer} status={status} onBack={()=>{setPeer(null);if(params.has('uye'))changeView('feed');refreshPoints()}} onMessage={onMessage} onOpen={open}/>
       :detail?<QuestionDetail key={detail} id={detail} status={status} catalog={catalog.data||[]} onBack={closeDetail} onProfile={onProfile} onChanged={changed}/>
       :feedView?null
         :view==='friends'?<Friends key={(params.get('ara')||'')+':'+params.get('istek')} status={status} onProfile={onProfile} onMessage={onMessage} initialSearch={params.get('ara')||''} requests={params.get('istek')==='1'}/>
           :view==='inbox'?<Inbox onOpen={onMessage}/>
-            :<OwnProfile status={status} refresh={refreshStatus} onOpen={open} summary={summary} onChanged={changed}/>}
+            :null}
   </>
 }
 
@@ -880,11 +931,11 @@ function CommunityForAccount() {
     const timer=setInterval(refresh,60000)
     return()=>{window.removeEventListener('focus',refresh);clearInterval(timer)}
   },[active])
-  const rankProps={summary,board,period,onPeriod:setPeriod,onSeeAll:()=>setRankOpen(true),onOwnProfile:()=>{setRankOpen(false);setParams({bolum:'profil'})},onProfile:alias=>{setRankOpen(false);setParams({bolum:'arkadaslar',uye:alias})}}
+  const rankProps={summary,board,period,onPeriod:setPeriod,onSeeAll:()=>setRankOpen(true),onOwnProfile:()=>{setRankOpen(false);setParams({bolum:'profil'})},onProfile:alias=>{setRankOpen(false);setParams({bolum:'profil',uye:alias})}}
   if(role==='student'&&params.get('bolum')==='profil'&&!status.loading&&(!status.data||status.data.status!=='active'||!status.data.readEnabled))return <Navigate to="/profil" replace/>
   return <AppShell title={role==='teacher'?'Topluluk moderasyonu':'Öğrenme topluluğu'} showPageIntro={false} width={role==='teacher'?'default':'narrow'} contextContent={active&&<ContributionOverview {...rankProps}/>}>
     <div className={role==='teacher'?'community-design community-moderation community-live':'community-live'}>
-      {role==='student'&&(status.loading||status.error||!status.data||status.data.status!=='active'||!status.data.readEnabled)&&<><ExploreHeading/><div className="community-access-links"><Link className="cd-secondary" to="/gunluk-takip">Çalışmalarım</Link><Link className="cd-secondary" to="/profil">Profilim</Link>{params.get('paylas')==='1'&&<Link className="cd-primary" to="/sorular?ekle=1">Kişisel soru kaydet</Link>}</div></>}
+      {role==='student'&&(status.loading||status.error||!status.data||status.data.status!=='active'||!status.data.readEnabled)&&<><ExploreHeading/><div className="community-access-links"><Link className="cd-secondary" to="/gunluk-takip">Çalışmalarım</Link><Link className="cd-secondary" to="/profil">Profilim</Link></div></>}
       <State resource={status} empty="Topluluk erişimi şu anda kullanılamıyor.">{data=>
         role==='teacher'?<Moderation status={data}/>
           :data.status!=='active'?<Participation status={data} refresh={status.refresh}/>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, FileText, List, Pause, Play, RotateCcw, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FileText, List, Pause, Play, RotateCcw, X } from '../../ui/ArtIcon.js'
 import {
   readNarrationProgress,
   writeNarrationProgress,

@@ -12,7 +12,7 @@ import {
   RefreshCcw,
   Search,
   Sparkles,
-} from 'lucide-react'
+} from '../components/ui/ArtIcon.js'
 
 import {
   AISolveError,
@@ -181,7 +181,6 @@ export default function AISolveHistory() {
   return (
     <AppShell
       title="Çözüm Geçmişim"
-      subtitle="Takıldığın sorulara dön, cevabı görmeden yeniden dene"
       headerAction={
         <Button as={Link} to="/soru-coz" size="sm" icon={Camera}>
           <span className="hidden sm:inline">Yeni soru çöz</span>
@@ -208,7 +207,6 @@ export default function AISolveHistory() {
         <EmptyState
           icon={Sparkles}
           title="Henüz çözdüğün soru yok"
-          description="İlk sorunu çözdüğünde burada birikmeye ve tekrar planına dönüşmeye başlar."
           action={
             <Button as={Link} to="/soru-coz" icon={Camera}>
               İlk sorumu çöz
@@ -250,7 +248,6 @@ export default function AISolveHistory() {
               compact
               icon={Search}
               title="Bu filtrede soru bulamadım"
-              description="Arama kelimesini veya seçtiğin filtreleri değiştirerek yeniden deneyebilirsin."
               action={
                 <Button variant="secondary" onClick={clearFilters}>
                   Filtreleri temizle

@@ -17,7 +17,7 @@ import {
   ShieldAlert,
   UsersRound,
   Video as VideoIcon,
-} from 'lucide-react'
+} from '../../components/ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Alert, Badge, Button, Drawer, EmptyState, Modal, Textarea, Field, useToast } from '../../components/ui'
 import CallControls from '../../components/liveLesson/CallControls'
@@ -1166,7 +1166,6 @@ export default function LessonStudio() {
         open={drawer === DRAWERS.MATERIALS}
         onClose={() => setDrawer(DRAWERS.NONE)}
         title="Materyaller"
-        description="Derste açılacak soru, not ve kaynaklar"
         width="lg"
       >
         <MaterialPanel
@@ -1197,7 +1196,6 @@ export default function LessonStudio() {
           open={drawer === DRAWERS.CONTEXT}
           onClose={() => setDrawer(DRAWERS.NONE)}
           title={counterpart?.full_name ?? 'Öğrenci'}
-          description="Ders bağlamı"
           width="md"
         >
           <StudentContextPanel
@@ -1233,7 +1231,6 @@ export default function LessonStudio() {
         open={drawer === DRAWERS.DEVICES}
         onClose={() => setDrawer(DRAWERS.NONE)}
         title="Kamera ve mikrofon"
-        description="Cihaz rolü, seçim ve test"
         width="md"
       >
         <div className="flex flex-col gap-5">

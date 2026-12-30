@@ -16,7 +16,7 @@ Amaç yalnız plan yazmak değil; öneri ile gerçekleşen çalışma arasındak
 - mevcut AI Koç günlük brifing, ai_study_tasks, plan, görev ve yazma onayı akışları
 - ders, soru seti, AI Soru Çöz, sorunlu soru, ödev, deneme ve dil modüllerinin hedef bağlantı biçimleri
 
-Faz 7 kabul kapıları geçmediyse bu fazı tamamlandı sayma. Kullanıcıya görünen bütün işler için drkoc-ui-designer becerisini kullan ve çalışan ekranı görsel olarak doğrula.
+Faz 7 kabul kapıları geçmediyse bu fazı tamamlandı sayma. Kullanıcıya görünen bütün işlerde çalışan ekranı görsel olarak doğrula.
 
 ## 1. Öneri sözleşmesi
 

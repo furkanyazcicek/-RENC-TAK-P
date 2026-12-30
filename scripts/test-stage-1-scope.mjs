@@ -6,7 +6,7 @@ import { readAllRows } from '../src/lib/readAllRows.js'
 import { STUDENT_NAV, activeNavPath, navForRole } from '../src/lib/navigation.js'
 import { guardedModuleHandler } from '../api/_lib/moduleGate.js'
 
-const paths = ['/anasayfa', '/gunluk-takip', '/analiz', '/sorular', '/defterim']
+const paths = ['/anasayfa', '/gunluk-takip', '/analiz', '/defterim']
 assert.deepEqual(STUDENT_NAV.map(x => x.to), paths)
 assert.ok(STUDENT_NAV.every(x => x.primary))
 assert.equal(activeNavPath(STUDENT_NAV, '/analiz/denemeler'), '/analiz')
@@ -30,8 +30,12 @@ assert.equal(moduleForPath('/%73oru%2Dcoz/gecmis'), 'aiSolve')
 assert.equal(moduleForPath('/kutuphane/%73orular/tyt'), 'questionLibrary')
 assert.equal(moduleForPath('/kutuphane/notlar/ders/abc'), 'lessonLibrary')
 assert.equal(moduleForPath('/notlar/test/konu/test'), 'questionLibrary')
-assert.deepEqual(studentNotificationKinds(), ['question_replied'])
-assert.deepEqual(studentNotificationKinds(true), ['question_replied', 'message', 'homework_assigned'])
+for (const path of ['/sorular', '/SORULAR/', '/%73orular']) {
+  assert.equal(moduleAccess(moduleForPath(path), 'student', true), 'blocked', path)
+  assert.equal(moduleAccess(moduleForPath(path), 'teacher'), 'normal', path)
+}
+assert.deepEqual(studentNotificationKinds(), [])
+assert.deepEqual(studentNotificationKinds(true), ['message', 'homework_assigned'])
 assert.equal(moduleForPath('/ogretmen/ogrenci/abc'), null)
 assert.equal(moduleForPath('/soru-coz-extra'), null)
 assert.equal(hasPrivateLessonAccess([{teacher_id:'t',status:'pending'}]), false)
@@ -107,8 +111,12 @@ const deployment = JSON.parse(readFileSync(new URL('../vercel.json', import.meta
 assert.ok(deployment.rewrites.some(rule=>rule.source==='/api/ai-coach/free-guide' && rule.destination==='/api/ai-coach/briefing?coachRoute=free-guide'))
 const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
 assert.match(app, /<ModuleBoundary><Suspense/)
-for (const route of ['/ai-koc','/soru-coz','/kutuphane','/ingilizce','/canli-dersler','/odevler','/mesajlar','/tarih-atlasi','/deneyim']) {
+for (const route of ['/ai-koc','/soru-coz','/kutuphane','/canli-dersler','/odevler','/mesajlar','/deneyim']) {
   assert.ok(moduleForPath(route), route)
+}
+for (const path of ['/ingilizce','/almanca','/ispanyolca','/fransizca','/tarih-atlasi','/kimya-atlasi','/cografya-atlasi','/biyoloji-atlasi','/fizik-atlasi','/osmanli-padisahlari','/geometri-pilot']) {
+  assert.equal(moduleForPath(path), null)
+  assert.ok(!app.includes(`path="${path}`))
 }
 const exceptions = new Set(['/', '/login', '/register', '/gizlilik', '/veli', '/ogrenci', '*', '/defterim-onizleme/:defterId?'])
 for (const [, route] of app.matchAll(/path="([^"]+)"/g)) {

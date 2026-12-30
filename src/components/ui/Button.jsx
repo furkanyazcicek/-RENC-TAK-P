@@ -10,47 +10,24 @@ import Spinner from './Spinner'
  * variant: primary | accent | secondary | glass | subtle | ghost | danger | success | link
  * size:    xs | sm | md | lg
  *
- * Aurora kuralı: gradient yalnızca `primary` üzerindedir. Bir ekranda birden
- * fazla gradient düğme varsa hiyerarşi kaybolur — ikincil aksiyonlar
- * `secondary` / `glass` / `ghost` giyer.
- *
- * Kontrast notu: gradient durakları (#7C3AED → #5B4BE6 → #2563EB) beyaz
- * metinle en az 4.5:1 kontrast verecek şekilde seçildi. Daha açık bir mor
- * veya cyan eklenirse bu bozulur — parlak cyan yalnızca dekoratif
- * katmanlarda kullanılır.
  */
-
 const VARIANTS = {
-  primary:
-    'bg-aurora-gradient text-white shadow-aurora hover:shadow-aurora-lg hover:-translate-y-0.5 ' +
-    'hover:brightness-110 focus-visible:ring-brand-500',
-  accent:
-    'bg-aurora-pink text-white shadow-card hover:-translate-y-0.5 hover:brightness-110 ' +
-    'hover:shadow-card-hover focus-visible:ring-accent-500',
-  secondary:
-    'bg-surface text-ink border border-line shadow-xs hover:border-brand-300 hover:bg-brand-50/50 ' +
-    'hover:-translate-y-0.5 hover:shadow-card focus-visible:ring-brand-400',
-  glass:
-    'glass text-ink border border-white/60 shadow-glass hover:border-brand-200 hover:-translate-y-0.5 ' +
-    'focus-visible:ring-brand-400',
-  subtle:
-    'bg-brand-50 text-brand-700 hover:bg-brand-100 focus-visible:ring-brand-400',
-  ghost:
-    'bg-transparent text-ink/70 hover:bg-brand-500/[0.08] hover:text-brand-700 focus-visible:ring-brand-400',
-  danger:
-    'bg-danger-500 text-white shadow-xs hover:bg-danger-600 hover:-translate-y-0.5 ' +
-    'hover:shadow-[0_8px_24px_-10px_rgb(var(--c-danger-500)/0.6)] focus-visible:ring-danger-500',
-  success:
-    'bg-success-600 text-white shadow-xs hover:bg-success-700 hover:-translate-y-0.5 ' +
-    'hover:shadow-[0_8px_24px_-10px_rgb(var(--c-success-500)/0.6)] focus-visible:ring-success-500',
-  link: 'bg-transparent text-brand-600 hover:text-brand-700 hover:underline underline-offset-4 px-0 py-0 h-auto focus-visible:ring-brand-400',
+  primary: 'bg-[var(--action-fill)] text-white hover:bg-[var(--action-hover)]',
+  accent: 'bg-[var(--action-hover)] text-white hover:brightness-90',
+  secondary: 'bg-surface text-ink border border-line-strong hover:bg-surface-muted hover:border-brand-400',
+  glass: 'bg-surface text-ink border border-line hover:bg-surface-muted',
+  subtle: 'bg-brand-100 text-brand-700 hover:bg-brand-200',
+  ghost: 'bg-transparent text-ink/75 hover:bg-ink/[0.06] hover:text-ink',
+  danger: 'bg-rose-700 text-white hover:bg-rose-800',
+  success: 'bg-emerald-700 text-white hover:bg-emerald-800',
+  link: 'bg-transparent text-brand-700 hover:underline underline-offset-4 px-0 py-0 h-auto',
 }
 
 const SIZES = {
-  xs: 'h-8 px-3 text-xs gap-1.5',
-  sm: 'h-9 px-4 text-sm',
-  md: 'h-11 px-5 text-sm',
-  lg: 'h-12 px-6 text-base',
+  xs: 'min-h-10 px-3 py-1 text-xs gap-1.5',
+  sm: 'min-h-10 px-3 py-2 text-sm',
+  md: 'min-h-11 px-4 py-2 text-sm',
+  lg: 'min-h-12 px-5 py-2 text-base',
 }
 
 const ICON_SIZES = {
@@ -115,8 +92,8 @@ export default Button
  * Erişilebilirlik için `label` zorunludur.
  */
 const ICON_BUTTON_SIZES = {
-  xs: 'h-7 w-7',
-  sm: 'h-9 w-9',
+  xs: 'h-10 w-10',
+  sm: 'h-10 w-10',
   md: 'h-10 w-10',
   lg: 'h-11 w-11',
 }
@@ -133,7 +110,7 @@ export const IconButton = forwardRef(function IconButton(
       title={label}
       data-variant={variant}
       className={cn(
-        'btn-base focus-ring rounded-xl',
+        'btn-base focus-ring',
         VARIANTS[variant] ?? VARIANTS.ghost,
         ICON_BUTTON_SIZES[size] ?? ICON_BUTTON_SIZES.sm,
         /* Kare düğmede yatay iç boşluk yok, dikey kayma da yok */

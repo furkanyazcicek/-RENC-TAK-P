@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle2, Circle, Trash2, CalendarClock, ClipboardList, PartyPopper } from 'lucide-react'
+import { CheckCircle2, Circle, Trash2, CalendarClock, ClipboardList, PartyPopper } from './ui/ArtIcon.js'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { cn } from '../lib/cn'
@@ -32,12 +32,10 @@ const EMPTY_STATES = {
   overdue: {
     icon: PartyPopper,
     title: 'Geciken ödev yok',
-    description: 'Teslim tarihi geçmiş, tamamlanmamış bir ödev bulunmuyor.',
   },
   done: {
     icon: ClipboardList,
     title: 'Henüz tamamlanan ödev yok',
-    description: 'Bir ödevi tamamlandı olarak işaretlediğinde burada birikmeye başlar.',
   },
 }
 
@@ -73,12 +71,6 @@ export default function HomeworkList({
         title={
           preset?.title ??
           (role === 'teacher' ? 'Henüz atanmış ödev yok' : 'Bekleyen ödevin yok')
-        }
-        description={
-          preset?.description ??
-          (role === 'teacher'
-            ? 'Bir öğrencine ilk ödevi atadığında burada listelenecek.'
-            : 'Öğretmenin sana yeni bir ödev atadığında burada görünecek.')
         }
         compact
       />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarPlus, ExternalLink, FileText, Timer, Video } from 'lucide-react'
+import { CalendarPlus, ExternalLink, FileText, Timer, Video } from '../ui/ArtIcon.js'
 import { Avatar, Button } from '../ui'
 import LessonStatusBadge from './LessonStatusBadge'
 import { canJoin } from '../../lib/liveLesson/status'
@@ -50,11 +50,6 @@ export default function NextLessonPanel({
         <h2 className="mt-1.5 font-display text-xl font-bold text-ink">
           {role === 'teacher' ? 'Planlanmış dersin yok' : 'Yaklaşan dersin yok'}
         </h2>
-        <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink/60">
-          {role === 'teacher'
-            ? 'Bir öğrencinle ders planladığında burada saati, konusu ve katılım düğmesiyle birlikte görünür.'
-            : 'Öğretmenin ders planladığında burada görürsün ve tek dokunuşla katılırsın.'}
-        </p>
         {role === 'teacher' && createHref && (
           <Button as={Link} to={createHref} icon={CalendarPlus} className="mt-5">
             Ders Planla

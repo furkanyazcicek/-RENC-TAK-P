@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarPlus, Check, ClipboardCheck, ExternalLink, Info, PenLine, Target, X } from 'lucide-react'
+import { CalendarPlus, Check, ClipboardCheck, ExternalLink, Info, PenLine, Target, X } from '../ui/ArtIcon.js'
 import { runAction, AICoachError } from '../../lib/aiCoach'
 import { Button, useToast } from '../ui'
 import { cn } from '../../lib/cn'

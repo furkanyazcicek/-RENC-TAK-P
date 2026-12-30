@@ -2,23 +2,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
-  Award,
-  BookOpen,
-  Briefcase,
   ChevronRight,
   FileStack,
   FolderOpen,
-  GraduationCap,
   Library as LibraryIcon,
-  NotebookPen,
   Plus,
   Search,
-} from 'lucide-react'
+} from '../components/ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { cn } from '../lib/cn'
 import { colorForKey } from '../lib/chartTheme'
-import { buildLibraryInsights } from '../lib/insights'
 import { libraryPath, slugifyLibraryValue } from '../lib/libraryRoutes'
 import {
   createGradeLibraryData,
@@ -26,53 +20,14 @@ import {
   isGradeCollectionKey,
   topicSourceIds,
 } from '../data/highSchoolCurriculum'
-import { LESSONS } from '../content/lessons'
 import { emekliKonuMu } from '../content/emekliKonular'
-import { hamBilgiNotlariBul } from '../content/hamBilgiNotlari'
-import HamBilgiNotuSeridi from '../components/HamBilgiNotuSeridi'
 import LibraryNoteForm from '../components/LibraryNoteForm'
 import LibraryNoteCard from '../components/LibraryNoteCard'
 import LessonEditor from '../components/lessons/LessonEditor'
 import StructuredLessonCard from '../components/lessons/StructuredLessonCard'
-import LibraryCategorySelector from '../components/library/LibraryCategorySelector'
-import { AppShell, Badge, Button, EmptyState, Input, Modal } from '../components/ui'
-import { DashboardHero, InsightBar, Panel } from '../components/dashboard'
-
-const EXAM_TYPES = [
-  { key: 'LGS', label: 'LGS', hint: 'Liselere Geçiş Sınavı', icon: GraduationCap },
-  { key: 'TYT', label: 'TYT', hint: 'YKS — Temel Yeterlilik Testi', icon: BookOpen },
-  { key: 'AYT', label: 'AYT', hint: 'YKS — Alan Yeterlilik Testi', icon: Award },
-  { key: 'KPSS', label: 'KPSS', hint: 'Kamu Personeli Seçme Sınavı', icon: Briefcase },
-]
-
-/** Gezinme yolunu (breadcrumb) tek düzende toplar. */
-function Breadcrumb({ items }) {
-  return (
-    <nav aria-label="Kütüphane yolu" className="flex flex-wrap items-center gap-1.5 text-sm">
-      {items.map((item, i) => {
-        const last = i === items.length - 1
-        return (
-          <span key={item.label} className="flex items-center gap-1.5">
-            {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-ink/45" aria-hidden="true" />}
-            {last || !item.onClick ? (
-              <span className="font-semibold text-brand-700" aria-current="page">
-                {item.label}
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={item.onClick}
-                className="focus-ring rounded font-semibold text-ink/60 transition-colors hover:text-brand-600"
-              >
-                {item.label}
-              </button>
-            )}
-          </span>
-        )
-      })}
-    </nav>
-  )
-}
+import LibraryCategorySelector, { LibraryHeading, SubjectChoice } from '../components/library/LibraryCategorySelector'
+import { Alert, AppShell, Badge, Button, EmptyState, Input, Modal } from '../components/ui'
+import { Panel } from '../components/dashboard'
 
 export default function Library() {
   const navigate = useNavigate()
@@ -85,8 +40,8 @@ export default function Library() {
   const [noteCounts, setNoteCounts] = useState({}) // topic_id -> adet
   const [notesByTopic, setNotesByTopic] = useState({})
   const [lessonsByTopic, setLessonsByTopic] = useState({})
-  const [bundledLessonsByTopic, setBundledLessonsByTopic] = useState({})
   const [loading, setLoading] = useState(true)
+  const [loadWarning, setLoadWarning] = useState(false)
 
   const [examType, setExamType] = useState(null)
   const [subjectId, setSubjectId] = useState(null)
@@ -104,104 +59,9 @@ export default function Library() {
       supabase.from('structured_lessons').select('id, topic_id, title'),
     ])
 
+    setLoadWarning(Boolean(subjectsRes.error || topicsRes.error || notesRes.error || lessonsRes.error))
     const subjectRows = subjectsRes.data ?? []
     const topicRows = [...(topicsRes.data ?? [])]
-    const bundledMap = {}
-
-    // İçerik kayıt defteri uygulamanın yayınlanan ders kaynağıdır: bütün ders
-    // notları uygulamanın içinde gelir. Veritabanındaki `structured_lessons`
-    // tablosu boş olsa bile bu dersler kütüphanede görünmelidir — kütüphane
-    // ile önizleme aynı içeriği gösterir. Kayıt defterindeki konu adının
-    // veritabanında karşılığı yoksa konu YALNIZ görünüm katmanında üretilir;
-    // veritabanına sessizce satır yazılmaz.
-    const dersiBul = (lesson) =>
-      subjectRows.find(
-        (row) =>
-          row.exam_type === lesson.placement.examType &&
-          row.name === lesson.placement.subject
-      )
-
-    LESSONS.forEach((lesson) => {
-      const subject = dersiBul(lesson)
-      if (!subject) return
-
-      let topic = topicRows.find(
-        (row) =>
-          row.subject_id === subject.id &&
-          row.name === lesson.placement.topic
-      )
-      if (!topic) {
-        topic = {
-          id:
-            'bundled-topic-' +
-            lesson.placement.examType +
-            '-' +
-            slugifyLibraryValue(subject.name) +
-            '-' +
-            slugifyLibraryValue(lesson.placement.topic),
-          subject_id: subject.id,
-          name: lesson.placement.topic,
-          order_index: null,
-          is_bundled: true,
-        }
-        topicRows.push(topic)
-      }
-
-      if (!bundledMap[topic.id]) bundledMap[topic.id] = []
-      bundledMap[topic.id].push({
-        id: 'bundled-' + lesson.slug,
-        title: lesson.title,
-        subtitle: lesson.subtitle,
-        document: lesson.document,
-        learning_mode: lesson.learningMode ?? 'interactive',
-        order_index: lesson.order ?? 0,
-        part_label: lesson.partLabel ?? null,
-        status: 'published',
-        is_gold_standard: Boolean(lesson.goldStandard),
-        is_bundled: true,
-      })
-    })
-
-    // KONU SIRASI
-    // Veritabanının müfredat sırası korunur; kayıt defterinden gelen yeni konu
-    // araya girer. Her yeni konu, kayıt defterinde kendisinden önce gelen
-    // konunun hemen ardına yerleşir; önceki de yeniyse zincir olarak onu izler.
-    // Hiç çapa bulunamazsa dersin sonuna eklenir. Böylece mevcut sıralama
-    // bozulmadan yeni konular doğru yere oturur.
-    const kayitDefteriKonuSirasi = new Map()
-    LESSONS.forEach((lesson) => {
-      const subject = dersiBul(lesson)
-      if (!subject) return
-      const liste = kayitDefteriKonuSirasi.get(subject.id) ?? []
-      if (!liste.includes(lesson.placement.topic)) liste.push(lesson.placement.topic)
-      kayitDefteriKonuSirasi.set(subject.id, liste)
-    })
-
-    kayitDefteriKonuSirasi.forEach((konuAdlari, subjectId) => {
-      const sirali = topicRows.filter((row) => row.subject_id === subjectId && !row.is_bundled)
-      konuAdlari.forEach((ad, index) => {
-        const yeniKonu = topicRows.find(
-          (row) => row.subject_id === subjectId && row.is_bundled && row.name === ad
-        )
-        if (!yeniKonu || sirali.includes(yeniKonu)) return
-        let hedef = sirali.length
-        for (let i = index - 1; i >= 0; i -= 1) {
-          const capa = sirali.findIndex((row) => row.name === konuAdlari[i])
-          if (capa !== -1) {
-            hedef = capa + 1
-            break
-          }
-        }
-        sirali.splice(hedef, 0, yeniKonu)
-      })
-      sirali.forEach((row, index) => {
-        row.order_index = index + 1
-      })
-    })
-
-    Object.values(bundledMap).forEach((list) => {
-      list.sort((a, b) => a.order_index - b.order_index)
-    })
     topicRows.sort((a, b) => (a.order_index ?? 999) - (b.order_index ?? 999))
 
     const counts = {}
@@ -211,16 +71,6 @@ export default function Library() {
     ;(lessonsRes.data ?? []).forEach((lesson) => {
       counts[lesson.topic_id] = (counts[lesson.topic_id] || 0) + 1
     })
-    Object.entries(bundledMap).forEach(([id, bundled]) => {
-      const databaseTitles = new Set(
-        (lessonsRes.data ?? [])
-          .filter((lesson) => lesson.topic_id === id)
-          .map((lesson) => lesson.title)
-      )
-      const missingFromDatabase = bundled.filter((lesson) => !databaseTitles.has(lesson.title)).length
-      counts[id] = (counts[id] || 0) + missingFromDatabase
-    })
-
     // Müfredattan düşmüş eski başlıklar listede yer kaplamasın. İçine bir
     // not ya da ders girmişse yine gösterilir; kimse içerik kaybetmez.
     const gorunurKonular = topicRows.filter((row) => {
@@ -240,7 +90,6 @@ export default function Library() {
 
     setSubjects([...subjectRows, ...gradeData.subjects])
     setTopics([...gorunurKonular, ...gradeData.topics])
-    setBundledLessonsByTopic(bundledMap)
     setNoteCounts(counts)
     setLoading(false)
   }, [])
@@ -265,13 +114,6 @@ export default function Library() {
   }, [routeExamType, subjectSlug, topicSlug, subjects, topics])
 
   const loadNotesForTopic = useCallback(async (id) => {
-    if (String(id).startsWith('bundled-topic-')) {
-      setNotesByTopic((prev) => ({ ...prev, [id]: [] }))
-      setLessonsByTopic((prev) => ({ ...prev, [id]: [] }))
-      setNoteCounts((prev) => ({ ...prev, [id]: (bundledLessonsByTopic[id] ?? []).length }))
-      return
-    }
-
     const targetTopic = topics.find((topic) => topic.id === id)
     const sourceIds = topicSourceIds(targetTopic)
     if (sourceIds.length === 0) {
@@ -299,11 +141,8 @@ export default function Library() {
     ])
     setNotesByTopic((prev) => ({ ...prev, [id]: notes ?? [] }))
     setLessonsByTopic((prev) => ({ ...prev, [id]: lessons ?? [] }))
-    const bundled = sourceIds.flatMap((sourceId) => bundledLessonsByTopic[sourceId] ?? [])
-    const bundledTitles = new Set(bundled.map((lesson) => lesson.title))
-    const databaseOnly = (lessons ?? []).filter((lesson) => !bundledTitles.has(lesson.title))
-    setNoteCounts((prev) => ({ ...prev, [id]: (notes ?? []).length + bundled.length + databaseOnly.length }))
-  }, [bundledLessonsByTopic, topics])
+    setNoteCounts((prev) => ({ ...prev, [id]: (notes ?? []).length + (lessons ?? []).length }))
+  }, [topics])
 
   useEffect(() => {
     if (topicId) loadNotesForTopic(topicId)
@@ -351,34 +190,10 @@ export default function Library() {
   const currentCollection = gradeCollectionFor(examType)
   const isGradeContext = isGradeCollectionKey(examType)
   const currentNotes = notesByTopic[topicId] ?? []
-  const currentLessons = useMemo(() => {
-    const bundled = topicSourceIds(selectedTopic).flatMap(
-      (sourceId) => bundledLessonsByTopic[sourceId] ?? []
-    )
-    const bundledTitles = new Set(bundled.map((lesson) => lesson.title))
-    const databaseOnly = (lessonsByTopic[topicId] ?? []).filter(
-      (lesson) => !bundledTitles.has(lesson.title)
-    )
-    return [...bundled, ...databaseOnly].sort(
-      (a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)
-    )
-  }, [bundledLessonsByTopic, lessonsByTopic, selectedTopic, topicId])
-
-  // Yazdırılabilir çalışma notu (ham bilgi PDF'i) siteyle birlikte gelir;
-  // veritabanına bakılmaz. Sınıf koleksiyonlarında ders adı farklı
-  // olabildiği için eşleşme bulunamazsa şerit hiç çizilmez.
-  const hamBilgiNotlari = useMemo(
-    () =>
-      hamBilgiNotlariBul({
-        examType,
-        subject: selectedSubject?.name,
-        topic: selectedTopic?.name,
-      }),
-    [examType, selectedSubject, selectedTopic]
-  )
-
-  const totalCurrentItems =
-    currentNotes.length + currentLessons.length + hamBilgiNotlari.length
+  const currentLessons = useMemo(() => (
+    [...(lessonsByTopic[topicId] ?? [])].sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
+  ), [lessonsByTopic, topicId])
+  const totalCurrentItems = currentNotes.length + currentLessons.length
 
   const examSubjects = useMemo(
     () => subjects.filter((subject) => !subject.is_grade_collection),
@@ -388,11 +203,6 @@ export default function Library() {
     () => topics.filter((topic) => !topic.is_grade_collection),
     [topics]
   )
-  const insights = useMemo(
-    () => buildLibraryInsights({ subjects: examSubjects, topics: examTopics, noteCounts }),
-    [examSubjects, examTopics, noteCounts]
-  )
-
   const q = search.trim().toLocaleLowerCase('tr-TR')
   const visibleSubjects = q
     ? subjectsForExam.filter((s) => s.name?.toLocaleLowerCase('tr-TR').includes(q))
@@ -438,37 +248,31 @@ export default function Library() {
   return (
     <AppShell
       title="Konu Kütüphanesi"
-      subtitle="Sınav türüne, derse ve konuya göre düzenlenmiş kaynaklar"
       loading={loading}
       loadingLabel="Kütüphane yükleniyor…"
       showPageIntro={false}
     >
-      <DashboardHero
-        asPageHeader
-        eyebrow="Ders Kütüphanesi / Notlar"
-        title={selectedTopic?.name ?? selectedSubject?.name ?? currentCollection?.label ?? examType ?? 'Konu Kütüphanesi'}
-        subtitle={
-          selectedTopic
-            ? `${selectedSubject?.name} · ${currentCollection?.label ?? examType}`
-            : 'Sınavını veya sınıfını seç, dersten konuya inerek notlara ulaş'
-        }
-        badge={examType && !selectedTopic ? { label: currentCollection?.label ?? examType, tone: 'amber' } : null}
-        highlights={[
-          { label: 'Ders', value: subjects.length },
-          { label: 'Konu', value: topics.length },
-          { label: 'Not', value: totalNotes },
-        ]}
-      />
+      <LibraryHeading items={crumbs}>
+        {!examType && !loadWarning && (
+          <p>{examSubjects.length} ders · {examTopics.length} konu · {totalNotes} not</p>
+        )}
+      </LibraryHeading>
 
-      {!examType && <InsightBar insights={insights} title="Kütüphanede" />}
-
-      <Breadcrumb items={crumbs} />
+      {loadWarning && (
+        <Alert tone="warning" title="Kütüphanenin bir kısmı yüklenemedi.">
+          <Button variant="secondary" size="sm" className="mt-2" onClick={() => {
+            setLoading(true)
+            load()
+          }}>
+            Yeniden dene
+          </Button>
+        </Alert>
+      )}
 
       {/* LEVEL 1 — Kullanım amacı: sınav veya sınıf */}
       {!examType && (
         <LibraryCategorySelector
-          examTypes={EXAM_TYPES}
-          statsForKey={statsForKey}
+          statsForKey={loadWarning ? undefined : statsForKey}
           onSelect={(key) => go({ examType: key })}
         />
       )}
@@ -476,8 +280,7 @@ export default function Library() {
       {/* LEVEL 2 — Dersler */}
       {examType && !subjectId && (
         <Panel
-          title={`${currentCollection?.label ?? examType} Dersleri`}
-          description="Bir derse dokun, konuları açılsın"
+          title="Dersler"
           icon={LibraryIcon}
           action={
             subjectsForExam.length > 6 ? (
@@ -500,38 +303,17 @@ export default function Library() {
             <EmptyState
               icon={LibraryIcon}
               title={q ? 'Aramanla eşleşen ders yok' : 'Bu sınav türü için ders eklenmemiş'}
-              description={
-                q
-                  ? 'Arama kutusunu temizleyerek tüm dersleri görebilirsin.'
-                  : 'Öğretmenin ders ve konuları tanımladığında burada listelenecek.'
-              }
               compact
             />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="library-subjects">
               {visibleSubjects.map((s) => {
                 const subjectTopics = topicsBySubject[s.id] ?? []
                 const notes = subjectTopics.reduce((sum, t) => sum + (noteCounts[t.id] || 0), 0)
-                const color = colorForKey(s.name)
                 return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => go({ examType, subject: s })}
-                    className="card-interactive focus-ring group p-5 text-left"
-                  >
-                    <div
-                      className="mb-3 grid h-11 w-11 place-items-center rounded-xl transition-transform duration-200 group-hover:scale-110"
-                      style={{ background: `${color}1A`, color }}
-                    >
-                      <NotebookPen className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <h3 className="font-display font-bold text-ink">{s.name}</h3>
-                    <p className="mt-0.5 text-xs text-ink/55">
-                      {subjectTopics.length} konu
-                      {notes > 0 && <span className="text-brand-600"> · {notes} not</span>}
-                    </p>
-                  </button>
+                  <SubjectChoice key={s.id} subject={s} onSelect={subject => go({ examType, subject })}>
+                    {subjectTopics.length} konu{notes > 0 && ` · ${notes} not`}
+                  </SubjectChoice>
                 )
               })}
             </div>
@@ -542,8 +324,7 @@ export default function Library() {
       {/* LEVEL 3 — Konular */}
       {subjectId && !topicId && (
         <Panel
-          title={selectedSubject?.name}
-          description={`${topicsForSubject.length} konu · ${currentCollection?.label ?? examType}`}
+          title={`${topicsForSubject.length} konu`}
           icon={FolderOpen}
           iconTone={colorForKey(selectedSubject?.name)}
           padding={false}
@@ -569,11 +350,6 @@ export default function Library() {
               <EmptyState
                 icon={FolderOpen}
                 title={q ? 'Aramanla eşleşen konu yok' : 'Bu ders için konu eklenmemiş'}
-                description={
-                  q
-                    ? 'Arama kutusunu temizleyerek tüm konuları görebilirsin.'
-                    : 'Konular tanımlandığında ders notları buraya bağlanabilir.'
-                }
                 compact
               />
             </div>
@@ -617,8 +393,7 @@ export default function Library() {
       {/* LEVEL 4 — İçerik / Notlar */}
       {topicId && (
         <Panel
-          title={selectedTopic?.name}
-          description={`${selectedSubject?.name} · ${totalCurrentItems} ders notu`}
+          title={`${totalCurrentItems} ders notu`}
           icon={FileStack}
           iconTone={colorForKey(selectedSubject?.name)}
           action={
@@ -643,11 +418,6 @@ export default function Library() {
             <EmptyState
               icon={FileStack}
               title="Bu konu için ders notu yok"
-              description={
-                isTeacher && !isGradeContext
-                  ? 'Bu konuya bir özet, formül kâğıdı veya PDF ekleyerek başlayabilirsin.'
-                  : 'Öğretmenin bu konuya not eklediğinde burada görünecek.'
-              }
               action={
                 isTeacher && !isGradeContext ? (
                   <Button icon={Plus} onClick={() => { setEditingLesson(null); setLessonEditorOpen(true) }}>
@@ -659,7 +429,6 @@ export default function Library() {
             />
           ) : (
             <>
-              <HamBilgiNotuSeridi notlar={hamBilgiNotlari} />
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {currentLessons.map((lesson) => (
                 <StructuredLessonCard

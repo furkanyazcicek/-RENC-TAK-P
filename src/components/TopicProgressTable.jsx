@@ -1,4 +1,4 @@
-import { ListChecks } from 'lucide-react'
+import { ListChecks } from './ui/ArtIcon.js'
 import { Badge, Card, EmptyState, Table, TBody, TD, TH, THead, TR } from './ui'
 
 function formatDate(dateStr) {
@@ -11,7 +11,6 @@ export default function TopicProgressTable({ stats }) {
       <EmptyState
         icon={ListChecks}
         title="Konu bazlı gelişim için kayıt gerekiyor"
-        description="Günlük çalışma kaydı eklediğinde her konunun doğru/yanlış dağılımı burada birikir."
         compact
       />
     )

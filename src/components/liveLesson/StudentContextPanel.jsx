@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ClipboardList, HelpCircle, Loader2, Lock, Save, Target, TrendingDown } from 'lucide-react'
+import { ClipboardList, HelpCircle, Loader2, Lock, Save, Target, TrendingDown } from '../ui/ArtIcon.js'
 import { supabase } from '../../lib/supabaseClient'
 import { Alert, Badge, Button, Field, Textarea } from '../ui'
 import { accuracy, formatMinutes, totals } from '../../lib/insights'

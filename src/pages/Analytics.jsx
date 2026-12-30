@@ -1,22 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { AnalysisView } from './community/CommunityStudyPanels'
+import { Link, useSearchParams } from 'react-router-dom'
+import { AnalysisEmpty, AnalysisView, displayStudyMinutes } from './community/CommunityStudyPanels'
 import { readAllRows } from '../lib/readAllRows'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import {
-  Activity,
-  BookOpenCheck,
-  CheckCircle2,
-  Clock,
-  Flame,
-  Home,
-  LineChart,
-  ListChecks,
-  PieChart,
-  Target,
-  TrendingUp,
-} from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import AnalysisIcon from '../components/study/AnalysisIcon'
 
 import StudyTimeChart from '../components/StudyTimeChart'
 import MockExamTrendChart from '../components/MockExamTrendChart'
@@ -36,11 +25,8 @@ import DailyLogsList from '../components/DailyLogsList'
 import { AppShell, Badge, Button, Modal, PageLoader, TimeRangeTabs } from '../components/ui'
 import {
   ActivityStrip,
-  DashboardHero,
-  InsightBar,
   MetricTile,
   Panel,
-  SourceNote,
 } from '../components/dashboard'
 
 import {
@@ -55,19 +41,63 @@ import {
 import { buildSubjectPerformance } from '../lib/examHelpers'
 import {
   buildAnalyticsCaptureData,
-  captureStudentProfile,
   isProductCapture,
 } from '../lib/productCapture'
 import {
   accuracy,
   combineStudyEntries,
-  formatMinutes,
   lastNDays,
   splitBySource,
   studyStreak,
   subjectBreakdown,
   totals,
 } from '../lib/insights'
+
+function panelIcon(name) {
+  return function PanelIcon() {
+    return <AnalysisIcon name={name} />
+  }
+}
+
+const TimerIcon = panelIcon('timer')
+const AnswerIcon = panelIcon('correct')
+const TargetIcon = panelIcon('target')
+const ExamIcon = panelIcon('exams')
+const StreakIcon = panelIcon('streak')
+const TrendIcon = panelIcon('trend')
+const DistributionIcon = panelIcon('distribution')
+const TopicIcon = panelIcon('topics')
+const DetailIcon = panelIcon('inspect')
+const BranchIcon = panelIcon('branch')
+const SubjectIcon = panelIcon('subjects')
+const CalendarIcon = panelIcon('calendar')
+
+function AnalysisHighlights({ subject, split }) {
+  const { exams, hasEstimatedDuration } = split
+  const contributions = []
+  if (exams.minutes > 0) contributions.push(`${hasEstimatedDuration ? '≈ ' : ''}${displayStudyMinutes(exams.minutes)}`)
+  if (exams.solved > 0) contributions.push(`${exams.solved} soru`)
+  if (!subject?.solved && !contributions.length) return null
+  return (
+    <section className="analysis-insights" aria-label="Öne çıkanlar">
+      {subject?.solved > 0 && (
+        <div>
+          <AnalysisIcon name="subjects" size={30} />
+          <span>En çok soru</span>
+          <strong>{subject.subject} · {subject.solved} soru</strong>
+        </div>
+      )}
+      {contributions.length > 0 && (
+        <div>
+          <AnalysisIcon name="exams" size={30} />
+          <span>Denemelerin payı</span>
+          <strong>{contributions.join(' · ')}</strong>
+        </div>
+      )}
+      {hasEstimatedDuration && <p>≈ Süresi girilmeyen denemeler için standart sınav süresi kullanıldı.</p>}
+    </section>
+  )
+}
 
 const ANALYTICS_RANGES = [
   { value: 'day', label: 'Günlük', description: 'Bugünün verileri', days: 1 },
@@ -102,17 +132,13 @@ function isWithinRange(value, days) {
  * /anasayfa'da; buraya isteyerek gelinir. Karşılığında:
  *
  *   - AI Koç kartı Anasayfa'ya taşındı (öneri günlük iş, analiz değil).
- *   - Günlük kayıt ve soru gönderme formları buradan çıkarıldı; ikisinin
- *     de kendi sekmesi var (/gunluk-takip, /sorular). Aynı formu iki
- *     yerde tutmak sayfayı uzatmaktan başka işe yaramıyordu.
+ *   - Günlük kayıt formu Çalışmalarım ekranında.
  *
  * Burada kalan tek şey okumaktır: ne oldu, nasıl gidiyor, nerede zayıfım.
  */
 export default function Analytics() {
-  const { user, profile } = useAuth()
+  const { user } = useAuth()
   const captureMode = isProductCapture()
-  const visibleProfile = profile ?? (captureMode ? captureStudentProfile() : null)
-  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [loadError, setLoadError] = useState(false)
   const [librarySubjects, setLibrarySubjects] = useState([])
@@ -272,35 +298,6 @@ export default function Analytics() {
   const overall = useMemo(() => totals(studyEntries), [studyEntries])
   const overallAccuracy = useMemo(() => accuracy(studyEntries), [studyEntries])
   const rangeSubjects = useMemo(() => subjectBreakdown(studyEntries), [studyEntries])
-  const insights = useMemo(() => {
-    if (!studyEntries.length) return []
-
-    const periodText = timeRange === 'day' ? 'Bugün' : `${activeRange.description} içinde`
-    const topSubject = rangeSubjects[0]
-    const result = [
-      {
-        tone: 'success',
-        direction: 'up',
-        text: `${periodText} toplam ${formatMinutes(overall.minutes)} çalıştın.`,
-      },
-      {
-        tone: overallAccuracy >= 75 ? 'success' : 'brand',
-        direction: overallAccuracy >= 75 ? 'up' : 'flat',
-        text: `${overall.solved} soru çözdün; isabet oranın %${overallAccuracy}.`,
-      },
-    ]
-
-    if (topSubject?.solved > 0) {
-      result.push({
-        tone: 'info',
-        direction: 'flat',
-        text: `En çok ${topSubject.subject} dersinde çalıştın: ${topSubject.solved} soru.`,
-      })
-    }
-
-    return result
-  }, [activeRange.description, overall, overallAccuracy, rangeSubjects, studyEntries.length, timeRange])
-
   // Süre grafiği de denemeleri kapsar — yoksa üstteki "Toplam Çalışma"
   // kartıyla altındaki grafik farklı iki rakam gösterirdi.
   const studyByDay = useMemo(() => {
@@ -367,12 +364,20 @@ export default function Analytics() {
   if (searchParams.get('gorunum') !== 'ayrintili') return (
     <AppShell title="Analiz" showPageIntro={false} width="narrow">
       <AnalysisView data={{ dailyLogs, mockExams, branchExams }}
-        actions={<div className="liquid-analysis-actions">
-          <Link to="/analiz/denemeler" className="cd-secondary"><Target size={17} aria-hidden="true" /> Deneme kaydet</Link>
-          <Link to="/analiz?gorunum=ayrintili" className="cd-secondary">Ayrıntılı analiz</Link>
-        </div>}
+        actions={
+          <div className="analysis-actions">
+            <Link to="/analiz/denemeler" aria-label="Deneme kaydet">
+              <AnalysisIcon name="record" size={24} />
+              Deneme kaydet
+            </Link>
+            <Link to="/analiz?gorunum=ayrintili" aria-label="Ayrıntılı analiz">
+              <AnalysisIcon name="trend" size={24} />
+              Ayrıntılar
+            </Link>
+          </div>
+        }
         topicOptions={buildCurriculumTopicOptions(librarySubjects, libraryTopics, resolveCurriculumExamTypes(mockExams))}
-        onFilter={(subject, topic) => navigate({ pathname: '/sorular', search: new URLSearchParams({ ders: subject, konu: topic }).toString() })} />
+      />
     </AppShell>
   )
 
@@ -399,8 +404,8 @@ export default function Analytics() {
   const dailyAccuracyTrend = buildDailyAccuracyTrend(rangeDailyLogs)
 
   const totalExamCount = rangeBranchExams.length + rangeMockExams.length
+  const hasRecords = studyEntries.length > 0 || totalExamCount > 0
   const activeExamType = examType ?? mockExams[0]?.exam_type ?? 'TYT'
-  const examJourneyLabel = ['TYT', 'AYT'].includes(activeExamType) ? 'YKS' : activeExamType
 
   const selectedDayLabel = selectedDay
     ? new Date(selectedDay).toLocaleDateString('tr-TR', {
@@ -411,51 +416,28 @@ export default function Analytics() {
       })
     : ''
 
-  const firstName = visibleProfile?.full_name?.split(' ')[0] ?? ''
   const netTrendSpark = examsForType
     .slice(0, 8)
     .map((e) => e.mock_exam_subjects?.reduce((s, x) => s + Number(x.net || 0), 0) ?? 0)
     .reverse()
 
-  const rangeContextLabel = {
-    day: 'Bugün',
-    week: 'Son 7 Gün',
-    month: 'Son 30 Gün',
-    year: 'Son 12 Ay',
-  }[activeRange.value]
-
   return (
     <AppShell
       title="Analiz"
-      subtitle="Gelişimin, grafiklerle"
       width="default"
+      className="analysis-detail"
       showPageIntro={false}
       headerAction={
-        <Button as={Link} to="/analiz" variant="ghost" size="sm" icon={Home}>Analize dön</Button>
+        <Button as={Link} to="/analiz" variant="ghost" size="sm" icon={ArrowLeft}>Analize dön</Button>
       }
     >
-      {/* ---------- KARŞILAMA ---------- */}
-      <DashboardHero
-        asPageHeader
-        eyebrow="Analiz"
-        title={firstName ? `${firstName}, gelişim tablon` : 'Gelişim tablon'}
-        subtitle="Aşağıdaki her kart tıklanabilir — detayına inebilirsin."
-        avatar={
-          visibleProfile?.full_name
-            ?.split(' ')
-            .map((p) => p[0])
-            .slice(0, 2)
-            .join('')
-            .toLocaleUpperCase('tr-TR') || '?'
-        }
-        badge={rangeMockExams.length ? { label: examJourneyLabel, tone: 'glass' } : null}
-        compact
-        highlights={[
-          { label: 'Kesintisiz seri', value: streak ? `${streak} gün` : '—' },
-          { label: `${rangeContextLabel} çalışma`, value: formatMinutes(overall.minutes) },
-          { label: 'İsabet', value: overallAccuracy != null ? `%${overallAccuracy}` : '—' },
-        ]}
-      />
+      <header className="analysis-head">
+        <h1>Ayrıntılı analiz</h1>
+        {hasRecords && <div className="analysis-streak">
+          <AnalysisIcon name="streak" size={26} />
+          {streak ? `${streak} günlük seri` : 'Seri yok'}
+        </div>}
+      </header>
 
       <TimeRangeTabs
         options={ANALYTICS_RANGES}
@@ -468,257 +450,218 @@ export default function Analytics() {
         }}
       />
 
-      {/* ---------- İÇGÖRÜLER ---------- */}
-      <InsightBar insights={insights} />
-
-      {/* ---------- METRİKLER ---------- */}
-      <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
-        <MetricTile
-          label={`${rangeContextLabel} Çalışma`}
-          value={formatMinutes(overall.minutes)}
-          icon={Clock}
-          tone="brand"
-          trend={rangeDays.map((d) => d.minutes)}
-          hint={activeRange.description}
-          onClick={() => setDetailModal('study')}
-        />
-        <MetricTile
-          label={`${rangeContextLabel} Çözülen`}
-          value={overall.solved}
-          icon={CheckCircle2}
-          tone="accent"
-          trend={rangeDays.map((d) => d.solved)}
-          hint={`${activeRange.description.toLocaleLowerCase('tr-TR')} · soru`}
-          onClick={() => setDetailModal('solved')}
-        />
-        <MetricTile
-          label={`Son ${activeExamType} Neti`}
-          value={lastExamNet != null ? lastExamNet.toLocaleString('tr-TR') : '—'}
-          icon={Target}
-          tone="success"
-          trend={netTrendSpark.length > 1 ? netTrendSpark : null}
-          delta={
-            netDelta != null && netDelta !== 0
-              ? {
-                  value: `${netDelta > 0 ? '+' : '−'}${Math.abs(netDelta).toLocaleString('tr-TR')}`,
-                  direction: netDelta > 0 ? 'up' : 'down',
-                }
-              : null
-          }
-          hint={netDelta != null ? 'önceki denemeye göre' : `${examsForType.length} deneme`}
-          onClick={() => setDetailModal('lastExam')}
-        />
-        <MetricTile
-          label="Toplam Deneme"
-          value={totalExamCount}
-          icon={ListChecks}
-          tone="accent"
-          hint={`${rangeBranchExams.length} branş · ${rangeMockExams.length} genel`}
-          onClick={() => setDetailModal('allExams')}
-        />
-      </div>
-
-      <SourceNote split={sourceSplit} />
-
-      {/* ---------- ÇALIŞMA DÜZENİ ---------- */}
-      <div className="grid lg:grid-cols-[1.35fr_1fr] gap-5">
-        <Panel
-          title={`${activeRange.label} Çalışma Süresi`}
-          description={timeRange === 'year' ? 'Son 12 ay, aylık toplamlar halinde' : `${activeRange.description}, gün gün`}
-          icon={Clock}
-        >
-          <StudyTimeChart
-            logs={studyEntries}
-            range={timeRange}
-            selectedDate={selectedDay}
-            onBarClick={(bucket) => {
-              if (bucket.minutes > 0) setSelectedDay(bucket.date)
-            }}
+      {hasRecords ? <>
+        <div className="analysis-detail-metrics">
+          <MetricTile
+            label="Çalışma süresi"
+            value={displayStudyMinutes(overall.minutes)}
+            icon={TimerIcon}
+            tone="brand"
+            trend={rangeDays.map((d) => d.minutes)}
+            hint={activeRange.description}
+            onClick={() => setDetailModal('study')}
           />
-        </Panel>
-
-        <Panel
-          title="Çalışma Düzenin"
-          description={timeRange === 'year' ? 'Koyu kareler daha yoğun geçen ayları gösterir' : 'Koyu kareler daha uzun çalıştığın günleri gösterir'}
-          icon={Flame}
-          iconTone="#D97706"
-          footnote={
-            streak >= 2
-              ? `Şu anda ${streak} günlük kesintisiz bir serin var — bozma.`
-              : 'Üst üste iki gün çalıştığında serin burada görünmeye başlar.'
-          }
-        >
-          <ActivityStrip
-            days={activityDays}
-            periodLabel={activeRange.description}
-            activeUnitLabel={timeRange === 'year' ? 'ayda' : 'günde'}
+          <MetricTile
+            label="Toplam soru"
+            value={overall.solved}
+            icon={AnswerIcon}
+            tone="accent"
+            trend={rangeDays.map((d) => d.solved)}
+            hint={overallAccuracy == null ? activeRange.description : `%${overallAccuracy} isabet`}
+            onClick={() => setDetailModal('solved')}
           />
-
-          <div className="mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4">
-            <div>
-              <p className="text-2xs font-bold uppercase tracking-wider text-ink/55">Toplam</p>
-              <p className="mt-1 font-display text-lg font-bold tabular text-ink">
-                {formatMinutes(overall.minutes)}
-              </p>
-            </div>
-            <div>
-              <p className="text-2xs font-bold uppercase tracking-wider text-ink/55">Doğru</p>
-              <p className="mt-1 font-display text-lg font-bold tabular text-success-600">
-                {overall.correct}
-              </p>
-            </div>
-            <div>
-              <p className="text-2xs font-bold uppercase tracking-wider text-ink/55">Yanlış</p>
-              <p className="mt-1 font-display text-lg font-bold tabular text-danger-600">
-                {overall.incorrect}
-              </p>
-            </div>
-          </div>
-        </Panel>
-      </div>
-
-      {/* ---------- GENEL GELİŞİM ---------- */}
-      <div className="grid lg:grid-cols-2 gap-5">
-        <Panel
-          title="Genel Başarı Gelişimi"
-          description="Günlük çalışmalardaki doğru/yanlış oranına göre"
-          icon={TrendingUp}
-          iconTone="#059669"
-        >
-          <TrendLineChart data={dailyAccuracyTrend} />
-        </Panel>
-
-        <Panel
-          title="Derslere Göre Soru Dağılımı"
-          description={
-            distributionDate
-              ? `${new Date(distributionDate).toLocaleDateString('tr-TR', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })} tarihinde çözülen sorular`
-              : activeRange.description
-          }
-          icon={PieChart}
-          iconTone="#DB2777"
-          action={<DateFilterControl value={distributionDate} onChange={setDistributionDate} />}
-        >
-          <QuestionDistributionChart data={subjectDistribution} />
-        </Panel>
-      </div>
-
-      {/* ---------- KONULARA GÖRE BAŞARI ---------- */}
-      <Panel
-        title="Konulara Göre Başarı"
-        description="Bir derse tıklayarak konu kırılımını görebilirsin"
-        icon={BookOpenCheck}
-        iconTone="#0891B2"
-        footnote="Net Başarı % = Toplam Net / Toplam Soru × 100 — boş bırakılan sorular formülden çıkarılmaz."
-      >
-        <TopicHierarchyAccordion hierarchy={hierarchy} />
-      </Panel>
-
-      {/* ---------- DERS/KONU FİLTRELİ GELİŞİM ---------- */}
-      <Panel
-        title="Zaman İçindeki Gelişim"
-        description={
-          trendTopic
-            ? `${trendSubject} — ${trendTopic} konusundaki net bazlı gelişim`
-            : trendSubject
-              ? `${trendSubject} dersindeki net bazlı gelişim`
-              : 'Tüm derslerin genel net bazlı gelişimi'
-        }
-        icon={LineChart}
-        action={
-          <DependentSubjectTopicSelect
-            logs={rangeDailyLogs}
-            subject={trendSubject}
-            topic={trendTopic}
-            onSubjectChange={(s) => {
-              setTrendSubject(s)
-              setTrendTopic(null)
-            }}
-            onTopicChange={setTrendTopic}
+          <MetricTile
+            label={`Son ${activeExamType} neti`}
+            value={lastExamNet != null ? lastExamNet.toLocaleString('tr-TR') : '—'}
+            icon={TargetIcon}
+            tone="success"
+            trend={netTrendSpark.length > 1 ? netTrendSpark : null}
+            delta={
+              netDelta != null && netDelta !== 0
+                ? {
+                    value: `${netDelta > 0 ? '+' : '−'}${Math.abs(netDelta).toLocaleString('tr-TR')}`,
+                    direction: netDelta > 0 ? 'up' : 'down',
+                  }
+                : null
+            }
+            hint={netDelta != null ? 'önceki denemeye göre' : `${examsForType.length} deneme`}
+            onClick={() => setDetailModal('lastExam')}
           />
-        }
-      >
-        <TrendLineChart data={filteredTrend} />
-      </Panel>
-
-      {/* ---------- DENEME ANALİZİ ---------- */}
-      <section className="flex flex-col gap-5">
-        <div className="flex items-end justify-between gap-3 flex-wrap">
-          <div>
-            <h2 className="section-title">Deneme Analizi</h2>
-            <p className="mt-0.5 text-sm text-ink/60">
-              Grafikler yalnızca <strong className="text-ink/70">{activeExamType}</strong>{' '}
-              denemelerini gösterir — türler birbirine karışmaz.
-            </p>
-          </div>
-          <ExamTypeTabs value={activeExamType} onChange={setExamType} counts={examCountsByType} />
+          <MetricTile
+            label="Deneme sayısı"
+            value={totalExamCount}
+            icon={ExamIcon}
+            tone="accent"
+            hint={`${rangeBranchExams.length} branş · ${rangeMockExams.length} genel`}
+            onClick={() => setDetailModal('allExams')}
+          />
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-5">
-          <Panel title={`${activeExamType} Net Gelişimi`} icon={TrendingUp} iconTone="#059669">
-            <MockExamTrendChart exams={examsForType} />
-          </Panel>
+        <AnalysisHighlights subject={rangeSubjects[0]} split={sourceSplit} />
+
+        {/* ---------- ÇALIŞMA DÜZENİ ---------- */}
+        <div className="grid lg:grid-cols-[1.35fr_1fr] gap-5">
           <Panel
-            title={`${activeExamType} — Ders Başarısı`}
-            icon={Target}
-            footnote="Net Başarı Yüzdesi = (Ortalama Net / Toplam Soru Sayısı) × 100 — boş bırakılan sorular dışlanmaz."
+            title={`${activeRange.label} çalışma süresi`}
+            icon={CalendarIcon}
           >
-            <TopicBarChart
-              data={subjectPerformance}
-              tooltipLabel="Net Başarı"
-              emptyText={`Henüz ${activeExamType} sonucu girilmemiş.`}
+            <StudyTimeChart
+              logs={studyEntries}
+              range={timeRange}
+              selectedDate={selectedDay}
+              onBarClick={(bucket) => {
+                if (bucket.minutes > 0) setSelectedDay(bucket.date)
+              }}
             />
           </Panel>
+
+          <Panel
+            title="Çalışma düzenin"
+            icon={StreakIcon}
+            iconTone="#D97706"
+            footnote={
+              streak >= 2
+                ? `Şu anda ${streak} günlük kesintisiz bir serin var — bozma.`
+                : 'Üst üste iki gün çalıştığında serin burada görünmeye başlar.'
+            }
+          >
+            <ActivityStrip
+              days={activityDays}
+              periodLabel={activeRange.description}
+              activeUnitLabel={timeRange === 'year' ? 'ayda' : 'günde'}
+            />
+
+            <div className="mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4">
+              <div>
+                <p className="text-2xs font-bold uppercase tracking-wider text-ink/55">Toplam</p>
+                <p className="mt-1 font-display text-lg font-bold tabular text-ink">
+                  {displayStudyMinutes(overall.minutes)}
+                </p>
+              </div>
+              <div>
+                <p className="text-2xs font-bold uppercase tracking-wider text-ink/55">Doğru</p>
+                <p className="mt-1 font-display text-lg font-bold tabular text-success-600">
+                  {overall.correct}
+                </p>
+              </div>
+              <div>
+                <p className="text-2xs font-bold uppercase tracking-wider text-ink/55">Yanlış</p>
+                <p className="mt-1 font-display text-lg font-bold tabular text-danger-600">
+                  {overall.incorrect}
+                </p>
+              </div>
+            </div>
+          </Panel>
         </div>
 
-        <SubjectNetTable data={subjectPerformance} />
-      </section>
+        {/* ---------- GENEL GELİŞİM ---------- */}
+        <div className="grid lg:grid-cols-2 gap-5">
+          <Panel
+            title="Genel başarı gelişimi"
+            icon={TrendIcon}
+            iconTone="#059669"
+          >
+            <TrendLineChart data={dailyAccuracyTrend} />
+          </Panel>
 
-      {/* ---------- BRANŞ DENEMESİ ---------- */}
-      <Panel
-        title="Branş Denemesi Net Grafiği"
-        description="Seçtiğin derse ait branş denemelerinin tarih bazlı net gelişimi"
-        icon={Activity}
-        iconTone="#E11D48"
-      >
-        <BranchExamNetChart exams={rangeBranchExams} />
-      </Panel>
-
-      {/* ---------- KONU BAZLI GELİŞİM ---------- */}
-      <Panel
-        title="Konu Bazlı Gelişim"
-        description='Günlük kayıtlara girdiğin her konunun ("Matematik - Türev" gibi) doğru/yanlış dağılımı'
-        icon={ListChecks}
-        iconTone="#DB2777"
-      >
-        <TopicProgressTable stats={topicStats} />
-      </Panel>
-
-      {/* ---------- VERİ GİRİŞİNE DÖNÜŞ ----------
-          Formlar bu sayfadan çıkarıldı; kendi sekmelerine giden yol açık
-          kalsın diye sayfanın sonunda tek satırlık bir köprü duruyor. */}
-      <section
-        className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-line
-                   bg-surface-muted px-5 py-5"
-      >
-        <div className="min-w-0">
-          <h2 className="font-display font-bold text-ink">Grafikler verilerinden besleniyor</h2>
-          <p className="mt-1 text-sm text-ink/60">
-            Yeni bir çalışma kaydı ya da deneme girdiğinde bu sayfa kendini günceller.
-          </p>
+          <Panel
+            title="Derslere göre soru dağılımı"
+            icon={DistributionIcon}
+            iconTone="#DB2777"
+            action={<DateFilterControl value={distributionDate} onChange={setDistributionDate} />}
+          >
+            <QuestionDistributionChart data={subjectDistribution} />
+          </Panel>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="neutral">{rangeDailyLogs.length} çalışma kaydı</Badge>
-          <Button as={Link} to="/gunluk-takip" variant="secondary" size="sm" icon={Clock}>
-            Çalışma kaydet
-          </Button>
-          <Button as={Link} to="/analiz/denemeler" variant="secondary" size="sm" icon={Target}>
-            Deneme gir
-          </Button>
+
+        {/* ---------- KONULARA GÖRE BAŞARI ---------- */}
+        <Panel
+          title="Konulara göre başarı"
+          icon={TopicIcon}
+          iconTone="#0891B2"
+          footnote="Net Başarı % = Toplam Net / Toplam Soru × 100 — boş bırakılan sorular formülden çıkarılmaz."
+        >
+          <TopicHierarchyAccordion hierarchy={hierarchy} />
+        </Panel>
+
+        {/* ---------- DERS/KONU FİLTRELİ GELİŞİM ---------- */}
+        <Panel
+          title="Zaman içindeki gelişim"
+          icon={DetailIcon}
+          action={
+            <DependentSubjectTopicSelect
+              logs={rangeDailyLogs}
+              subject={trendSubject}
+              topic={trendTopic}
+              onSubjectChange={(s) => {
+                setTrendSubject(s)
+                setTrendTopic(null)
+              }}
+              onTopicChange={setTrendTopic}
+            />
+          }
+        >
+          <TrendLineChart data={filteredTrend} />
+        </Panel>
+
+        {/* ---------- DENEME ANALİZİ ---------- */}
+        <section className="analysis-exam-section flex flex-col gap-5">
+          <div className="flex items-end justify-between gap-3 flex-wrap">
+            <div>
+              <h2 className="section-title">Deneme analizi</h2>
+            </div>
+            <ExamTypeTabs value={activeExamType} onChange={setExamType} counts={examCountsByType} />
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-5">
+            <Panel title={`${activeExamType} net gelişimi`} icon={TrendIcon} iconTone="#059669">
+              <MockExamTrendChart exams={examsForType} />
+            </Panel>
+            <Panel
+              title={`${activeExamType} ders başarısı`}
+              icon={TargetIcon}
+              footnote="Net Başarı Yüzdesi = (Ortalama Net / Toplam Soru Sayısı) × 100 — boş bırakılan sorular dışlanmaz."
+            >
+              <TopicBarChart
+                data={subjectPerformance}
+                tooltipLabel="Net Başarı"
+                emptyText={`Henüz ${activeExamType} sonucu girilmemiş.`}
+              />
+            </Panel>
+          </div>
+
+          <SubjectNetTable data={subjectPerformance} />
+        </section>
+
+        {/* ---------- BRANŞ DENEMESİ ---------- */}
+        <Panel
+          title="Branş denemesi netleri"
+          icon={BranchIcon}
+          iconTone="#E11D48"
+        >
+          <BranchExamNetChart exams={rangeBranchExams} />
+        </Panel>
+
+        {/* ---------- KONU BAZLI GELİŞİM ---------- */}
+        <Panel
+          title="Konu bazlı gelişim"
+          icon={SubjectIcon}
+          iconTone="#DB2777"
+        >
+          <TopicProgressTable stats={topicStats} />
+        </Panel>
+      </> : (
+        <AnalysisEmpty icon="calendar">
+          Seçtiğin dönemde kayıt yok. Başka bir dönem seçebilir veya yeni bir çalışma ya da deneme ekleyebilirsin.
+        </AnalysisEmpty>
+      )}
+
+      <section className="analysis-record-actions">
+        <h2>Yeni kayıt ekle</h2>
+        {rangeDailyLogs.length > 0 && <Badge tone="neutral">{rangeDailyLogs.length} çalışma kaydı</Badge>}
+        <div className="analysis-actions">
+          <Link to="/gunluk-takip"><AnalysisIcon name="study" size={24} />Çalışma kaydet</Link>
+          <Link to="/analiz/denemeler"><AnalysisIcon name="record" size={24} />Deneme kaydet</Link>
         </div>
       </section>
 
@@ -728,7 +671,7 @@ export default function Analytics() {
           <div className="rounded-xl bg-surface-muted border border-line p-3">
             <p className="text-2xs font-bold uppercase tracking-wider text-ink/55">Çalışma</p>
             <p className="mt-1 font-display text-xl font-bold tabular text-ink">
-              {formatMinutes(selectedDayLogs.reduce((s, l) => s + (l.duration_minutes || 0), 0))}
+              {displayStudyMinutes(selectedDayLogs.reduce((s, l) => s + (l.duration_minutes || 0), 0))}
             </p>
           </div>
           <div className="rounded-xl bg-surface-muted border border-line p-3">
@@ -761,7 +704,7 @@ export default function Analytics() {
                   })}
                 </span>
                 <span className="font-semibold tabular text-brand-600">
-                  {formatMinutes(d.minutes)}
+                  {displayStudyMinutes(d.minutes)}
                 </span>
               </li>
             ))}

@@ -73,20 +73,9 @@ export const APP_ROUTE_SOURCE_MAP = Object.freeze([
   route('/update-password', 'M36'),
   route('/gizlilik', 'M37'),
   route('/deneyim/*', 'M37'),
-  route('/ders-notu-onizleme', 'M37'),
   route('/topluluk-onizleme', 'M37'),
   route('/topluluk', 'M37'),
-  route('/soru-bankasi-onizleme', 'M37'),
-  route('/sosyal/reels/sabit-ivmeli-atis', 'M37'),
-  route('/sosyal/reels/sabit-ivmeli-hareket', 'M37'),
   route('/sosyal/reels/drkoc-uygulama-tanitimi', 'M37'),
-  route('/tarih-atlasi', 'M25'),
-  route('/geometri-pilot', 'M26'),
-  route('/kimya-atlasi', 'M24'),
-  route('/fizik-atlasi', 'M21'),
-  route('/biyoloji-atlasi', 'M22'),
-  route('/cografya-atlasi', 'M23'),
-  route('/osmanli-padisahlari', 'M25'),
   route('/veli', 'M38'),
   route('/ogrenci', 'M01'),
   route('/profil', 'M36'),
@@ -115,10 +104,6 @@ export const APP_ROUTE_SOURCE_MAP = Object.freeze([
   route('/sorular', 'M07'),
   route('/mesajlar', 'M35'),
   route('/kutuphane', 'M13'),
-  route('/ingilizce/*', 'M27'),
-  route('/almanca/*', 'M28'),
-  route('/fransizca/*', 'M29'),
-  route('/ispanyolca/*', 'M30'),
   route('/kutuphane/notlar', 'M14', 'M17'),
   route('/kutuphane/notlar/:examType', 'M14', 'M17'),
   route('/kutuphane/notlar/:examType/:subjectSlug', 'M14', 'M17'),
@@ -136,23 +121,9 @@ export const APP_ROUTE_SOURCE_MAP = Object.freeze([
   route('*', 'M37'),
 ])
 
-export const LANGUAGE_INNER_ROUTE_TEMPLATES = Object.freeze([
-  '',
-  'baslangic',
-  'seviye-tespit',
-  'sonuc',
-  'yol-haritasi',
-  'kutuphane',
-  'ders/:dersId',
-  'tekrar',
-  'kartlar',
-  'telaffuz',
-  'dusunme',
-  'gelisim',
-  'yazdir/:notId',
-  'kilavuz',
-  '*',
-])
+// Eski dil ilerleme kayıtları için kaynak kimlikleri korunur.
+export const LANGUAGE_INNER_ROUTE_TEMPLATES = Object.freeze([])
+export const LANGUAGE_ROUTE_SOURCE_MAP = Object.freeze([])
 
 const languageModules = Object.freeze([
   ['ingilizce', 'M27'],
@@ -160,14 +131,6 @@ const languageModules = Object.freeze([
   ['fransizca', 'M29'],
   ['ispanyolca', 'M30'],
 ])
-
-export const LANGUAGE_ROUTE_SOURCE_MAP = Object.freeze(
-  languageModules.flatMap(([language, source]) =>
-    LANGUAGE_INNER_ROUTE_TEMPLATES.map((inner) =>
-      route(inner ? `/${language}/${inner}` : `/${language}`, source)
-    )
-  )
-)
 
 const routesFor = (matrixId) =>
   Object.freeze(

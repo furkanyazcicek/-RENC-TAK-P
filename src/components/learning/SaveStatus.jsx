@@ -1,4 +1,4 @@
-import { AlertCircle, Check, CloudOff, LoaderCircle } from 'lucide-react'
+import { AlertCircle, Check, CloudOff, LoaderCircle } from '../ui/ArtIcon.js'
 import { ACTION_STATUS, actionStatusLabel } from '../../lib/learning/contentActivity/outbox.js'
 
 export default function SaveStatus({ status = ACTION_STATUS.idle, onRetry = null, className = '' }) {

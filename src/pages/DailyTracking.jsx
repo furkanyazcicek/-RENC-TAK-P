@@ -1,17 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import {
-  CalendarRange,
-  CircleHelp,
-  ChevronRight,
-  NotebookPen,
-  CheckCircle2,
-  Clock,
-  Flame,
-  PieChart,
-  Target,
-  UsersRound,
-} from 'lucide-react'
+import { CalendarRange, NotebookPen, CheckCircle2, Clock, Flame, PieChart, Target, UsersRound } from '../components/ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { readAllRows } from '../lib/readAllRows'
 import { useAuth } from '../context/AuthContext'
@@ -194,13 +183,10 @@ export default function DailyTracking() {
   if (params.get('gorunum') !== 'ayrintili') return <AppShell title="Çalışmalarım" showPageIntro={false} width="narrow" loading={loading}>
     <WorkView logs={dailyLogs} onEdit={setEditingLog} openManual={()=>setManualOpen(true)}
       stopwatchContent={<DailyStudyStopwatch topicOptions={topicOptions} onSubmitted={load}/>}
-      workLinks={<div className="cd-work-list">{[
-        ['/sorular','Sorunlu sorular','Çözüm takibi',CircleHelp,'mint'],
-        ['/defterim','Defterim','Kişisel notlarım',NotebookPen,'peach'],
-        ['/analiz/denemeler','Denemelerim','Genel ve branş sınavları',Target,'lavender'],
-        ['/anasayfa?gorunum=calisma','Çalışma özetim','Bekleyen sorular ve etkinlikler',CalendarRange,'mint'],
-        ['/gunluk-takip?gorunum=ayrintili','Ayrıntılı takip','Tüm çalışma istatistiklerim',PieChart,'lavender'],
-      ].map(([to,label,copy,Icon,color])=><Link key={to} className="cd-work-row" to={to}><span className={`cd-work-icon ${color}`}><Icon size={24} strokeWidth={1.65}/></span><span><strong>{label}</strong><small>{copy}</small></span><ChevronRight size={17}/></Link>)}</div>}/>
+      workLinks={[
+        { to: '/defterim', label: 'Defterim', description: 'Kişisel notlarım', icon: 'notebook' },
+        { to: '/analiz/denemeler', label: 'Denemelerim', description: 'Genel ve branş sınavları', icon: 'target' },
+      ]} />
     <Modal open={manualOpen} title="Günlük çalışma kaydet" onClose={()=>setManualOpen(false)}>
       {manualOpen&&<StudyRecordForm topicOptions={topicOptions} onCancel={()=>setManualOpen(false)} onSave={async(payload,options)=>{
         if(!academic)return {status:'unavailable',message:'Oturumunu kontrol edip tekrar dene.'}
@@ -215,7 +201,6 @@ export default function DailyTracking() {
   return (
     <AppShell
       title="Çalışmalarım"
-      subtitle="Her gün ne çalıştığını kaydet, gelişimini izle"
       loading={loading}
       loadingLabel="Çalışma kayıtların yükleniyor…"
       width="wide"
@@ -225,11 +210,6 @@ export default function DailyTracking() {
         asPageHeader
         eyebrow="Günlük Çalışma"
         title={firstName ? `${firstName}, çalışma kayıtların` : 'Çalışma kayıtların'}
-        subtitle={
-          dailyLogs.length
-            ? `${dailyLogs.length} çalışma kaydı üzerinden hesaplandı`
-            : 'İlk kaydını girdiğinde haftalık tempon burada görünecek'
-        }
         badge={streak >= 2 ? { label: `${streak} günlük seri`, tone: 'amber' } : null}
         highlights={
           dailyLogs.length
@@ -247,7 +227,6 @@ export default function DailyTracking() {
 
       <nav className="liquid-work-links" aria-label="Çalışma araçları">
         <Link to="/topluluk"><UsersRound size={20} aria-hidden="true" /> Topluluk</Link>
-        <Link to="/sorular"><CircleHelp size={20} aria-hidden="true" /> Soru arşivim</Link>
         <Link to="/defterim"><NotebookPen size={20} aria-hidden="true" /> Defterim</Link>
         <Link to="/analiz/denemeler"><Target size={20} aria-hidden="true" /> Denemelerim</Link>
       </nav>
@@ -298,7 +277,6 @@ export default function DailyTracking() {
         <MetricTile
           label="Kesintisiz Seri"
           value={streak ? `${streak} gün` : '—'}
-          hint={streak ? 'ara vermeden' : 'bugün başlayabilirsin'}
           icon={Flame}
           tone={streak >= 5 ? 'success' : 'purple'}
         />
@@ -308,9 +286,7 @@ export default function DailyTracking() {
 
       <Panel
         title="Son 21 Gün"
-        description="Her kare bir gün; koyulaştıkça o gün daha çok çalışılmış demektir"
         icon={CalendarRange}
-        footnote="Kutunun üzerine gelince o günün süresi ve çözülen soru sayısı görünür."
       >
         <ActivityStrip days={days} />
       </Panel>
@@ -319,9 +295,7 @@ export default function DailyTracking() {
         {subjects.length > 0 && (
           <Panel
             title="Ders Dağılımı"
-            description="Çözdüğün soruların derslere göre payı"
             icon={PieChart}
-            footnote="Bir satırın üzerine gelince o dersteki isabet oranın belirir."
           >
             <SubjectBars data={subjects.slice(0, 8)} />
           </Panel>
@@ -330,7 +304,6 @@ export default function DailyTracking() {
         {answerSplit.length > 0 && (
           <Panel
             title="Doğru / Yanlış / Boş"
-            description="Tüm kayıtlarının toplam dağılımı"
             icon={Target}
             footnote="Boşlar isabet oranına dahil edilmez; isabet = doğru ÷ (doğru + yanlış)."
           >

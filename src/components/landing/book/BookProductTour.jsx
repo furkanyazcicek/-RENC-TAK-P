@@ -7,7 +7,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  CircleHelp,
   Clock3,
   FileText,
   Languages,
@@ -20,26 +19,9 @@ import {
   Send,
   Video,
   VideoOff,
-} from 'lucide-react'
+} from '../../ui/ArtIcon.js'
 
 const TUM_BOLUMLER = [
-  {
-    id: 'sorular',
-    sira: '07',
-    sekme: 'Sorunlu Sorular',
-    ikon: CircleHelp,
-    ustBaslik: 'SORUDAN ÇÖZÜME',
-    baslik: 'Takıldığın soruyu sakla, sonra geri dön.',
-    aciklama:
-      'Çözemediğin soruyu fotoğrafıyla kaydet; durumunu izle ve varsa öğretmeninin yanıtına tekrar arşivinden dön.',
-    maddeler: [
-      'Soru fotoğrafını ders ve konusuyla birlikte kaydet.',
-      'İnceleniyor, derste çözülecek ve çözüldü durumlarını izle.',
-      'Bağlı öğretmenin yanıtı varsa aynı yerde gör.',
-    ],
-    hedef: '/sorular',
-    cta: 'Sorunlu Soruları aç',
-  },
   {
     id: 'ingilizce',
     sira: '08',
@@ -101,60 +83,6 @@ function PencereBasligi({ baslik, Icon }) {
       <span aria-hidden="true"><i /><i /><i /></span>
       <strong>{baslik}</strong>
       <Icon aria-hidden="true" />
-    </div>
-  )
-}
-
-function SorunluSorularGorseli() {
-  const [cozumAcik, setCozumAcik] = useState(true)
-
-  return (
-    <div className="book-tour-app book-tour-problems">
-      <PencereBasligi baslik="Sorunlu Sorular · Matematik" Icon={CircleHelp} />
-      <div className="book-tour-problems__status" aria-label="Sorunun ilerleme durumu">
-        <span className="is-done"><i><Check /></i>Gönderildi</span>
-        <span className="is-done"><i><Check /></i>İncelendi</span>
-        <span className="is-current"><i>3</i>Çözüldü</span>
-      </div>
-      <div className="book-tour-problems__body">
-        <article className="book-tour-problem-card">
-          <div><span>TYT MATEMATİK · FONKSİYONLAR</span><small>Bugün, 14.12</small></div>
-          <p>f(x) = 2x² − 4x + 1 parabolünün tepe noktası nedir?</p>
-          <svg viewBox="0 0 280 150" role="img" aria-label="Tepe noktası işaretlenmiş parabol grafiği">
-            <path className="axis" d="M18 116H267M58 12V139" />
-            <path className="curve" d="M83 18C105 72 117 106 145 116C173 106 186 72 208 18" />
-            <circle cx="145" cy="116" r="5" />
-            <text x="154" y="108">?</text>
-          </svg>
-          <span className="book-tour-problem-card__note">“Formülü biliyorum ama işaretlerde karıştı.”</span>
-        </article>
-
-        <article className={`book-tour-solution ${cozumAcik ? 'is-open' : ''}`}>
-          <header>
-            <div className="book-tour-avatar">FK</div>
-            <div><strong>Furkan Hoca</strong><span>Öğretmen çözümü · 14.28</span></div>
-            <span><Check /> Yanıtlandı</span>
-          </header>
-          {cozumAcik ? (
-            <div className="book-tour-solution__work" aria-live="polite">
-              <p>Önce simetri eksenini bulalım:</p>
-              <strong>x = −b / 2a = −(−4) / 4 = 1</strong>
-              <p>x = 1 için f(1) = 2 − 4 + 1 = −1.</p>
-              <mark>Tepe noktası: (1, −1)</mark>
-              <small>İşaret kontrolü için −b bölümünü parantezle yaz.</small>
-            </div>
-          ) : (
-            <div className="book-tour-solution__closed" aria-live="polite">
-              <CircleHelp />
-              <p>Öğretmen çözümü hazır. Soruyu yeniden denedikten sonra açabilirsin.</p>
-            </div>
-          )}
-          <button type="button" className="focus-ring" onClick={() => setCozumAcik((deger) => !deger)} aria-expanded={cozumAcik}>
-            {cozumAcik ? 'Önce soruyu yeniden gör' : 'Öğretmen çözümünü göster'}
-            <ArrowRight aria-hidden="true" />
-          </button>
-        </article>
-      </div>
     </div>
   )
 }
@@ -293,17 +221,17 @@ function CanliDersGorseli() {
 }
 
 const GORSELLER = {
-  sorular: SorunluSorularGorseli,
   ingilizce: IngilizceGorseli,
   mesajlar: MesajlasmaGorseli,
   'canli-ders': CanliDersGorseli,
 }
 
 export default function BookProductTour() {
-  const [aktifId, setAktifId] = useState(BOLUMLER[0].id)
+  const [aktifId, setAktifId] = useState(BOLUMLER[0]?.id)
   const sekmeler = useRef([])
   const aktifIndex = Math.max(0, BOLUMLER.findIndex((bolum) => bolum.id === aktifId))
   const aktifBolum = BOLUMLER[aktifIndex]
+  if (!aktifBolum) return null
   const AktifGorsel = GORSELLER[aktifBolum.id]
 
   function sec(index, odakla = false) {
@@ -324,11 +252,11 @@ export default function BookProductTour() {
     <section id="nasil-calisir" className="book-product-tour" aria-labelledby="urun-rehberi-baslik">
       <div className="book-product-tour__heading">
         <div>
-          <span>SORUNLU SORULAR</span>
-          <h2 id="urun-rehberi-baslik">Takıldığın sorular<br />kaybolmasın.</h2>
+          <span>ÖĞRENME ARAÇLARI</span>
+          <h2 id="urun-rehberi-baslik">{aktifBolum.sekme}</h2>
         </div>
         <p>
-          Sorularını ders ve konusuyla birlikte sakla. Öğretmeninle bağlantın varsa gelen çözümü aynı arşivde izle.
+          {aktifBolum.aciklama}
         </p>
       </div>
 
@@ -375,7 +303,6 @@ export default function BookProductTour() {
             <div className="book-product-tour__copy-inner">
               <span>{aktifBolum.ustBaslik}</span>
               <h3>{aktifBolum.baslik}</h3>
-              <p>{aktifBolum.aciklama}</p>
               <ul>
                 {aktifBolum.maddeler.map((madde) => (
                   <li key={madde}><Check aria-hidden="true" />{madde}</li>

@@ -12,12 +12,12 @@ import { cn } from '../../lib/cn'
 
 const TONES = {
   aurora: 'bg-[#6f9b8f]',
-  brand: 'bg-[#8170a5]',
+  brand: 'bg-brand-500',
   aqua: 'bg-[#5c9698]',
   success: 'bg-[#6f9878]',
   warning: 'bg-[#c09249]',
   danger: 'bg-[#bd6a73]',
-  accent: 'bg-[#c97868]',
+  accent: 'bg-[#a77935]',
 }
 
 const SIZES = {

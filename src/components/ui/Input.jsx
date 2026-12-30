@@ -1,3 +1,4 @@
+import { ChevronDown } from './ArtIcon.js'
 import { forwardRef } from 'react'
 import { cn } from '../../lib/cn'
 
@@ -83,16 +84,10 @@ export const Select = forwardRef(function Select({ className, invalid = false, c
       >
         {children}
       </select>
-      <svg
+      <ChevronDown
         className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/55"
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        aria-hidden="true"
-      >
-        <path d="M6 8l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+        size={16}
+      />
     </div>
   )
 })

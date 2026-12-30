@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { activeNavPath, groupNavItems, navForRole, ROLE_LABELS, ROLE_TONES } from '../../lib/navigation'
+import { activeNavPath, groupNavItems, homePathForRole, navForRole, ROLE_LABELS, ROLE_TONES } from '../../lib/navigation'
 import { cn } from '../../lib/cn'
 import Avatar from './Avatar'
 import Badge from './Badge'
@@ -15,10 +15,6 @@ import { captureStudentProfile, isProductCapture } from '../../lib/productCaptur
 /**
  * Sidebar — masaüstü (lg+) gezinme sütunu.
  *
- * Minimal ve sakin: normal durumda düz kalan öğeler, üzerine gelindiğinde
- * hafif cam derinliği kazanır. Aktif öğe kendi pastel tonuyla belirginleşir;
- * böylece menü renkleri korunurken kullanıcı bulunduğu yeri tek bakışta görür.
- *
  * Mobilde gizlidir; orada `MobileNav` (alt çubuk + çekmece) devreye girer.
  */
 export default function Sidebar({ collapsed = false, onToggle, unreadMessageCount = 0 }) {
@@ -28,8 +24,8 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
 
   const role = visibleProfile?.role ?? 'student'
   const items = navForRole(role)
-  const activePath = role === 'student' ? activeNavPath(items, pathname) : pathname
-  const homePath = items[0]?.to ?? '/'
+  const activePath = activeNavPath(items, pathname)
+  const homePath = homePathForRole(role)
   const groups = groupNavItems(items, role)
   const [openGroups, setOpenGroups] = useState(() => ({
     languages: items.some(({ to, navGroup }) => to === activePath && navGroup === 'languages'),
@@ -51,12 +47,6 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
         'panel-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex',
         collapsed ? 'w-20' : 'w-[16.875rem]'
       )}
-      style={{
-        background: '#ffffff',
-        color: '#1d2530',
-        borderRight: '1px solid #e8ebe8',
-        boxShadow: 'none',
-      }}
     >
       {/* Marka */}
       <div className={cn('flex h-[5.75rem] shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}>
@@ -83,11 +73,10 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
             <div className={collapsed ? 'flex h-[2.1875rem] items-center justify-center' : undefined}>
               {collapsed && <span className="h-px w-6 bg-line" aria-hidden="true" />}
               <p
-              className={collapsed ? 'sr-only' : 'panel-nav-group px-3 pb-2 pt-3 text-[10px] font-extrabold uppercase tracking-[0.17em]'}
-              style={{ color: '#929b98' }}
-            >
-              {group.label}
-            </p>
+                className={collapsed ? 'sr-only' : 'panel-nav-group px-3 pb-2 pt-3'}
+              >
+                {group.label}
+              </p>
             </div>
             <ul className="flex flex-col gap-0.5">
               {group.items.map(({ id, to, label, Icon, mark, tone, children }) => {
@@ -164,14 +153,15 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
                       className={cn(
                         'focus-ring panel-nav-link group relative flex items-center py-2 text-[14px]',
                         collapsed ? 'justify-center px-2' : 'gap-3 px-2.5',
-                        active ? 'panel-nav-active font-extrabold' : 'font-bold'
+                        active && 'panel-nav-active'
                       )}
                     >
                       <span className="relative shrink-0">
                         <SoftIcon icon={SidebarIcon} mark={mark} tone={tone} size="sm" active={active} />
-                        {showsUnread && <UnreadBadge count={unreadMessageCount} />}
+                        {showsUnread && collapsed && <UnreadBadge count={unreadMessageCount} />}
                       </span>
                       <span className={collapsed ? 'sr-only' : 'truncate'}>{label}</span>
+                      {showsUnread && !collapsed && <UnreadBadge count={unreadMessageCount} inline />}
                       {showsUnread && (
                         <span className="sr-only">{unreadMessageCount} okunmamış mesaj</span>
                       )}
@@ -187,7 +177,6 @@ export default function Sidebar({ collapsed = false, onToggle, unreadMessageCoun
       {/* Kullanıcı */}
       <div
         className={cn('panel-sidebar-footer shrink-0 border-t', collapsed ? 'p-2' : 'p-3')}
-        style={{ background: '#ffffff', borderColor: '#e8ebe8' }}
       >
         <div className={cn('flex items-center rounded-2xl px-2 py-2', collapsed ? 'justify-center' : 'gap-3')} title={collapsed ? `${visibleProfile?.full_name ?? ''} — ${ROLE_LABELS[role] ?? 'Öğrenci'}` : undefined}>
           <Avatar name={visibleProfile?.full_name} size="sm" />

@@ -3,8 +3,7 @@ import { cn } from '../../lib/cn'
 /**
  * Panel içindeki bütün işaretleri aynı sakin materyal dilinde toplar.
  * Genel öğeler Lucide sembolü, diller ise birbirine karışmayan kısa bir
- * tipografik işaret kullanır. Kâğıt dokusu yüzeyi ana sayfadaki fiziksel
- * kitap hissine yaklaştırır.
+ * tipografik işaret kullanır.
  */
 export default function SoftIcon({
   icon: Icon,

@@ -1,16 +1,6 @@
 import { useState } from 'react'
-import {
-  Atom,
-  BookOpenText,
-  Brain,
-  Calculator,
-  Dna,
-  Earth,
-  FlaskConical,
-  Languages,
-  Landmark,
-  Library,
-} from 'lucide-react'
+import { BookOpenText, FlaskConical, Languages } from '../ui/ArtIcon.js'
+import { Atom, Brain, Calculator, Dna, Earth, Landmark, Library } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { colorForKey } from '../../lib/chartTheme'
 import SoftIcon from '../ui/SoftIcon'

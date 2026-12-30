@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, ImagePlus, Loader2, Sparkles, Type, X } from 'lucide-react'
+import { Camera, Check, ImagePlus, Loader2, Sparkles, Type, X } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Alert, Button, Card, CardBody, Textarea } from '../ui'
 import { ImageError, prepareImage, validateFile } from '../../lib/whiteboard/imagePrep'
@@ -134,13 +134,11 @@ export default function QuestionUploader({ onSubmit, busy, error, className }) {
                   <PickerButton
                     icon={Camera}
                     title="Fotoğraf Çek"
-                    description="Defterdeki ya da kitaptaki soru"
                     onClick={() => cameraRef.current?.click()}
                   />
                   <PickerButton
                     icon={ImagePlus}
                     title="Galeriden Yükle"
-                    description="Ekran görüntüsü de olur"
                     onClick={() => galleryRef.current?.click()}
                   />
                 </div>
@@ -164,10 +162,6 @@ export default function QuestionUploader({ onSubmit, busy, error, className }) {
                 onChange={(e) => pick(e.target.files?.[0])}
               />
 
-              <p className="text-center text-xs leading-relaxed text-ink/55">
-                Sorunun tamamı kadraja girsin — şıklar ve şekiller dahil.
-                Tek soru gönderirsen daha iyi çözerim.
-              </p>
             </>
           ) : (
             <label className="flex flex-col gap-1.5">
@@ -234,7 +228,7 @@ function ModeTab({ active, onClick, icon: Icon, children }) {
   )
 }
 
-function PickerButton({ icon: Icon, title, description, onClick }) {
+function PickerButton({ icon: Icon, title, onClick }) {
   return (
     <button
       type="button"
@@ -249,7 +243,6 @@ function PickerButton({ icon: Icon, title, description, onClick }) {
         <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
       </span>
       <span className="text-sm font-bold text-ink">{title}</span>
-      <span className="text-xs text-ink/60">{description}</span>
     </button>
   )
 }
@@ -285,7 +278,6 @@ export function SolveStages({ stages, current }) {
           </span>
           <div className="min-w-0">
             <p className="font-display text-sm font-bold text-ink">Soru çözülüyor</p>
-            <p className="text-xs text-ink/60">Bu birkaç saniye sürebilir.</p>
           </div>
         </div>
 
@@ -305,15 +297,7 @@ export function SolveStages({ stages, current }) {
                     className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success-500/15 text-success-600"
                     aria-hidden="true"
                   >
-                    <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none">
-                      <path
-                        d="M2.5 6.5 L5 9 L9.5 3.5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                    <Check size={10} />
                   </span>
                 ) : (
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand-500" aria-hidden="true" />

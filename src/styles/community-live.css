@@ -1,4 +1,4 @@
-/* Canlı topluluk, öğrenci kabuğunun Liquid Glass belirteçlerini kullanır. */
+/* Canlı topluluk, öğrenci kabuğunun renklerini kullanır. */
 .community-live { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .community-live .cd-page-title { margin-bottom:0; }
 .community-live .cd-section { min-width:0; }
@@ -7,9 +7,9 @@
 .community-live .cd-section > p { margin-block:7px; font-size:14px; line-height:1.6; }
 .community-live-heading { align-items:center; }
 .community-live-heading .btn-base { flex:none; }
-.community-live-tabs { display:flex; overflow:auto; scrollbar-width:none; gap:6px; padding:5px; border:1px solid var(--cd-glass-border); border-radius:100px; background:var(--cd-glass); box-shadow:var(--cd-glass-control-shadow); }
-.community-live-tabs button { flex:1 0 auto; min-height:42px; border:1px solid transparent; border-radius:100px; color:var(--cd-muted); padding:8px 13px; font-size:12px; font-weight:680; white-space:nowrap; }
-.community-live-tabs button[aria-current=page] { border-color:var(--cd-glass-border); background:var(--cd-glass-sheen) var(--cd-glass-selected); box-shadow:var(--cd-glass-control-shadow); color:var(--cd-accent); }
+.community-live-tabs { display:flex; overflow:auto; scrollbar-width:none; gap:6px; padding:5px; border:1px solid var(--cd-line); border-radius:var(--cd-control); background:var(--cd-surface); box-shadow:none; }
+.community-live-tabs button { flex:1 0 auto; min-height:42px; border:1px solid transparent; border-radius:var(--cd-control); color:var(--cd-muted); padding:8px 13px; font-size:12px; font-weight:680; white-space:nowrap; }
+.community-live-tabs button[aria-current=page] { border-color:var(--cd-line); background:var(--cd-accent-soft); box-shadow:none; color:var(--cd-accent); }
 .community-live-segment { flex:none; }
 .community-live-segment button { white-space:normal; min-height:40px; }
 .community-inline-form { background:transparent; border:0; box-shadow:none; padding:0; gap:15px; }
@@ -19,7 +19,7 @@
 .community-check { display:flex!important; flex-direction:row!important; align-items:flex-start; gap:10px!important; line-height:1.5; }
 .community-check input { margin-top:3px; width:18px;height:18px; flex:none; accent-color:var(--cd-accent,#315a9c); }
 .community-live-note { display:flex; align-items:flex-start; gap:7px; color:var(--cd-muted,#526071); font-size:13px; line-height:1.55; padding:7px 0; }
-.community-live-note svg { flex:none; }
+.community-live-note :is(svg,.art-icon) { flex:none; }
 .community-live-error { font-size:13px; font-weight:600; color:#a13357; line-height:1.5; padding:8px 0; }
 .dark .community-live-error { color:#ffadc2; }
 .community-status { display:flex; align-items:center; gap:9px; border:1px solid var(--cd-line); border-radius:16px; padding:12px; background:var(--cd-surface); font-size:14px; }
@@ -57,7 +57,7 @@
   cursor:pointer;
   border-radius:5px;
 }
-.community-question-open svg { margin-top:4px; color:var(--cd-accent); }
+.community-question-open :is(svg,.art-icon) { margin-top:4px; color:var(--cd-accent); }
 .community-question-open:focus-visible { color:var(--cd-accent); }
 @media (hover:hover) {
   .community-question-open:hover { color:var(--cd-accent); }
@@ -77,7 +77,7 @@
 .community-verified { display:flex; align-items:center; gap:7px; color:var(--cd-accent); font-size:12px; font-weight:700; }
 .community-confirm { display:flex; flex-direction:column; gap:12px; line-height:1.5; }
 .community-join { display:grid; gap:15px; }
-.community-join-icon { width:64px; height:64px; display:grid; place-items:center; border-radius:22px; color:var(--cd-accent); background:var(--cd-glass-sheen) var(--cd-glass-selected); box-shadow:var(--cd-glass-control-shadow); }
+.community-join-icon { width:64px; height:64px; display:grid; place-items:center; border-radius:22px; color:var(--cd-accent); background:var(--cd-accent-soft); box-shadow:none; }
 .community-join .community-rules { padding:14px; border-radius:16px; background:var(--cd-recess); font-size:13px; line-height:1.65; }
 .community-rules h3 { font-weight:750;margin-bottom:8px; }
 .community-rules ul { list-style:disc;padding-left:19px; }
@@ -121,20 +121,20 @@
  .community-thread { max-height:47dvh; }
 }
 
-.student-liquid-shell .community-live-heading .btn-base { background:var(--cd-glass-primary-sheen) var(--cd-glass-primary); box-shadow:var(--cd-glass-primary-shadow); border:1px solid var(--cd-glass-primary-border); border-radius:100px; color:#fff; }
+.student-liquid-shell .community-live-heading .btn-base { background:var(--cd-primary); box-shadow:none; border:1px solid transparent; border-radius:var(--cd-control); color:#fff; }
 
 .student-social-shell .community-live { display:block; }
 .student-social-shell .community-feed-filters { display:block; }
 .student-social-shell .community-feed-filters .community-live-segment { flex:1; }
 .student-social-shell .community-feed-filters .community-live-segment button { white-space:nowrap; }
-.student-social-shell .community-feed-filters .cd-feed-intro { margin-bottom:19px; }
+.student-social-shell .community-feed-filters .cd-subjects { margin-bottom:0; }
 .student-social-shell .community-live-post .cd-question-paper { min-height:172px; background:var(--cd-recess); }
 .student-social-shell .community-live-post .cd-question-paper p { text-align:center; }
 .student-social-shell .community-live-post .cd-post-body { padding:4px 16px 15px; }
 .student-social-shell .community-live-tabs { margin-bottom:18px; }
 .community-access-links { display:flex; flex-wrap:wrap; gap:8px; }
 .community-access-links .cd-secondary { min-height:44px; }
-.community-live .cd-composer-page .community-inline-form { padding:16px; background:var(--cd-surface); border:1px solid var(--cd-line); border-radius:21px; }
+.community-live .cd-composer-page .community-inline-form { padding:16px; background:var(--cd-surface); border:1px solid var(--cd-line); border-radius:var(--cd-radius); }
 .community-live .cd-composer-page .community-inline-form label { min-width:0; }
 
 /* Onaylanan Keşfet yerleşimi, gerçek akış ve ek dosyalar. */
@@ -143,7 +143,6 @@
 .community-photo-compact .cd-hybrid-attachment { width: 100%; }
 .community-photo-compact .community-photo-placeholder { min-height: 110px; font-size: 11px; text-align: center; }
 .community-live .cd-profile-solution-history > div > .cd-text-button { margin: 0 0 8px 40px; min-height: 38px; }
-.community-live .cd-profile-social-actions { margin: 0; width: 100%; }
 .student-social-shell .community-live .cd-discover-segment button { white-space: normal; }
 .student-social-shell .cd-context:has(.cd-discover-contributions) { position: static; }
 @media(max-width:760px) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, CloudOff, CloudUpload, Loader2, PenLine, Send, TriangleAlert, X } from 'lucide-react'
+import { Check, CloudOff, CloudUpload, Loader2, PenLine, Send, TriangleAlert, X } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { colorForKey } from '../../lib/chartTheme'
 import { useAuth } from '../../context/AuthContext'

@@ -1,0 +1,29 @@
+@layer base {
+  .art-icon {
+    display: inline-block;
+    flex: none;
+    width: var(--art-size, 24px);
+    height: var(--art-size, 24px);
+    vertical-align: middle;
+    overflow: hidden;
+  }
+  .art-icon--line {
+    mask: var(--art-image) var(--art-mask-position, center) / var(--art-mask-size, contain) no-repeat;
+  }
+  .art-icon--color {
+    object-fit: contain;
+  }
+  :is(.dark, [data-theme="dark"]) .art-icon--color {
+    filter: brightness(1.45) saturate(.9);
+  }
+  :is(.cd-primary, .btn-base[data-variant="primary"], .btn-base[data-variant="danger"], .btn-base[data-variant="success"], .btn-base[data-variant="accent"], .text-white, .app-wordmark--light) .art-icon--color,
+  .art-icon--color.text-white {
+    filter: brightness(0) invert(1);
+  }
+}
+
+.subject-art {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}

@@ -61,8 +61,8 @@ export default function Navbar({ title, action, compact = false, appearanceActio
   }
 
   return (
-    <header className="panel-topbar sticky top-0 z-sticky pt-safe-top">
-      <div className="panel-topbar-row flex min-h-[5.75rem] items-center gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="panel-topbar relative z-sticky pt-safe-top lg:sticky lg:top-0">
+      <div className="panel-topbar-row flex min-h-[4.5rem] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <div className="panel-title flex min-w-0 items-center gap-3 lg:hidden">
           <Logo size="sm" markOnly variant="panel" />
           <span className="hidden max-w-[8rem] truncate text-sm font-extrabold text-ink min-[480px]:inline sm:max-w-none">
@@ -74,10 +74,10 @@ export default function Navbar({ title, action, compact = false, appearanceActio
           data-mobile-open={compact ? mobileSearch : undefined}
           onBlur={compact ? (event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) } : undefined}
           onKeyDown={(event) => { if (mobileSearch && event.key === 'Escape') closeMobileSearch() }}>
-          <label className="panel-search flex items-center gap-3 rounded-[1.35rem] px-3 py-2.5">
+          <label className="panel-search flex items-center gap-3 rounded-input px-3 py-2.5">
             <SoftIcon icon={Search} tone="mint" size="md" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#39715f]">DrKoç'ta ara</span>
+              <span className="sr-only">DrKoç'ta ara</span>
               <input
                 ref={inputRef}
                 value={query}
@@ -85,7 +85,7 @@ export default function Navbar({ title, action, compact = false, appearanceActio
                 onFocus={() => setFocused(true)}
                 onBlur={compact ? undefined : () => window.setTimeout(() => setFocused(false), 120)}
                 className="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-ink outline-none placeholder:text-ink/38"
-                placeholder="Ders, araç veya işlem…"
+                placeholder="Panelde ara"
                 aria-label="Panelde ara"
               />
             </span>

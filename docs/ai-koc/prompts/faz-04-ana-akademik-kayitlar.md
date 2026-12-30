@@ -213,7 +213,7 @@ Bunlara ek olarak, M03–M07, M11–M12, M31, M33 ve M36 tablolarına insert, up
 
 Alt klasörde başka bir AGENTS.md varsa tamamen oku.
 
-Bu faz kullanıcı arayüzü değişiklikleri içerir. UI koduna başlamadan .codex/skills/drkoc-ui-designer/SKILL.md dosyasını tamamen oku ve uygula. Beceri kapsamı veri sözleşmesini veya güvenlik sınırını genişletmez.
+Bu faz kullanıcı arayüzü değişiklikleri içerir. Arayüz çalışmaları veri sözleşmesini veya güvenlik sınırını genişletmez.
 
 ## Ön koşul doğrulaması
 

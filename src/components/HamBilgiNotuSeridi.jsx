@@ -1,4 +1,4 @@
-import { Download, FileText, Printer } from 'lucide-react'
+import { Download, FileText, Printer } from './ui/ArtIcon.js'
 import { Badge } from './ui'
 
 /**

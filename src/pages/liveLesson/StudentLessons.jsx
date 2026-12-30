@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarX2, GraduationCap, Video } from 'lucide-react'
+import { CalendarX2, GraduationCap, Video } from '../../components/ui/ArtIcon.js'
 import { Alert, AppShell, Card, CardBody, EmptyState, PageSection, Tabs } from '../../components/ui'
 import LessonRow from '../../components/liveLesson/LessonRow'
 import NextLessonPanel from '../../components/liveLesson/NextLessonPanel'
@@ -60,7 +60,6 @@ export default function StudentLessons({ archiveOnly = false }) {
   return (
     <AppShell
       title={archiveOnly ? 'Ders Geçmişim' : 'Canlı Derslerim'}
-      subtitle={archiveOnly ? 'Önceden kaydedilmiş özel derslerin' : 'Öğretmeninle birebir dersler'}
       loading={loading}
       loadingLabel="Dersler yükleniyor…"
     >
@@ -89,11 +88,6 @@ export default function StudentLessons({ archiveOnly = false }) {
             <EmptyState
               icon={!archiveOnly && tab === 'upcoming' ? Video : CalendarX2}
               title={!archiveOnly && tab === 'upcoming' ? 'Yaklaşan dersin yok' : 'Geçmiş ders yok'}
-              description={
-                !archiveOnly && tab === 'upcoming'
-                  ? 'Öğretmenin ders planladığında burada görürsün ve tek dokunuşla katılırsın.'
-                  : 'Tamamlanan derslerin ve özetleri burada birikir.'
-              }
             />
           ) : (
             grouped.map((group) => (

@@ -26,10 +26,7 @@
 import { NARRATION_AUDIO_BASE, NARRATION_MANIFEST } from '../content/lessons/narrationManifest.js'
 
 /** Sesli anlatımın açık olduğu dersler. Yeni ders buraya eklenerek açılır. */
-export const NARRATION_PILOT_SLUGS = Object.freeze([
-  'canlilar-ve-cevre',
-  'hucresel-solunum-mitokondri',
-])
+export const NARRATION_PILOT_SLUGS = Object.freeze([])
 
 export function isNarrationEnabled(lessonSlug) {
   return NARRATION_PILOT_SLUGS.includes(lessonSlug)

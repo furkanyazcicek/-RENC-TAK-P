@@ -1,6 +1,6 @@
 import { moduleApiEnabled } from '../../lib/productScope'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Save, Sparkles, Trash2 } from '../ui/ArtIcon.js'
 import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../context/AuthContext'
 import { regenerateLessonSection } from '../../lib/lessonAI'
@@ -339,7 +339,7 @@ export default function LessonEditor({ topicId, lesson, onSaved, onCancel }) {
               {open && (
                 <div className="border-t border-line p-3">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label="Bölümün rolü" hint="Öğretme akışındaki yeri.">
+                    <Field label="Bölümün rolü">
                       {({ id }) => (
                         <Select id={id} value={section.kind} onChange={(event) => updateSection(sectionIndex, { kind: event.target.value })} className="py-2 text-sm">
                           {SECTION_KINDS.map((kind) => (

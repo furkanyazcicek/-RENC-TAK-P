@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { AlertCircle, RotateCcw } from 'lucide-react'
+import { AlertCircle, RotateCcw } from '../components/ui/ArtIcon.js'
 import { AppShell, Button, EmptyState } from '../components/ui'
 import LibraryReturnButton from '../components/library/LibraryReturnButton'
 import QuestionCard from '../components/tests/QuestionCard'
@@ -399,7 +399,6 @@ export default function TopicTestSolve() {
   return (
     <AppShell
       title={test.title}
-      subtitle={test.description}
       headerAction={<LibraryReturnButton kind="questions" onClick={() => navigate(returnTo)} />}
     >
       <main className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
@@ -407,7 +406,6 @@ export default function TopicTestSolve() {
           <div>
             <p className="mb-1 text-sm text-muted">{test.subject ?? 'Soru Kütüphanesi'} · {test.topic ?? topicSlug}</p>
             <h1 className="m-0 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{test.title}</h1>
-            {test.description && <p className="mt-1 text-muted">{test.description}</p>}
           </div>
           <div className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2">
             <span className="text-sm text-muted">Çözülen: <strong className="text-foreground">{answeredCount}</strong> / {totalCount}</span>

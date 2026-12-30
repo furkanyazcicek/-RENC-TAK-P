@@ -14,17 +14,16 @@ const ICON_TONES = {
 /**
  * Panel — panellerdeki her grafik/tablo bloğunun ortak çerçevesi.
  *
- * Başlık, açıklama, sağ üstteki kontrol ve alttaki dipnot tek bir düzende
+ * Başlık, sağ üstteki kontrol ve alttaki dipnot tek bir düzende
  * toplanır; böylece on beş ayrı bölüm birbirinin aynı hizada durur.
  *
- *   <Panel title="Net Gelişimi" description="Son 7 deneme"
+ *   <Panel title="Net Gelişimi"
  *          icon={TrendingUp} action={<Tabs … />} footnote="Net = D − Y/4">
  *     <Chart />
  *   </Panel>
  */
 export default function Panel({
   title,
-  description,
   icon: Icon,
   /* `iconTone` bir hex renk kabul eder (grafik paletinden gelen seri rengi
      gibi). Verilmezse marka moru kullanılır — ikon rozeti o rengin %10
@@ -45,17 +44,12 @@ export default function Panel({
       data-tone={tone}
     >
       {(title || action) && (
-        <header className="panel-sheet-header relative flex items-start justify-between gap-3 px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
-          <div className="flex min-w-0 items-start gap-3">
-            {Icon && <SoftIcon icon={Icon} tone={tone} size="md" className="mt-0.5" />}
-            <div className="min-w-0">
-              {title && <h3 className="font-display text-[1.05rem] font-extrabold leading-snug tracking-[-0.02em] text-ink">{title}</h3>}
-              {description && (
-                <p className="mt-0.5 text-xs leading-relaxed text-ink/68">{description}</p>
-              )}
-            </div>
+        <header className="panel-sheet-header relative flex flex-wrap items-center justify-between gap-3 px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
+          <div className="flex min-w-0 items-center gap-3">
+            {Icon && <SoftIcon icon={Icon} tone={tone} size="md" />}
+            {title && <h3 className="min-w-0 font-display text-[1.05rem] font-semibold leading-snug tracking-[-0.02em] text-ink">{title}</h3>}
           </div>
-          {action && <div className="shrink-0">{action}</div>}
+          {action && <div className="max-w-full shrink-0">{action}</div>}
         </header>
       )}
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FileText } from 'lucide-react'
+import { FileText } from './ui/ArtIcon.js'
 import { cn } from '../lib/cn'
 import { renderPdfThumbnail } from '../lib/pdf'
 

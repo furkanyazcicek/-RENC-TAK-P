@@ -288,24 +288,18 @@ section('K08 — M01–M38 kayıt defteri ve rota kapsamı eksiksiz', () => {
   const audit = validateSourceRegistry()
   check(audit.ok, JSON.stringify(audit.errors))
   equal(audit.counts.sources, 38)
-  equal(audit.counts.appRoutes, 69)
-  equal(audit.counts.languageRoutes, 60)
+  equal(audit.counts.appRoutes, 54)
+  equal(audit.counts.languageRoutes, 0)
   equal(SOURCE_REGISTRY.map((entry) => entry.matrix_id), Array.from({ length: 38 }, (_, i) => `M${String(i + 1).padStart(2, '0')}`))
   SOURCE_REGISTRY.forEach((entry) => check(SOURCE_CLASSIFICATIONS.includes(entry.classification)))
 
   const appText = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
   const actualRoutes = [...appText.matchAll(/\bpath\s*=\s*["']([^"']+)["']/g)].map((match) => match[1])
   const registeredRoutes = APP_ROUTE_SOURCE_MAP.map((entry) => entry.route)
-  equal(new Set(actualRoutes).size, 69)
+  equal(new Set(actualRoutes).size, 54)
   equal([...new Set(actualRoutes)].sort(), [...registeredRoutes].sort())
 
-  const languageFiles = ['Ingilizce', 'Almanca', 'Fransizca', 'Ispanyolca']
-  languageFiles.forEach((file) => {
-    const text = readFileSync(new URL(`../src/pages/${file}.jsx`, import.meta.url), 'utf8')
-    const paths = [...text.matchAll(/<Route\s+path\s*=\s*["']([^"']+)["']/g)].map((match) => match[1])
-    if (/<Route\s+index\b/.test(text)) paths.unshift('')
-    equal(paths.sort(), [...LANGUAGE_INNER_ROUTE_TEMPLATES].sort(), `${file} iç rota sicili değişti.`)
-  })
+  equal(LANGUAGE_INNER_ROUTE_TEMPLATES.length, 0)
 
   SOURCE_REGISTRY.filter((entry) => entry.adapter).forEach((entry) => {
     check(typeof SOURCE_ADAPTERS[entry.adapter] === 'function', `${entry.matrix_id} adaptörü eksik.`)

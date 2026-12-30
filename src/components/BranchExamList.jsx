@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FlaskConical, Trash2 } from 'lucide-react'
+import { FlaskConical, Trash2 } from './ui/ArtIcon.js'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { formatBranchExamResult, resolveBranchExamNet } from '../lib/examHelpers'
@@ -27,7 +27,6 @@ export default function BranchExamList({ exams, onChanged, readOnly = false, emp
       <EmptyState
         icon={FlaskConical}
         title="Henüz branş denemesi yok"
-        description="Tek bir dersten çözdüğün denemeleri buraya eklediğinde, o dersteki gelişimini ayrı ayrı takip edebilirsin."
         action={emptyAction}
         compact
       />

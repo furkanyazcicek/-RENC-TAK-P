@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, Users } from 'lucide-react'
+import { ChevronRight, Users } from './ui/ArtIcon.js'
 import { formatDuration } from '../lib/topicHelpers'
 import { Avatar, Badge, Card, EmptyState, Table, TBody, TD, TH, THead, TR } from './ui'
 
@@ -25,7 +25,6 @@ export default function StudentList({ students }) {
       <EmptyState
         icon={Users}
         title="Kayıtlı öğrenci bulunamadı"
-        description="Öğrencilerin kayıt olduğunda listeleri burada otomatik olarak görünecek."
         compact
       />
     )

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save, Upload } from 'lucide-react'
+import { Save, Upload } from './ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { Alert, Button, Field, Input, Textarea } from './ui'
@@ -125,7 +125,7 @@ export default function LibraryNoteForm({
         )}
       </Field>
 
-      <Field label="Yazılı Not" hint="İsteğe bağlı — kısa özet, formül, uyarı">
+      <Field label="Yazılı Not">
         {({ id }) => (
           <Textarea
             id={id}

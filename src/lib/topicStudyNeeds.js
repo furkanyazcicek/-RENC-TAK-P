@@ -9,7 +9,7 @@ export const TOPIC_STUDY_MIN_QUESTIONS = 10
 export const TOPIC_STUDY_BANDS = { priority: 50, review: 75 }
 const genericTopics = new Set(['genel', 'karma', 'branş denemesi', 'belirtilmemiş'])
 
-function topicIdentity(label) {
+export function topicIdentity(label) {
   const { subject, topic } = splitSubjectTopic(label)
   const name = topic.toLocaleLowerCase('tr-TR')
   if (subject.toLocaleLowerCase('tr-TR') === name || genericTopics.has(name)) return null

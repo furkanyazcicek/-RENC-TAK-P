@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, Send, Users } from 'lucide-react'
+import { ClipboardList, Send, Users } from './ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { EXAM_LABELS, gradeLabel } from '../lib/examProfile'
@@ -162,9 +162,6 @@ export default function ExamSurveyDialog({ students = [], className }) {
           onChange={(e) => setMessage(e.target.value)}
           aria-label="Anket mesajı"
         />
-        <p className="mt-1.5 text-xs text-ink/55">
-          Mesajı göndermeden önce dilediğin gibi düzenleyebilirsin.
-        </p>
 
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={() => setOpen(false)} disabled={sending}>

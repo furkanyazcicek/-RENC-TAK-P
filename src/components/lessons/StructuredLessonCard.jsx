@@ -1,4 +1,4 @@
-import { BookOpen, Clock3, Layers, Sparkles } from 'lucide-react'
+import { BookOpen, Clock3, Layers, Sparkles } from '../ui/ArtIcon.js'
 import { Link, useLocation } from 'react-router-dom'
 import { normalizeLessonDocument } from '../../lib/lesson/schema'
 import { Badge } from '../ui'

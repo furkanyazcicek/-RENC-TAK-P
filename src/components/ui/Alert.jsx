@@ -1,4 +1,4 @@
-import { CheckCircle2, AlertTriangle, XCircle, Info, Sparkles } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, XCircle, Info, Sparkles } from './ArtIcon.js'
 import { cn } from '../../lib/cn'
 
 /**

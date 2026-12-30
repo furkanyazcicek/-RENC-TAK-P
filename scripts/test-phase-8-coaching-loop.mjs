@@ -298,7 +298,7 @@ async function main() {
     })
     await scenario('dil becerisi ve platform dışı çalışma', async () => {
       const language = resolveCoachingTarget({ ...baseRecommendation(), recommendation_type: 'language_skill', subject_label: 'İngilizce' }, [])
-      equal(language.path.startsWith('/ingilizce/tekrar'), true, 'dil tekrarı doğru yüzeye gider')
+      equal(language.status, 'unavailable', 'kaldırılan dil modülüne yönlendirme yapılmaz')
       const external = resolveCoachingTarget({ ...baseRecommendation(), recommendation_type: 'external_study' }, [])
       equal(external.path, '/gunluk-takip?yeni=1', 'dış çalışma beyan yüzeyine gider')
     })

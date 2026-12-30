@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, BookOpen, TrendingUp } from 'lucide-react'
+import { ChevronDown, BookOpen, TrendingUp } from './ui/ArtIcon.js'
 import { EmptyState } from './ui'
 
 /**
@@ -47,7 +47,6 @@ export default function TopicHierarchyAccordion({ hierarchy }) {
       <EmptyState
         icon={TrendingUp}
         title="Henüz veri yok"
-        description="Konulara göre başarını görmek için aşağıdan bir günlük çalışma kaydı ekle."
         compact
       />
     )

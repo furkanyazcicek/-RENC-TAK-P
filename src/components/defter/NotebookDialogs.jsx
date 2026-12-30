@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Button, Field, Input, Modal, Select } from '../ui'
 import { canMoveFolder, cleanName, flattenTree, folderTree, FOLDER_COLORS, MAX_DEPTH } from '../../lib/defter/folders'
@@ -15,6 +15,29 @@ export function ActionMenu({ label, icon: Icon, text, items, align = 'end', clas
   const [open, setOpen] = useState(false)
   const root = useRef(null), button = useRef(null)
   const id = useId()
+  // İlk sütundaki menüyü ekranın, sayfa menüsünü ise çekmecenin içinde tut.
+  useLayoutEffect(() => {
+    if (!open) return
+    const menu = root.current.querySelector('[role="menu"]')
+    const panel = root.current.closest('.overflow-y-auto, [role="dialog"]')
+    const position = () => {
+      const bounds = panel?.getBoundingClientRect()
+      const trigger = button.current.getBoundingClientRect()
+      const left = (bounds?.left ?? 0) + 10
+      const right = (bounds?.right ?? document.documentElement.clientWidth) - 10
+      const x = align === 'end' ? trigger.right - menu.offsetWidth : trigger.left
+      const shift = Math.max(left, Math.min(x, right - menu.offsetWidth)) - x
+      menu.style.setProperty('--menu-x', shift + 'px')
+      const below = (bounds?.bottom ?? window.innerHeight) - trigger.bottom - 16
+      const above = trigger.top - (bounds?.top ?? 0) - 16
+      const flip = below < menu.scrollHeight && above > below
+      menu.classList.toggle('defter-menu-above', flip)
+      menu.style.maxHeight = Math.max(88, flip ? above : below) + 'px'
+    }
+    position()
+    window.addEventListener('resize', position)
+    return () => window.removeEventListener('resize', position)
+  }, [align, open])
   useEffect(() => {
     if (!open) return
     const down = e => { if (!root.current?.contains(e.target)) setOpen(false) }
@@ -27,9 +50,9 @@ export function ActionMenu({ label, icon: Icon, text, items, align = 'end', clas
       list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus()
     }
     document.addEventListener('pointerdown', down, true)
-    document.addEventListener('keydown', key)
+    document.addEventListener('keydown', key, true)
     const frame = requestAnimationFrame(() => root.current?.querySelector('[role="menuitem"]:not(:disabled)')?.focus())
-    return () => { cancelAnimationFrame(frame); document.removeEventListener('pointerdown', down, true); document.removeEventListener('keydown', key) }
+    return () => { cancelAnimationFrame(frame); document.removeEventListener('pointerdown', down, true); document.removeEventListener('keydown', key, true) }
   }, [open])
   return <div ref={root} className={`defter-menu ${className}`} data-flow-control>
     <button ref={button} type="button" className={buttonClassName || 'defter-icon-btn'} aria-label={text ? undefined : label} title={label}
@@ -41,7 +64,7 @@ export function ActionMenu({ label, icon: Icon, text, items, align = 'end', clas
         ? <div key={i} role="separator" className="defter-menu-divider"/>
         : <button key={i} type="button" role="menuitem" disabled={item.disabled} className={item.danger ? 'is-danger' : ''}
           onClick={() => { setOpen(false); item.onSelect() }}>
-          {item.icon && <item.icon size={17} aria-hidden="true"/>}<span>{item.label}</span>{item.hint && <small>{item.hint}</small>}
+          {item.icon && <item.icon size={17} aria-hidden="true"/>}<span>{item.label}</span>
         </button>)}
     </div>}
   </div>
@@ -62,7 +85,7 @@ export function FolderDialog({ open, onClose, folders, initial, onSave }) {
     if (!clean) { setError('Klasöre bir ad ver.'); return }
     onSave({ name: clean, color, parentId: parentId || null })
   }
-  return <Modal open={open} onClose={onClose} title={editing ? 'Klasörü düzenle' : 'Yeni klasör'} description="Notlarını ders, öğrenci ya da dönem gibi gruplara ayır.">
+  return <Modal open={open} onClose={onClose} title={editing ? 'Klasörü düzenle' : 'Yeni klasör'}>
     <form onSubmit={submit} className="space-y-5">
       <Field label="Klasör adı">
         <Input aria-label="Klasör adı" value={name} maxLength={60} onChange={e => { setName(e.target.value); setError('') }} placeholder="Örneğin: 8. Sınıf Matematik" autoFocus/>
@@ -90,16 +113,16 @@ export function MoveDialog({ open, onClose, folders, currentId, onMove, title = 
   const [target, setTarget] = useState('')
   useEffect(() => { if (open) setTarget(currentId ?? '') }, [open])
   const nodes = flattenTree(folderTree(folders))
-  return <Modal open={open} onClose={onClose} title={title} description="Notu bir klasöre koy ya da dosyalanmamış bırak.">
+  return <Modal open={open} onClose={onClose} title={title}>
     <div className="defter-move-list" role="radiogroup" aria-label="Hedef klasör">
       <button type="button" role="radio" aria-checked={target === ''} onClick={() => setTarget('')}>
-        <span className="defter-dot defter-dot-empty" aria-hidden="true"/><span>Dosyalanmamış</span>{target === '' && <Check size={16} aria-hidden="true"/>}
+        <span className="defter-dot defter-dot-empty" aria-hidden="true"/><span>Klasörsüz</span>{target === '' && <Check size={16} aria-hidden="true"/>}
       </button>
       {nodes.map(n => <button type="button" key={n.folder.id} role="radio" aria-checked={target === n.folder.id} style={{ '--depth': n.depth }} onClick={() => setTarget(n.folder.id)}>
         <FolderDot color={n.folder.color}/><span>{n.folder.name}</span>{target === n.folder.id && <Check size={16} aria-hidden="true"/>}
       </button>)}
     </div>
-    {!nodes.length && <p className="defter-help">Henüz klasörün yok. Kütüphanede “Klasörler” yanındaki + ile oluşturabilirsin.</p>}
+    {!nodes.length && <p className="defter-help">Henüz klasörün yok.</p>}
     <Button className="mt-5" fullWidth icon={Check} onClick={() => onMove(target || null)}>Buraya taşı</Button>
   </Modal>
 }

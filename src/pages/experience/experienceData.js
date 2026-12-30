@@ -1,8 +1,3 @@
-import turkceSozcukteAnlamTests from '../../content/tests/turkce/sozcukte-anlam.js'
-import turkceCumledeAnlamTests from '../../content/tests/turkce/cumlede-anlam.js'
-import kimyaBilimiTests from '../../content/tests/kimya/kimya-bilimi.js'
-import atomVePeriyodikSistemTests from '../../content/tests/kimya/atom-ve-periyodik-sistem.js'
-
 export const EXPERIENCE_PROFILE = Object.freeze({
   fullName: 'Deniz Kaya',
   initials: 'DK',
@@ -114,60 +109,3 @@ export const EXPERIENCE_ACTIVITY = Object.freeze(activityMinutes.map((minutes, i
     solved: minutes ? Math.round(minutes * 0.72) : 0,
   }
 }))
-
-const rawContent = [
-  {
-    id: 'turkce-sozcukte-anlam', subject: 'Türkçe', subjectCode: 'TYT Türkçe', topic: 'Sözcükte Anlam',
-    lessonSlug: 'turkce-sozcukte-anlam', lessonTitle: 'Sözcükte Anlam: Anlamı Bağlamdan Kurmak',
-    lessonMinutes: 44, test: turkceSozcukteAnlamTests[0], tone: 'peach',
-  },
-  {
-    id: 'turkce-cumlede-anlam', subject: 'Türkçe', subjectCode: 'TYT Türkçe', topic: 'Cümlede Anlam',
-    lessonSlug: 'turkce-cumlede-anlam', lessonTitle: 'Cümlede Anlam: Yargı, Tutum ve İlişki',
-    lessonMinutes: 48, test: turkceCumledeAnlamTests[0], tone: 'peach',
-  },
-  {
-    id: 'kimya-bilimi', subject: 'Kimya', subjectCode: 'TYT Kimya', topic: 'Kimya Bilimi',
-    lessonSlug: 'kimya-bilimi', lessonTitle: 'Kimya Bilimi: Maddeden Kanıta',
-    lessonMinutes: 58, test: kimyaBilimiTests[0], tone: 'aqua',
-  },
-  {
-    id: 'atom-ve-periyodik-sistem', subject: 'Kimya', subjectCode: 'TYT Kimya', topic: 'Atom ve Periyodik Sistem',
-    lessonSlug: 'atom-ve-periyodik-sistem', lessonTitle: 'Atom ve Periyodik Sistem: Kimlikten Düzene',
-    lessonMinutes: 72, test: atomVePeriyodikSistemTests[0], tone: 'aqua',
-  },
-]
-
-export const EXPERIENCE_CONTENT = Object.freeze(rawContent.map((item) => Object.freeze({
-  ...item,
-  test: Object.freeze(item.test),
-  questionCount: item.test?.questions?.length ?? 0,
-})))
-
-export function experienceContentById(id) {
-  return EXPERIENCE_CONTENT.find((item) => item.id === id) ?? null
-}
-
-export async function loadExperienceLesson(id) {
-  const item = experienceContentById(id)
-  if (!item) return null
-
-  if (item.subject === 'Türkçe') {
-    const { TURKISH_LESSONS } = await import('../../content/lessons/turkce/catalog.js')
-    return TURKISH_LESSONS.find((lesson) => lesson.slug === item.lessonSlug) ?? null
-  }
-
-  const lessonModule = item.id === 'kimya-bilimi'
-    ? await import('../../content/lessons/kimya/kimya-bilimi.js')
-    : await import('../../content/lessons/kimya/atom-ve-periyodik-sistem.js')
-  return lessonModule.default ?? null
-}
-
-export function normalizeExperienceQuestion(question) {
-  return {
-    ...question,
-    questionText: question.questionText ?? question.question ?? '',
-    correctOptionId: question.correctOptionId ?? question.correctAnswer ?? '',
-    explanation: question.explanation ?? question.solution ?? '',
-  }
-}

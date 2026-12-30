@@ -1,0 +1,8 @@
+Dr. Koç — Yerel önizleme
+
+1. ZIP dosyasını yeni bir klasöre çıkarın.
+2. Node.js 24 LTS (24.12 veya daha yeni bir 24.x sürümü) ile DRKOC klasöründe terminali açın.
+3. Sırayla npm ci ve npm run dev komutlarını çalıştırın.
+4. Terminalde görünen adresi tarayıcıda açın. Telefon görünümü için adresin sonuna /mobil.html ekleyin.
+
+Örnek ekranlar, giriş işlemleri ve mevcut Supabase bağlantısı hakkında bilgi TASARIM.md dosyasındadır.

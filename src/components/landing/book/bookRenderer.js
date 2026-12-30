@@ -109,17 +109,6 @@ function leaf(ctx) {
   multiline(ctx, 'Işık enerjisi, organik moleküllerin\nkimyasal bağlarında depolanır.', 86, 1011, 24, MUTED)
 }
 
-function solution(ctx) {
-  text(ctx, 'Birlikte çözelim', 86, 470, 26, INK, SANS, 500)
-  text(ctx, '2x + 5 = 17', 86, 551, 54, INK, SERIF)
-  text(ctx, 'denkleminde x kaçtır?', 86, 599, 24, MUTED)
-  ;[['01', 'Verileni ayır', '2x = 17 − 5'], ['02', 'Her iki tarafı 2’ye böl', 'x = 12 / 2 = 6'], ['03', 'Sonucu kontrol et', '2 · 6 + 5 = 17  ✓']].forEach(([n, title, answer], i) => {
-    const y = 694 + i * 120; line(ctx, 86, y - 32, 764, y - 32)
-    text(ctx, n, 86, y + 3, 20, PURPLE); text(ctx, title, 151, y, 23, MUTED)
-    text(ctx, answer, 151, y + 46, 34, i === 2 ? TEAL : INK, SERIF)
-  })
-}
-
 function plan(ctx) {
   text(ctx, 'Bugün için bir başlangıç', 86, 470, 26, INK, SANS, 500)
   text(ctx, 'ÖRNEK ÇALIŞMA KAYITLARI', 86, 517, 17, MUTED)
@@ -174,7 +163,7 @@ function chapterTexture(chapter, index) {
   text(ctx, chapter.ad, 86, 220, 43, INK, SERIF)
   multiline(ctx, chapter.baslik, 86, 285, 37, INK, SERIF, 1.2)
   multiline(ctx, chapter.aciklama, 86, 387, 22, MUTED)
-  ;[plan, studyLog, analysis, solution, notebook][index](ctx)
+  ;[plan, studyLog, analysis, analysis, notebook][index](ctx)
   line(ctx, 86, 1094, 764, 1094)
   text(ctx, chapter.alt, 86, 1128, index === 4 ? 13 : 15, MUTED)
   text(ctx, `0${index + 1}`, 729, 1128, 17, INK)

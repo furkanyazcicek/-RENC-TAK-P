@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Loader2, Radio } from 'lucide-react'
+import { Loader2, Radio } from '../ui/ArtIcon.js'
 import { Alert, Button, Field, Input, Modal, Select, useToast } from '../ui'
 import { createInstantLesson, fetchMyStudents } from '../../lib/liveLesson/api'
 
@@ -135,7 +135,6 @@ export default function InstantLessonDialog({ open, onClose, teacherId, onCreate
           <Field
             label="Öğrenci"
             required
-            hint={studentId ? undefined : 'Dersi başlatmak için listeden bir öğrenci seç.'}
           >
             {({ id }) => (
               <Select id={id} value={studentId} onChange={(e) => setStudentId(e.target.value)}>
@@ -149,7 +148,7 @@ export default function InstantLessonDialog({ open, onClose, teacherId, onCreate
             )}
           </Field>
 
-          <Field label="Ders başlığı" hint="Boş bırakırsan 'Hızlı ders' yazar.">
+          <Field label="Ders başlığı">
             {({ id, describedBy }) => (
               <Input
                 id={id}
@@ -162,7 +161,7 @@ export default function InstantLessonDialog({ open, onClose, teacherId, onCreate
             )}
           </Field>
 
-          <Field label="Süre" hint="Ders uzarsa sorun olmaz; bu yalnızca takvimdeki karşılığı.">
+          <Field label="Süre">
             {({ id, describedBy }) => (
               <Select
                 id={id}

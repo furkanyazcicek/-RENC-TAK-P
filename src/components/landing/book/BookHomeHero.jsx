@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Mouse } from 'lucide-react'
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, Mouse } from '../../ui/ArtIcon.js'
 import { Link } from 'react-router-dom'
 import ANASAYFA_ICERIGI from '../../../content/anasayfa'
 import { chapterAt, chapterProgress, clamp } from './bookModel'
@@ -129,10 +129,9 @@ export default function BookHomeHero() {
         <div className="book-home__bottom">
           {active < 0 ? (
             <div className="book-home__invitation">
-              <p>{copy.aciklama}</p>
               <div>
                 <Link to="/register" className="book-home__try focus-ring">
-                  <span><strong>{copy.demo}</strong><small>{copy.demoYardim}</small></span>
+                  <span><strong>{copy.demo}</strong></span>
                   <ArrowRight aria-hidden="true" />
                 </Link>
                 {!reduced && !fallback && <button type="button" className="book-home__open focus-ring" onClick={() => goToChapter(0)}>{copy.ac}<ArrowDown aria-hidden="true" /></button>}
@@ -166,7 +165,6 @@ export function BookExperience({ children }) {
         <header className="book-experience__intro">
           <span>SON SAYFA, YENİ BİR BAŞLANGIÇ.</span>
           <h2 id="kitap-deneyim-baslik" tabIndex={-1}>{copy.sonBaslik}</h2>
-          <p>{copy.sonAciklama}</p>
         </header>
         {children}
         <div className="book-experience__footer"><span>Keşfetmek için hesap gerekmez. Bu tanıtım verilerini kaydetmez.</span><Link to="/register" className="editorial-primary-cta focus-ring">Öğrenmeye başla<ArrowRight aria-hidden="true" /></Link></div>

@@ -102,15 +102,11 @@ export default function ExamProfileFields({
         )}
       </Field>
 
-      <Field
-        label="Bu yıl sınava giriyor musun?"
-        hint="Ara sınıftaysan geri sayım yine çalışır, sadece hedef yılın ileri alınır."
-        required
-      >
+      <Field label="Bu yıl sınava giriyor musun?" required>
         <div className="mt-1 grid grid-cols-2 gap-2">
           {[
-            { value: true, label: 'Sınav senesindeyim', hint: 'Bu yıl gireceğim' },
-            { value: false, label: 'Ara sınıftayım', hint: 'Sonraki yıllarda' },
+            { value: true, label: 'Sınav senesindeyim' },
+            { value: false, label: 'Ara sınıftayım' },
           ].map((opt) => {
             const active = v.is_exam_year === opt.value
             return (
@@ -120,7 +116,7 @@ export default function ExamProfileFields({
                 onClick={() => handleExamYearMode(opt.value)}
                 aria-pressed={active}
                 className={cn(
-                  'focus-ring rounded-card border px-3 py-2.5 text-left transition-all duration-200 ease-smooth',
+                  'focus-ring min-h-11 rounded-card border px-3 py-2.5 text-left transition-all duration-200 ease-smooth',
                   active
                     ? 'border-brand-300 bg-aurora-soft shadow-[inset_0_0_0_1px_rgb(var(--c-brand-500)/0.15)]'
                     : 'border-line bg-surface hover:border-brand-200 hover:bg-brand-50/40'
@@ -134,7 +130,6 @@ export default function ExamProfileFields({
                 >
                   {opt.label}
                 </span>
-                <span className="mt-0.5 block text-xs text-ink/60">{opt.hint}</span>
               </button>
             )
           })}
@@ -151,7 +146,7 @@ export default function ExamProfileFields({
             <option value="">— Sınav seç —</option>
             {TARGET_EXAMS.map((t) => (
               <option key={t.value} value={t.value}>
-                {t.hint ? `${t.label} — ${t.hint}` : t.label}
+                {t.label}
               </option>
             ))}
           </Select>
@@ -167,7 +162,7 @@ export default function ExamProfileFields({
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric',
-                })}. Kesin tarih açıklandığında güncelleyebilirsin.`
+                })}`
               : undefined
           }
           required
@@ -190,10 +185,7 @@ export default function ExamProfileFields({
       )}
 
       {showExamDate && !noExam && v.target_exam && (
-        <Field
-          label="Kesin sınav tarihi (opsiyonel)"
-          hint="ÖSYM tarihi açıkladıysa buraya yaz — geri sayım tahmin yerine bu tarihi kullanır."
-        >
+        <Field label="Kesin sınav tarihi (opsiyonel)">
           {({ id }) => (
             <Input
               id={id}

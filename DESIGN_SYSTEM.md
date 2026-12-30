@@ -5,13 +5,15 @@ uygulamaya dönük görsel standardıdır. Arayüzün **neden** böyle göründ�
 hangi değerin nereden çağrılacağını ve ortak dilin derslere göre nasıl
 uyarlanacağını anlatır.
 
-Ürün yönü:
-**Premium eğitim ortamı × sakin kesinlik × öğrenme nesnesi merkezli etkileşim**
-
-Aurora gradyanı mevcut marka mirasıdır; kimliğin tamamı değildir. Ana üründe
-ölçülü vurgu olarak kullanılır. Atlaslarda konuya özgü semantik renk ve sahne
-dili kullanılabilir. Ürün ailesi; tipografi, boşluk ritmi, kontrol kalitesi,
-durum davranışı, erişilebilirlik ve görsel ölçülülük üzerinden birleşir.
+Ana sayfanın üstünde arama ve soru sorma, solda dersler, ortada soru akışı,
+sağda çözüm sıralaması yer alır. Telefonlarda dersler yatay kaydırılır.
+Göl manzarası giriş ve çalışma ekranlarına aittir. Ana renkler lacivert ve
+canlı mavidir. Çözüm adımları öğrenci istediğinde açılır.
+Gezinme yüzeylerinde cam efekti kullanılabilir. Okuma alanlarında zemin
+opaktır. Hareketi azaltma tercihi su damlası efektini kapatır.
+Güncel renkler için `src/index.css`, bileşenler için `src/styles/discover.css`
+ve `src/styles/workspace.css` esas alınır. Aşağıdaki kitap ve kâğıt
+örnekleri eski bileşenlere aittir. Atlaslar derslere özgü rengini korur.
 
 DRKOÇ zeki, sofistike, modern, sakin, tutarlı ve yüksek etkileşimli
 hissetmelidir. Genel SaaS gösterge paneli, yönetim paneli, Bootstrap şablonu,
@@ -53,86 +55,57 @@ değerlerle değil, ortak kabuk veya aynı rol ölçeğiyle kurulmalıdır.
 ## 2) Renk
 
 Renkler `src/index.css` içinde **RGB kanal listesi** olarak tutulur
-(`--c-brand-500: 139 92 246;`). Bu biçim sayesinde Tailwind saydamlık
+(`--c-brand-500: 31 125 115;`). Bu biçim sayesinde Tailwind saydamlık
 varyantlarını üretebilir: `text-ink/60`, `bg-brand-500/10`.
 
 ### Semantik roller
 
 | Grup | Rol | Kullanım |
 |---|---|---|
-| `brand-50 … 950` | **mor / violet** | Birincil aksiyon, aktif durum, vurgu |
+| `brand-50 … 950` | **petrol yeşili** | Seçim, ilerleme, odak |
 | `info-*` | **mavi** | Bilgi |
 | `aqua-*` | **camgöbeği** | İlerleme, tamamlanma |
-| `accent-*` | **pembe** | Öne çıkarma, ödül, rozet |
+| `accent-*` | **pembe** | İkincil vurgu |
 | `success` / `warning` / `danger` | — | Yalnızca **durum** bildirimi |
 | `ink` | Metin | Hiyerarşi saydamlıkla kurulur: `text-ink` → `/70` → `/60` |
 | `paper` | Sayfa zemini | |
 | `surface`, `surface-muted`, `surface-sunken` | Kart / ikincil / gömük yüzeyler | |
 | `line`, `line-strong` | Kenarlıklar | |
-| `aurora-purple/violet/blue/cyan/pink` | Yalnızca **dekoratif** gradient/blob durakları | |
+| `--action-fill` / `--action-hover` | Ana düğme zemini | Normal ve üzerine gelinmiş durum |
 
 Eski `good` / `warn` / `bad` isimleri `success-500` / `warning-500` /
 `danger-500` takma adı olarak korunuyor, mevcut kodlar kırılmaz.
 
-**Metin rengi kuralı:** metin her zaman ink tonlarını giyer; renk, metnin
-yanındaki nokta/rozet/ikon tarafından taşınır. Böylece kontrast garanti olur.
-
-**Saydam renk kuralı:** dolu pastel zemin (`bg-brand-50`) yerine saydam
-renk + ince halka (`bg-brand-500/10 ring-1 ring-inset ring-brand-500/15`)
-tercih edilir. Saydam yüzey, altındaki Aurora zeminini geçirdiği için
-sayfayla bütünleşir ve koyu temada da kendiliğinden doğru davranır.
+Metinde mürekkep tonlarını kullan. Durumu renk, okunur bir ad ve gerektiğinde
+simgeyle anlat. Metin ve simge kontrastını her iki temada denetle.
 
 ### Koyu tema
-`.dark` seçicisi altında tüm `--c-*` değerleri yeniden tanımlıdır; hiçbir
-bileşen dosyasına dokunmak gerekmez. Devreye almak için `<html>` üzerine
-`dark` sınıfı eklemek yeterli. (Şu an arayüzde bir tema anahtarı yok —
-altyapı hazır, tetikleyici eklenmedi.)
+
+Öğrencinin tema düğmesi `.dark` sınıfını ve topluluk alanının `data-theme`
+değerini günceller. Önizleme kendi `data-theme` değerini kullanır. İletişim
+kutularında da zemin, metin, kenarlık ve odak renklerini kontrol et.
 
 ---
 
-## 3) Gradient — nerede kullanılır, nerede kullanılmaz
+## 3) Düğmeler ve rozetler
 
-Gradient bu sistemde bir **vurgu aracıdır**. Her yere konursa hiçbir yeri
-vurgulamaz. Yalnızca şu yerlerde görünür:
-
-- Hero başlığının vurgu kelimesi (`.text-aurora`)
-- Birincil CTA / `Button variant="primary"`
-- Aktif gezinme öğesi (yumuşak `bg-aurora-soft`)
-- İlerleme göstergeleri (`ProgressBar tone="aurora"`)
-- Kart üstündeki ince şerit (`.top-aurora-line`, `bg-aurora-line`)
-- Sayfa başına **en fazla bir** dolu gradient panel (`DashboardHero`,
-  landing kapanış CTA'sı)
-
-Kullanılmaz: gövde metni, form alanı, tablo satırı, ikincil düğme,
-rozetlerin çoğu.
-
-**Kontrast notu:** `--g-aurora` durakları (#7C3AED → #5B4BE6 → #2563EB)
-beyaz metinle en az 4.5:1 verecek şekilde seçildi. Parlak cyan yalnızca
-dekoratif katmanlarda (blob, glow) yer alır — üzerine asla metin konmaz.
+- Ana eylem dolu zemin üzerinde beyaz metin kullanır. İkincil düğme ince
+  kenarlıklı, yardımcı eylem yalındır. Üzerine gelince renk değişir.
+  Düğmenin boyutu ve metnin konumu sabit kalır.
+- Durum etiketleri kısa metin, hafif zemin ve gerektiğinde simge taşır.
+  Okunmamış mesaj sayacı dar menüde simgenin köşesinde, geniş menüde satırın sonundadır.
+- Katkı ve çalışma rozetleri ortak `AchievementMark` armasını kullanır.
+  Kazanılan rozetlerde onay, diğerlerinde kilit görünür. Kazanım koşulu
+  ve ilerleme metin olarak da okunur. Puan ve kazanım hesapları veri katmanında kalır.
 
 ---
 
-## 4) Aurora arka planı
+## 4) Zemin ve ışık
 
-`AuroraBackground` bileşeni sayfaların arkasındaki ışık atmosferini basar.
-
-```jsx
-<AuroraBackground />                 // tüm sayfa (fixed, çok hafif)
-<AuroraBackground variant="hero" />  // hero bölümü (absolute, belirgin)
-<AuroraBackground variant="panel" /> // tek bir kartın içi
-```
-
-Üç kural:
-
-1. Katman `z-0`, içerik `relative z-10`. Negatif z-index'e alınırsa üst
-   öğenin blok arka planı blob'ları örter (boyama sırası).
-2. Sarmalayıcıda `overflow-hidden` — blob'lar ekran dışına taşacak kadar
-   büyüktür, kırpılmazsa yatay kaydırma doğar.
-3. Yalnızca `transform` ve `opacity` animasyonu; blur statiktir. Mobilde
-   (`max-width: 640px`) animasyon tamamen kapalı, blur düşürülmüş.
-
-Süreler 28–40sn. "Arka planda bir ışık atmosferi var" hissi hedeflenir,
-"web sitesi neonla yanıyor" hissi değil.
+Formlar, öğrenci akışı ve paneller düz yüzeyler kullanır. Sayfa arkasına
+renkli ışık, cam kırılması veya hareketli dekor ekleme. Kitabın cildi ve
+lambanın ışığı gibi nesneyi anlaşılır kılan ayrıntılar kendi sahnesinde kalır.
+Giriş formu ilk açılışta görünür. Lambanın ipi ışığı değiştirir.
 
 ---
 
@@ -143,8 +116,7 @@ Süreler 28–40sn. "Arka planda bir ışık atmosferi var" hissi hedeflenir,
 - Sayısal veriler `tabular` sınıfıyla hizalanır (tablolar otomatik alır)
 - `text-2xs` (11px) → etiket/üst başlık; `text-xs` → yardımcı metin
 
-Gradient metin yalnızca hero başlıkları ve `StatCounter` rakamlarında
-kullanılır (`.text-aurora`). Okunabilirliği bozacak yerde kullanılmaz.
+Giriş ve kayıt başlıklarında kitap kapağıyla uyumlu tırnaklı yazı kullanılır.
 
 ---
 
@@ -152,17 +124,14 @@ kullanılır (`.text-aurora`). Okunabilirliği bozacak yerde kullanılmaz.
 
 | Token | Değer | Nerede |
 |---|---|---|
-| `rounded-btn` | 12px | Düğmeler |
-| `rounded-input` | 14px | Form alanları, küçük kutular |
-| `rounded-card` | 20px | Kartlar |
-| `rounded-panel` | 28px | Büyük paneller, modal, hero kutuları |
+| `rounded-btn` | 8px | Düğmeler |
+| `rounded-input` | 8px | Form alanları, küçük kutular |
+| `rounded-card` | 12px | Kartlar |
+| `rounded-panel` | 16px | Büyük paneller, modal, hero kutuları |
 
-Gölgeler katmanlı ve yumuşaktır (`shadow-card` → `shadow-card-hover` →
-`shadow-elevated` → `shadow-overlay`). Ağır gölge yok: kart havada uçmaz,
-yüzeyin üzerinde durur. `shadow-aurora` yalnızca birincil aksiyon ve
-gradient panellerde.
-
-Animasyon süreleri 150–300ms; yalnızca Aurora arka planı daha yavaştır.
+Kartta ince sınır ve hafif gölge kullanılır. Belirgin gölge geçici menüler
+ve iletişim kutuları içindir. Kontrol geçişleri kısa tutulur ve azaltılmış
+hareket tercihi gözetilir.
 
 ---
 
@@ -176,8 +145,8 @@ import { Button, Card, GlassCard, Field, Input, Badge, EmptyState } from '../com
 
 | Bileşen | Ne zaman |
 |---|---|
-| `AppShell` | **Standart ürün iç sayfaları.** Aurora zemin + sidebar + üst şerit + mobil alt gezinme + genişlik + yüklenme durumunu tek yerde çözer. Tam ekran/deneysel atlas kabuğu için zorunlu değildir |
-| `AuroraBackground` | Sayfa/hero/panel arka plan ışığı |
+| `AppShell` | **Standart ürün iç sayfaları.** Düz zemin + yan menü + üst şerit + mobil alt gezinme + genişlik + yüklenme durumunu tek yerde çözer. Tam ekran/deneysel atlas kabuğu için zorunlu değildir |
+| `AuroraBackground` | Eski ekranlar için saklıdır. Yeni sayfalara eklenmez |
 | `Sidebar` / `MobileNav` | Gezinme (lg+ sidebar, altında alt çubuk + çekmece). İkisi de `lib/navigation.js`'ten beslenir |
 | `PageSection` | Sayfa içi başlıklı bölüm |
 | `Card` + `CardHeader/Body/Footer` | Gerçekten bağımsız yüzey isteyen panel, form veya liste grubu; her içerik parçasının varsayılanı değildir |
@@ -195,7 +164,7 @@ import { Button, Card, GlassCard, Field, Input, Badge, EmptyState } from '../com
 | `Spinner` / `PageLoader` | Yükleniyor göstergeleri |
 | `StatCard` / `MetricTile` | Panel üstü metrik kartları |
 | `Tabs` | Sekme/filtre şeritleri |
-| `Avatar` | İsimden baş harf + sabit Aurora gradienti üretir |
+| `Avatar` | İsme göre baş harf ve sabit bir zemin rengi seçer |
 | `ProgressBar` | Tamamlama/hedef oranları |
 | `Logo` | Marka işareti + kelime markası |
 
@@ -209,12 +178,10 @@ ayraç, boşluk veya zemin tonu ile ayır.
 | Varyant | Görünüm | Ne zaman |
 |---|---|---|
 | `default` | Düz beyaz yüzey | **Varsayılan.** Kartların çoğu bu olmalı |
-| `glass` | Yarı saydam + blur | Aurora zeminin göründüğü yerlerde, sayfa başına birkaç kart |
-| `gradient` | Dolu Aurora gradient | Sayfa başına **en fazla bir** kart |
+| `glass` | Düz yüzey | Eski çağrılarla uyum |
+| `gradient` | Koyu dolgu | Tekil vurgu |
 | `outline` | Yalnız çizgi + gömük zemin | İkincil/yardımcı içerik |
-| `highlight` | Beyaz yüzey + gradient kenarlık | Dikkat çeken ama gradient kadar baskın olmayan kart |
-
-Hiyerarşi buradan doğar. Hepsi cam olursa hiçbiri öne çıkmaz.
+| `highlight` | İnce renkli sınır | Seçim veya hafif vurgu |
 
 ### Yeni bir standart ürün sayfası iskeleti
 
@@ -632,23 +599,24 @@ işlem adımları, cevap ve kritik çıkarım aynı sayfa akışında okunur. `i
 belirteci yalnız küçük yön işaretlerinde görünür. Varyant yalnız KPSS
 okuyucusunda çalışır; diğer sınavların ders dili değişmez.
 
-## 23) Sol gezinme ikonları
+## 23) Arayüz ikonları
 
-Masaüstü sol menüsünde rota anlamını anlatan DRKOÇ'a özgü 24 × 24 çizgi
-işaretleri `src/components/ui/SidebarGlyphs.jsx` içinde tutulur. Öğrenci,
-ödev, soru, mesaj, ders ve kaynak işaretleri aynı yuvarlak uçlu çizgi diliyle
-çizilir; sembol seçimi hedefin anlamına göre yapılır. `SoftIcon` yüzeyi ve
-menünün mevcut anlamsal tonu korunur.
+Uygulamanın arayüz simgeleri `src/components/ui/ArtIcon.js` içindeki ortak
+bileşenlerden gelir. ImageGen ile üretilen görseller
+`public/images/interface/` altında saklanır. Gezinme ve günlük eylemlerde
+sade, yuvarlak uçlu çizgi simgeleri, seçim ve kazanımlarda doygun renkler
+kullanılır. Derslerin renkli simgeleri kendi anlamını korur.
 
-SVG'ler dekoratiftir ve ekran okuyucusundan gizlenir; gezinme öğesinin metin
-etiketi erişilebilir ad olarak kalır. İkon güncellemesi rota, aktif durum,
-okunmamış mesaj sayacı veya mobil alt gezinme davranışını değiştirmez.
+Görsel simgeler dekoratiftir. Düğme ve gezinme öğesinin erişilebilir adı,
+seçili durumu ve okunmamış sayaç bilgisi kod katmanında tanımlanır.
+Bilimsel diyagramların koordinatları ve öğrenme modelleri veri kaynakları
+ile çizim mantığından gelir.
 
 ## 24) Öğrenci paneli
 
 Öğrenci çalışma alanı `src/styles/student-panel.css` kapsamındaki
-`student-theme` ile görünümünü alır. Soğuk nötr zemin, beyaz içerik
-yüzeyi ve ölçülü mavi vurgu ortak gezinme, formlar, tablolar ve grafikler
+`student-theme` ile görünümünü alır. Nötr zemin, beyaz içerik
+yüzeyi ve canlı mavi seçim vurgusu ortak gezinme, formlar, tablolar ve grafikler
 boyunca aynı rolleri taşır. Sayfa başlığı zemine oturur. Öğrencinin
 üzerinde çalışacağı içerik, başlığın hemen ardından gelir.
 
@@ -657,15 +625,16 @@ diyalog ve çekmeceler de aynı temayı devralır. Anasayfanın grafik düzeni
 `student-workspace.css` kapsamında kalır. Defter ve stüdyo ortak renkleri
 kullanır, kâğıt ve tahta kendi araç düzenleriyle çalışır.
 
-## 25) Sosyal öğrenme · yeni mobil tasarım dili
+## 25) Sosyal öğrenme ve mobil gezinme
 
-20 Aralık 2026 ürün sahibinin onayıyla sosyal öğrenme deneyimi için özgün bir arayüz dili oluşturulur. Instagram'ın dikey medya akışı, doğrudan gönderi eylemleri ve kolay içerik oluşturma alışkanlığı tasarım girdisidir. Apple Liquid Glass materyalinin katman ayrımı, bu web uygulamasında cam yüzeyleri kullanan özgün CSS ile uyarlanır. İlk görsel uygulama `src/pages/community/CommunityDesignPreview.jsx` ve `src/styles/community-design.css` içinde, yerel geliştirme rotasında incelenebilir. 24 Aralık 2026 ürün sahibi kararıyla giriş yapan öğrenci `/anasayfa` adresinde doğrudan Keşfet soru akışına ulaşır. Gerçek öğrenci çalışma alanı `StudentLiquidShell.jsx` ve ortak `community-design.css` ile onaylanan önizlemenin yerleşimini kullanır. Merkez artı eylemi gerçek topluluk soru paylaşımını açar; kişisel soru arşivi Çalışmalarım üzerinden erişilir. Çalışmalarım gerçek günlük kayıtları, kronometreyi, soru arşivini, defteri ve denemeleri; Analiz gerçek akademik kayıtların grafiklerini ve ayrıntılı analiz görünümünü açar. Öğretmen ve veli bağlantıları mevcut hesap ve erişim sözleşmesine bağlıdır. `/topluluk` adresi de aynı yetkili topluluk bölümünü açar. Katılım doğrulaması, gerçek soru ve çözüm akışı, paylaşım, kayıtlılar, arkadaşlık, sohbet ve profil gizliliği sunucuda mevcut kurallara bağlıdır. Çalışma özeti `?gorunum=calisma` ile erişilebilir. Mobilde bölüm düğmelerinin tümü görünür; öğretmen moderasyonu mevcut öğretmen paneli üzerinden açılır.
+24 Aralık 2026 ürün sahibi kararıyla giriş yapan öğrenci `/anasayfa` adresinde doğrudan Keşfet soru akışına ulaşır. Gerçek öğrenci çalışma alanı `StudentLiquidShell.jsx` ve ortak `community-design.css` ile onaylanan önizlemenin yerleşimini kullanır. Merkez artı eylemi gerçek topluluk soru paylaşımını açar; kişisel soru arşivi Çalışmalarım üzerinden erişilir. Çalışmalarım gerçek günlük kayıtları, kronometreyi, soru arşivini, defteri ve denemeleri; Analiz gerçek akademik kayıtların grafiklerini ve ayrıntılı analiz görünümünü açar. Öğretmen ve veli bağlantıları mevcut hesap ve erişim sözleşmesine bağlıdır. `/topluluk` adresi de aynı yetkili topluluk bölümünü açar. Katılım doğrulaması, gerçek soru ve çözüm akışı, paylaşım, kayıtlılar, arkadaşlık, sohbet ve profil gizliliği sunucuda mevcut kurallara bağlıdır. Çalışma özeti `?gorunum=calisma` ile erişilebilir. Mobilde bölüm düğmelerinin tümü görünür; öğretmen moderasyonu mevcut öğretmen paneli üzerinden açılır.
 
-- Açık temada inci grisi zemin ve ton içi yumuşak ışık; koyu temada saf siyah zemin, siyaha yakın içerik yüzeyleri ve nötr cam yansımaları. Metin ve ölçülü renk vurgularıyla okunabilirlik korunur. Konu ve durum renkleri anlam taşıyan işaretlerde kullanılır. Sosyal deneyim renkleri ve cam materyali kendi kapsamındaki `--cd-*` belirteçleriyle tanımlanır.
-- Hibrit soru kartında metin birincil içeriktir. Metinle birlikte fotoğraf varsa büyütülebilir küçük ek dosya, yalnız fotoğraf varsa geniş görsel kullanılır. Kimlik, konu ve çözüm durumu kompakt görünür. Kalp, çözüm ve yer imi araçları içeriğin altında tek sırada yer alır. Keşfet araması, Soru sor, altı akış seçeneği ve ders/konu/sınıf filtreleri aynı cam dilini izler.
+- Açık ve koyu temanın zeminleri, ayraçları ve seçim renkleri `--cd-*` değişkenlerinde tanımlanır. Üst ve alt gezinme opak zemin kullanır.
+- Geniş ekranda ana gezinme solda, soru akışı ortada, puanlar ve çalışma kısayolları sağdadır. Soru akışı beyaz zeminde ince ayraçlarla bölünür. Arama ve paylaşım yan yanadır. Üç temel akış seçeneği görünür, diğerlerine filtre penceresinden erişilir.
+- Öğrenci alanında canlı mavi seçim rengi ve derslere özel doygun renkler kullanılır. Marka yazısı ve ortak ikonların görselleri `public/images/interface/` altında ImageGen üretimi olarak saklanır.
+- Soru metni önceliklidir. Ekli fotoğraf büyütülebilir ve dar ekranda metnin altına geçer. Yalnız fotoğraftan oluşan soruda geniş görsel kullanılır. Çözüm, beğenme ve kaydetme araçları tek sıradadır.
 - Soru ödülü, kullanılabilir puan, kazanılan puan ve seviye için okunaklı altın tonu kullanılır. Sağ bağlam alanında bakiye, seviye ilerlemesi ve haftalık/aylık sıralama birlikte görünür; dar ekranda açılabilir puan ve sıralama paneli sunulur. Profillerde kimlik ve seviye, katkı istatistikleri, beş topluluk rozeti ve gerçek soru/çözüm geçmişi yer alır; çalışma rozetleri kendi bağlamında kalır.
-- Cam katmanı üst araç şeridi, mobilde yüzen alt gezinme, masaüstü gezinme paneli, filtreler ve geçici çekmecelerde belirgin uygulanır. Işığı toplayan yuvarlak cam kenarı, iç yansıma, saydamlık, arka plan bulanıklığı ve destekleyen tarayıcılarda kenar kırılması birlikte çalışır. Düğmelerde iç kenar yansımaları, saydam merkez, odak ve hafif basılma geri bildirimi ortak cam belirteçlerinden gelir. İmleçle üzerine gelindiğinde düğme yumuşakça büyür, basıldığında küçülür. Geniş satırlarda büyüme daha ölçülüdür. Grafik seçim alanı sabit kalır ve görünen seçim halkası hareket eder. Mobil seçili sekme cam göstergesi gezinme boyunca hareket eder. Gönderi ve analiz yüzeylerinde yüksek okunabilirlik için açık, az saydam yüzeyler kullanılır. Soru görselleri filtrelenmez.
-- Ana Sayfa, Analiz, Paylaş, Çalışmalarım, Profil. Mobil alt gezinmede ortalanmış ikonlar kullanılır, düğme adları yardımcı teknolojiler için korunur. Merkez paylaşım eylemi, aktif sekme ve kaydedilen içerik durumu açıkça seçilebilir. Klavye odağı, dokunma alanı, dar ekran, hareket ve saydamlık azaltma tercihleri korunur.
+- Mobilde Ana Sayfa, Analiz, Çalışmalarım ve Profil simgelerinin altında adları görünür. Merkezdeki artı düğmesinin erişilebilir adı Paylaş olarak kalır. Etkin bölüm çizgi ve renkle işaretlenir.
 - Öğrenciye ait kişisel akademik veri, katkı XP'si ve anonim topluluk gönderisi farklı yetki ve veri kaynaklarına dayanır. Görsel önizleme kuralları topluluk veri erişimini sağlamak için yeterli değildir.
 
 Araştırma kaynakları [Instagram akış denetimleri](https://about.fb.com/news/2022/03/two-new-ways-to-control-your-instagram-feed/), [güncel Instagram kullanım ekranları](https://socialbee.com/blog/how-to-use-instagram/) ve [Apple materyal tasarımı](https://developer.apple.com/design/human-interface-guidelines/materials).

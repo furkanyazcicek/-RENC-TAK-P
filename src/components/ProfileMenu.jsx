@@ -8,7 +8,7 @@ import {
   LogOut,
   ShieldCheck,
   UserRound,
-} from 'lucide-react'
+} from './ui/ArtIcon.js'
 import { useAuth } from '../context/AuthContext'
 import { getPushStatus, isPushSupported, subscribeToPush } from '../lib/push'
 import { listStudentParentLinks } from '../lib/parentLink'

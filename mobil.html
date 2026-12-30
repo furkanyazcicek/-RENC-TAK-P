@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dr. Koç · Mobil önizleme</title>
+  <link rel="icon" href="/images/deniz/ucak.webp" />
+  <style>
+
+*{box-sizing:border-box}
+body{margin:0; display:flex; align-items:center; justify-content:center; gap:48px; height:100dvh;overflow:hidden; background:
+ radial-gradient(ellipse at 48% -8%,#fcfeff 0%,transparent 66%),linear-gradient(120deg,#e2eefb 4%,#f1f6fb 56%,#d9e7f7)}
+.phone{position:relative; border-radius:61px; padding:3.5px; color:#0a0e13;
+ --edge:#b6bac0;--cut:#797e86;--low:#55595f;--shine:#fffffb;
+ background:linear-gradient(117deg,transparent 10%,#fff9 15%,transparent 17% 85%,#fff6 90%,transparent 92%),
+ conic-gradient(from -24deg,var(--cut),var(--shine) 12deg,var(--edge) 38deg,var(--shine) 48deg,var(--low) 54deg,var(--edge) 62deg,var(--shine) 78deg,var(--cut) 112deg,var(--edge) 141deg,var(--low) 168deg,var(--shine) 178deg,var(--low) 186deg,var(--edge) 212deg,var(--shine) 228deg,var(--low) 235deg,var(--shine) 252deg,var(--cut) 275deg,var(--edge) 305deg,var(--shine) 333deg,var(--cut));
+ box-shadow:0 0 0 .7px var(--cut),inset 0 0 0 .7px #fff8,0 2px 2px #171d2b8c,0 6px 10px -4px #22324f4f,0 19px 27px -12px #172d5055,0 36px 58px -26px #20395c40}
+.phone.dark{color:#f9fbff;--edge:#4c535d;--cut:#181c21;--low:#171d26;--shine:#a7b3c3}
+.keys i{position:absolute;left:-2.8px;top:157px;width:3px;height:33px;background:linear-gradient(var(--low),var(--shine) 4%,var(--cut) 10%,var(--edge) 90%,var(--shine) 96%,var(--cut));border-radius:3px 0 0 3px;box-shadow:-.5px 0 .5px var(--low)}
+.keys i:nth-child(2){top:221px;height:65px}.keys i:nth-child(3){top:302px;height:65px}
+.keys i:last-child{top:247px;height:101px;left:auto;right:-2.8px;transform:scaleX(-1)}
+.glass{padding:8.5px;border-radius:57.5px;background:#040507;box-shadow:0 0 0 .8px #080909,inset 0 0 0 .6px #434445}
+.display{background:var(--bottom);border-radius:49px;overflow:hidden;position:relative;width:390px}
+
+.status{height:55px;position:relative;background:linear-gradient(var(--shade),var(--shade)),var(--top)}
+.status b,.status svg{position:absolute;top:28px;transform:translate(-50%,-50%)}
+.status b{left:73px;font:650 17px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.48px}
+.status svg{left:318px}
+.camera{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:117px;height:34px;border-radius:23px;background:black;box-shadow:inset 0 0 1px 1px #000}
+.camera:after{content:'';position:absolute;right:10px;top:10px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 60% 36%,#283259 0%,#14162b 14%,#090e18 32%,#030407 42%,#17191d 62%,#020204)}
+footer{height:27px;background:var(--bottom);display:grid;place-items:center}
+footer:before{content:'';height:5px;width:135px;border-radius:6px;background:currentColor}
+
+.phone{--top:#fff;--bottom:#fff;--shade:transparent}
+.phone.dark{--top:#141f32;--bottom:#141f32}
+.phone.sheet{--shade:rgb(2 6 23/.45)}
+iframe{border:0;display:block;width:390px;height:721px;background:var(--bottom)}
+@media(max-width:480px){
+  .phone, .glass, .display {width:100%;padding:0;border-radius:0;box-shadow:none}
+  .keys, .status, footer {display:none}
+  iframe{width:100%;height:100dvh}
+}
+  </style>
+</head>
+<body>
+  <main class="phone" aria-label="Mobil önizleme">
+  <div class="keys" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="glass">
+   <div class="display">
+    <div class="status" aria-hidden="true"><b>9:41</b><i class="camera"></i>
+     <svg width="75" height="16" viewBox="0 0 75 16" fill="currentColor">
+      <rect x="0" y="9" width="3.3" height="5" rx="1"/><rect x="4.8" y="7" width="3.3" height="7" rx="1"/><rect x="9.6" y="4.5" width="3.3" height="9.5" rx="1"/><rect x="14.4" y="2" width="3.3" height="12" rx="1"/>
+      <path d="M23,5 Q31.6,-2.5 40.2,5 L38.4,7 Q31.6,1.4 24.8,7 Z M26.1,8.5 Q31.6,3.5 37.1,8.5 L35.2,10.5 Q31.6,7.8 28,10.5 Z M29.2,12 Q31.6,9.8 34,12 L31.55,14.6 Z"/>
+      <rect x="46" y="2" width="24" height="12" rx="4" stroke="currentColor" stroke-opacity=".4" fill="none"/><rect x="47.5" y="3.5" width="21" height="9" rx="2.7"/><path opacity=".5" d="M71.7 5.8q3.8 2.2 0 4.4Z"/>
+     </svg>
+    </div>
+
+    <iframe title="Dr. Koç mobil uygulama görünümü" src="/"></iframe>
+    <footer aria-hidden="true"></footer>
+   </div>
+  </div>
+  </main>
+  <script>
+    const phone = document.querySelector('.phone')
+    const app = document.querySelector('iframe')
+    function fit() {
+      const scale = Math.min(1, (innerHeight - 36) / 828, (innerWidth - 36) / 416)
+      phone.style.transform = innerWidth <= 480 ? '' : 'scale(' + scale + ')'
+    }
+    fit()
+    window.addEventListener('resize', fit)
+
+    // Çerçeveyi uygulamanın açık veya koyu görünümüne uydur.
+    let observer
+    function syncFrame() {
+      observer?.disconnect()
+      const doc = app.contentDocument
+      if (!doc?.body) return
+      function sync() {
+        phone.classList.toggle('dark', doc.documentElement.classList.contains('dark'))
+        phone.classList.toggle('sheet', !!doc.querySelector('[role="dialog"]'))
+      }
+      observer = new MutationObserver(sync)
+      observer.observe(doc.documentElement, { attributes: true, attributeFilter: ['class'] })
+      observer.observe(doc.body, { childList: true })
+      sync()
+    }
+    app.addEventListener('load', syncFrame)
+    syncFrame()
+  </script>
+</body>
+</html>

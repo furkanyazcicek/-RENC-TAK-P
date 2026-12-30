@@ -9,7 +9,7 @@ import {
   Play,
   RotateCcw,
   Sparkles,
-} from 'lucide-react'
+} from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Badge, Button } from '../ui'
 import ActionRenderer from './ActionRenderer'

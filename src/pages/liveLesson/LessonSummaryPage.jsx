@@ -9,7 +9,7 @@ import {
   Send,
   ShieldAlert,
   Users,
-} from 'lucide-react'
+} from '../../components/ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import {
   Alert,
@@ -208,7 +208,7 @@ export default function LessonSummaryPage({ archiveOnly = false }) {
 
   if (schemaMissing) {
     return (
-      <AppShell title="Ders Özeti" subtitle="Canlı ders">
+      <AppShell title="Ders Özeti">
         <SchemaMissingNotice />
       </AppShell>
     )
@@ -216,7 +216,7 @@ export default function LessonSummaryPage({ archiveOnly = false }) {
 
   if (!loading && (error === 'not_found' || !session)) {
     return (
-      <AppShell title="Ders Özeti" subtitle="Canlı ders" width="narrow">
+      <AppShell title="Ders Özeti" width="narrow">
         <EmptyState
           icon={ShieldAlert}
           title="Ders bulunamadı"
@@ -314,7 +314,7 @@ export default function LessonSummaryPage({ archiveOnly = false }) {
 
           {/* Tahta çıktısı */}
           {summary?.board_image_url && (
-            <PageSection title="Tahta çıktısı" description="Dersin son tahta görüntüsü">
+            <PageSection title="Tahta çıktısı">
               <Card>
                 <CardBody>
                   {boardImageUrl ? (
@@ -328,7 +328,7 @@ export default function LessonSummaryPage({ archiveOnly = false }) {
           )}
 
           {boardAvailable && (
-            <PageSection title="Ders tahtası" description="Derste kaydedilen sayfaları incele">
+            <PageSection title="Ders tahtası">
               <Button variant="secondary" onClick={() => setBoardOpen((open) => !open)} aria-expanded={boardOpen}>
                 {boardOpen ? 'Tahtayı kapat' : 'Tahta sayfalarını aç'}
               </Button>
@@ -344,7 +344,7 @@ export default function LessonSummaryPage({ archiveOnly = false }) {
 
           {/* Kullanılan materyaller */}
           {materials.length > 0 && (
-            <PageSection title="Kullanılan materyaller" description={`${materials.length} kaynak ders akışında kullanıldı`}>
+            <PageSection title="Kullanılan materyaller">
               <Card>
                 <CardBody padding="none" className="divide-y divide-line px-5">
                   {(isTeacher ? materials : materials.filter((m) => m.visible_to_student)).map((m) => (
@@ -367,7 +367,7 @@ export default function LessonSummaryPage({ archiveOnly = false }) {
           {isTeacher ? (
             /* ---------------- ÖĞRETMEN GÖRÜNÜMÜ ---------------- */
             <>
-              <PageSection title="Ders özeti" description="Dersin sonucunu öğrenci için net ve uygulanabilir hâle getir">
+              <PageSection title="Ders özeti">
                 <Card variant="highlight">
                   <CardBody className="flex flex-col gap-4">
                     <Field label="İşlenen konular">
@@ -447,7 +447,7 @@ export default function LessonSummaryPage({ archiveOnly = false }) {
                 </Card>
               </PageSection>
 
-              <PageSection title="Ödev" description="Dersin devamını tek bir somut görevle bağla">
+              <PageSection title="Ödev">
                 <Card variant="outline">
                   <CardBody className="flex flex-col gap-4">
                     {homeworks.length > 0 && (
@@ -578,8 +578,7 @@ export default function LessonSummaryPage({ archiveOnly = false }) {
                   )}
 
                   {!archiveOnly && <PageSection
-                    title="Dersi nasıl anladın?"
-                    description="Yanıtın öğretmenine gider, sonraki dersi buna göre planlar."
+                    title="Öğretmenine bildir · Dersi nasıl anladın?"
                   >
                     <div className="flex flex-wrap gap-2">
                       {FEEDBACK_OPTIONS.map((option) => {

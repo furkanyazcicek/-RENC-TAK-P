@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, ArrowRight, CheckCircle2, CircleDot, Clock3, RotateCcw } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CheckCircle2, CircleDot, Clock3, RotateCcw } from '../ui/ArtIcon.js'
 import { AICoachError, runAction } from '../../lib/aiCoach'
 import { Button, ProgressBar, useToast } from '../ui'
 

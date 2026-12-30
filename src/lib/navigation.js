@@ -7,7 +7,6 @@ import {
   ClipboardCheck,
   Crosshair,
   House,
-  Languages,
   LayoutDashboard,
   MessageSquareText,
   NotebookPen,
@@ -15,7 +14,7 @@ import {
   ScanSearch,
   Users,
   WandSparkles,
-} from 'lucide-react'
+} from '../components/ui/ArtIcon.js'
 
 /**
  * Uygulamanın gezinme haritası — TEK KAYNAK.
@@ -49,28 +48,12 @@ export const ALL_STUDENT_NAV = [
   { to: '/kutuphane', label: 'Kütüphane', short: 'Kütüphane', Icon: BookOpenText, tone: 'indigo' },
   { to: '/kutuphane/notlar', label: 'Ders Kütüphanesi', short: 'Dersler', Icon: BookOpenText, tone: 'indigo' },
   { to: '/kutuphane/sorular', label: 'Soru Kütüphanesi', short: 'Testler', Icon: CircleHelp, tone: 'sky' },
-  { to: '/tarih-atlasi', label: 'Tarih Atlası', Icon: BookOpenText, tone: 'indigo' },
-  { to: '/osmanli-padisahlari', label: 'Osmanlı Padişahları', Icon: BookOpenText, tone: 'indigo' },
-  { to: '/geometri-pilot', label: 'Geometri Pilotu', Icon: BookOpenText, tone: 'indigo' },
-  { to: '/kimya-atlasi', label: 'Kimya Atlası', Icon: BookOpenText, tone: 'indigo' },
-  { to: '/fizik-atlasi', label: 'Fizik Atlası', Icon: BookOpenText, tone: 'indigo' },
-  { to: '/biyoloji-atlasi', label: 'Biyoloji Atlası', Icon: BookOpenText, tone: 'indigo' },
-  { to: '/cografya-atlasi', label: 'Coğrafya Atlası', Icon: BookOpenText, tone: 'indigo' },
   { to: '/deneyim', label: 'Etkileşimli Deneyim', Icon: BookOpenText, tone: 'indigo' },
   { to: '/defterim', label: 'Defterim', short: 'Defterim', Icon: NotebookPen, tone: 'sage' },
-  // Diller arama ve rota erişimi için bu kaynakta ayrı kalır; menü
-  // sunumunda `navGroup` ile tek bir "Diller" açılır başlığında toplanır.
-  // Bayrak yerine dile özgü kısa işaretler kullanılır: dil tek bir ülkeye
-  // indirgenmez ve dört rota küçük ölçüde bile birbirinden ayrılır.
-  { to: '/ingilizce', label: 'İngilizce', short: 'İngilizce', mark: 'Hi', tone: 'peach', navGroup: 'languages' },
-  { to: '/almanca', label: 'Almanca', short: 'Almanca', mark: 'ß', tone: 'sun', navGroup: 'languages' },
-  { to: '/fransizca', label: 'Fransızca', short: 'Fransızca', mark: 'é', tone: 'raspberry', navGroup: 'languages' },
-  { to: '/ispanyolca', label: 'İspanyolca', short: 'İspanyolca', mark: 'ñ', tone: 'amber', navGroup: 'languages' },
-  { to: '/sorular', label: 'Sorunlu Sorular', short: 'Sorular', Icon: CircleHelp, tone: 'raspberry' },
   { to: '/mesajlar', label: 'Mesajlar', short: 'Mesaj', Icon: MessageSquareText, tone: 'aqua' },
 ]
 
-const STUDENT_CORE_PATHS = ['/anasayfa', '/gunluk-takip', '/analiz', '/sorular', '/defterim']
+const STUDENT_CORE_PATHS = ['/anasayfa', '/gunluk-takip', '/analiz', '/defterim']
 const studentCore = STUDENT_CORE_PATHS.map(to => ({
   ...ALL_STUDENT_NAV.find(item => item.to === to),
   primary: true,
@@ -90,7 +73,7 @@ export const TEACHER_NAV = [
   { to: '/ogretmen', label: 'Öğrencilerim', short: 'Öğrenci', Icon: Users, tone: 'teal', primary: true },
   { to: '/defterim', label: 'Defterim', short: 'Defterim', Icon: NotebookPen, tone: 'sage' },
   { to: '/odevler', label: 'Ödevler', short: 'Ödev', Icon: ClipboardCheck, tone: 'mint', primary: true },
-  { to: '/sorular', label: 'Sorunlu Sorular', short: 'Sorular', Icon: CircleHelp, tone: 'raspberry', primary: true },
+  { to: '/sorular', label: 'Gelen sorular', short: 'Sorular', Icon: CircleHelp, tone: 'raspberry', primary: true },
   { to: '/mesajlar', label: 'Mesajlar', short: 'Mesaj', Icon: MessageSquareText, tone: 'aqua', primary: true },
   // Öğretmenin dört primary öğesi zaten dolu; Canlı Dersler "Menü"
   // çekmecesine düşüyor. Sıradaki ders öğretmen panelinin en üstünde
@@ -141,7 +124,7 @@ export function groupNavItems(items, role) {
       ]
     : [
         { label: 'Öğrenme alanı', paths: ['/anasayfa', '/soru-coz', '/ai-koc', '/analiz', '/gunluk-takip'] },
-        { label: 'Kaynaklar', paths: ['/canli-dersler', '/denemeler', '/odevler', '/kutuphane', '/defterim', '/ingilizce', '/almanca', '/fransizca', '/ispanyolca'] },
+        { label: 'Kaynaklar', paths: ['/canli-dersler', '/denemeler', '/odevler', '/kutuphane', '/defterim'] },
         { label: 'İletişim', paths: ['/sorular', '/mesajlar'] },
       ]
 
@@ -155,25 +138,7 @@ export function groupNavItems(items, role) {
         return true
       })
 
-    const compactItems = []
-    sectionItems.forEach((item) => {
-      if (item.navGroup !== 'languages') {
-        compactItems.push(item)
-        return
-      }
-
-      if (!compactItems.some((entry) => entry.id === 'languages')) {
-        compactItems.push({
-          id: 'languages',
-          label: 'Diller',
-          Icon: Languages,
-          tone: 'indigo',
-          children: sectionItems.filter((entry) => entry.navGroup === 'languages'),
-        })
-      }
-    })
-
-    return { label: section.label, items: compactItems }
+    return { label: section.label, items: sectionItems }
   }).filter((section) => section.items.length)
 
   const remaining = items.filter((item) => !used.has(item.to))

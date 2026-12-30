@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ChevronDown, CornerUpRight, MicOff, Video, VideoOff, WifiOff } from 'lucide-react'
+import { ChevronDown, CornerUpRight, MicOff, Video, VideoOff, WifiOff } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Avatar } from '../ui'
 

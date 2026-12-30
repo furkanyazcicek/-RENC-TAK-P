@@ -5,10 +5,11 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { KPSS_LESSONS } from '../src/content/lessons/kpss/index.js'
+import { LESSONS } from '../src/content/lessons/index.js'
 import { stableStringify } from '../src/lib/learning/network/canonical.js'
 import { auditLessonDepth, validateLessonDocument } from '../src/lib/lesson/schema.js'
 
+const KPSS_LESSONS = LESSONS.filter(lesson => lesson.placement?.examType === 'KPSS')
 const root = fileURLToPath(new URL('..', import.meta.url))
 const manifest = JSON.parse(readFileSync(join(root, 'src/generated/learning-content-manifest.json'), 'utf8'))
 const core = JSON.parse(readFileSync(

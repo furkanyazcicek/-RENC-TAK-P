@@ -6,7 +6,7 @@ import {
   ImageOff,
   MessageSquareQuote,
   ZoomIn,
-} from 'lucide-react'
+} from './ui/ArtIcon.js'
 import { cn } from '../lib/cn'
 import { colorForKey } from '../lib/chartTheme'
 import ImageLightbox from './ImageLightbox'
@@ -70,7 +70,6 @@ export default function QuestionFeed({ questions = [], className, stacked = fals
       <EmptyState
         icon={MessageSquareQuote}
         title="Henüz soru kaydetmedin"
-        description="Çözemediğin soruları burada saklayabilir, varsa öğretmen yanıtını görebilirsin."
         compact
         className={className}
       />

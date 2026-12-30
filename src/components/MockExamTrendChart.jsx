@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { TrendingUp } from 'lucide-react'
+import { TrendingUp } from './ui/ArtIcon.js'
 import { EmptyState } from './ui'
 import {
   BRAND,
@@ -50,7 +50,6 @@ export default function MockExamTrendChart({ exams, height = 280 }) {
       <EmptyState
         icon={TrendingUp}
         title="Gelişim çizgisi için deneme gerekiyor"
-        description="İlk deneme sonucunu girdiğinde netlerin buraya işlenmeye başlar."
         compact
       />
     )

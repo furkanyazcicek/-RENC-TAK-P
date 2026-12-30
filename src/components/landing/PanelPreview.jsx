@@ -6,7 +6,7 @@ import {
   Target,
   TrendingUp,
   Users,
-} from 'lucide-react'
+} from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { useCountUp, useInView } from './hooks'
 import NetTrendChart from './NetTrendChart'
@@ -185,7 +185,7 @@ function TeacherPanel() {
         <MiniStat label="Ort. Net" value={68.4} decimals={1} icon={TrendingUp} tone="#059669" delta="↑ 4,2" />
       </div>
 
-      <PanelCard title="Öğrencilerim" subtitle="Detay için bir öğrenciye tıkla">
+      <PanelCard title="Öğrencilerim">
         <div className="flex flex-col">
           {STUDENTS.map((s, i) => (
             <div

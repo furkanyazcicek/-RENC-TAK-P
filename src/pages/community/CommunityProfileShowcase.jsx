@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Clock3, Coins, Heart, LockKeyhole, Sparkles, Trophy, UsersRound, Zap } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Clock3, Coins, Heart, MessageCircleQuestion, Trophy, Zap } from '../../components/ui/ArtIcon.js'
+import { communityBadges } from '../../lib/communityBadges'
+import AchievementMark from '../../components/ui/AchievementMark'
 import { pointLevel } from '../../lib/communityPoints'
 import '../../styles/community-profile.css'
 
 const number = value => Number(value || 0).toLocaleString('tr-TR')
 
-export function CommunityProfileHero({ avatar, name, username, subtitle, identityAction, socialActions, socialHint, stats, earnedPoints = 0, pointBalance }) {
+export function CommunityProfileHero({ avatar, name, username, subtitle, featuredBadges, socialActions, socialHint, stats, earnedPoints = 0, pointBalance }) {
   const level = pointLevel(earnedPoints)
   const metrics = stats && [
     { label: 'Kazanılan puan', value: earnedPoints, Icon: Coins, tone: 'points' },
@@ -22,7 +24,7 @@ export function CommunityProfileHero({ avatar, name, username, subtitle, identit
         <p>{[username, subtitle].filter(Boolean).join(' · ')}</p>
         {stats && <span className="cd-community-level-name">Seviye {level.number} · {level.name}</span>}
       </div>
-      {identityAction}
+      {featuredBadges}
     </div>
     {stats && <>
       <div className="cd-community-profile-metrics" aria-label="Topluluk katkıları">
@@ -40,17 +42,11 @@ export function CommunityProfileHero({ avatar, name, username, subtitle, identit
 }
 
 export function CommunityBadgeShelf({ stats, earnedPoints = 0, own = false }) {
-  const badges = [
-    { name: 'İlk çözüm', Icon: Sparkles, earned: stats.solutions >= 1, progress: `${Math.min(stats.solutions, 1)}/1 çözüm`, tone: 'blue', requirement: 'İlk yayınlanan çözüm' },
-    { name: 'İlk 50 puan', Icon: Coins, earned: earnedPoints >= 50, progress: `${Math.min(earnedPoints, 50)}/50 puan`, tone: 'gold', requirement: '50 puan kazan' },
-    { name: 'Yardımsever', Icon: UsersRound, earned: stats.solutions >= 10, progress: `${Math.min(stats.solutions, 10)}/10 çözüm`, tone: 'blue', requirement: '10 çözüm paylaş' },
-    { name: 'En iyi çözüm', Icon: Trophy, earned: stats.best >= 1, progress: `${Math.min(stats.best, 1)}/1 seçim`, tone: 'gold', requirement: 'En iyi çözümü kazan' },
-    { name: 'Topluluk yıldızı', Icon: Zap, earned: stats.xp >= 100, progress: `${Math.min(stats.xp, 100)}/100 XP`, tone: 'blue', requirement: '100 katkı XP kazan' },
-  ]
+  const badges = communityBadges(stats, earnedPoints)
   return <section className="cd-community-badge-shelf" aria-label={own ? 'Katkı rozetlerin' : 'Katkı rozetleri'}>
     <div className="cd-community-shelf-heading"><h2>{own ? 'Katkı rozetlerin' : 'Katkı rozetleri'}</h2><span>{badges.filter(badge => badge.earned).length}/{badges.length} kazanıldı</span></div>
-    <div className="cd-community-badge-grid">{badges.map(({ name, Icon, earned, tone, progress, requirement }) => <article key={name} data-earned={earned} data-tone={tone} aria-label={`${name}: ${earned ? 'kazanıldı' : progress}`} title={requirement}>
-      <span className="cd-community-badge-medal"><Icon size={26} strokeWidth={1.7} aria-hidden="true" /><span className="cd-community-badge-status">{earned ? <CheckCircle2 size={14} aria-hidden="true" /> : <LockKeyhole size={12} aria-hidden="true" />}</span></span>
+    <div className="cd-community-badge-grid">{badges.map(({ id, name, earned, tone, progress, requirement }) => <article key={id} data-earned={earned} data-tone={tone} aria-label={`${name}: ${earned ? 'kazanıldı' : progress}`} title={requirement}>
+      <AchievementMark badgeId={id} earned={earned} />
       <strong>{name}</strong><small>{earned ? 'Kazanıldı' : progress}</small>
     </article>)}</div>
   </section>
@@ -71,4 +67,41 @@ export function ProfileSolutionHistory({ entries, onOpen, own = false, onWithdra
       <span className="cd-profile-solution-copy"><small>{post ? post.subject + ' · ' + post.topic : 'Soru görünür değil'}</small><strong>{post?.question || post?.caption || 'Soru kaydı'}</strong><span className="cd-profile-solution-excerpt">{solution.text || 'Görsel çözüm'}</span><span className="cd-profile-solution-meta">{!published && <span><Clock3 size={13} />{({pending:"İncelemede",withdrawn:"Geri çekildi",rejected:"Reddedildi",hidden:"Gizlendi"})[solution.status] || solution.status}</span>}{published && <span><Heart size={14} />{number(solution.votes)} faydalı</span>}{solution.best && <span className="cd-profile-solution-earned"><Trophy size={14} />En iyi çözüm</span>}{reward > 0 && <span className="cd-profile-solution-earned"><Coins size={14} />+{reward} puan</span>}</span></span><ChevronRight size={17} aria-hidden="true" />
     </button>{onWithdraw && solution.status !== "withdrawn" && <button type="button" className="cd-text-button" onClick={() => onWithdraw(solution.id)}>Çözümü geri çek</button>}</div>
   })}{newest.length > 3 && <button className="cd-text-button cd-profile-history-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? 'Daha az göster' : `Tüm ${newest.length} çözümü gör`}{expanded ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>}</div>
+}
+
+
+export function ProfileQuestion({ post, onOpen, solutions = [], Photo, children }) {
+  const replies = solutions.filter(s => s.status === 'published' && !s.own)
+    .sort((a, b) => Number(Boolean(b.best)) - Number(Boolean(a.best)))
+  const pending = post.status === 'pending'
+  const date = post.publishedAt || post.createdAt
+  const when = date ? new Date(date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : post.time
+  return <article className="cd-my-question">
+    <button type="button" className="cd-profile-solution-row" onClick={event => onOpen(post.id, event.currentTarget)}>
+      <span className="cd-profile-solution-icon" data-published={!pending || undefined}><MessageCircleQuestion size={23} aria-hidden="true" /></span>
+      <span className="cd-profile-solution-copy">
+        <small>{post.subject} · {post.topic}{when && <time> {when}</time>}</small>
+        <strong>{post.question || 'Fotoğraflı soru'}</strong>
+        {post.caption && <span className="cd-my-question-caption">{post.caption}</span>}
+      </span>
+      <ChevronRight size={17} aria-hidden="true" />
+    </button>
+    {post.hasMedia && Photo && <Photo questionId={post.id} />}
+    {post.image && <img src={post.image} alt="Soru görseli" loading="lazy" />}
+    {pending ? <p className="cd-my-question-note">Sorun incelemede.</p> : children || (
+      replies.length ? <section className="cd-my-replies" aria-label="Gelen çözümler">
+        <h3>{number(replies.length)} çözüm</h3>
+        {replies.map(reply => <div key={reply.id} className="cd-my-reply">
+          <div className="cd-my-reply-header">
+            <strong>{reply.anonymous ? 'Anonim öğrenci' : reply.author}</strong>
+            {reply.best && <span><Trophy size={14} aria-hidden="true" />En iyi çözüm</span>}
+            {reply.verified && <span><CheckCircle2 size={14} aria-hidden="true" />Doğrulandı</span>}
+          </div>
+          {reply.text && <p>{reply.text}</p>}
+          {reply.hasMedia && Photo && <Photo questionId={post.id} solutionId={reply.id} label="Çözüm görseli" />}
+          {reply.image && <img src={reply.image} alt="Çözüm görseli" loading="lazy" />}
+        </div>)}
+      </section> : <p className="cd-my-question-note">Henüz çözüm gelmedi.</p>
+    )}
+  </article>
 }

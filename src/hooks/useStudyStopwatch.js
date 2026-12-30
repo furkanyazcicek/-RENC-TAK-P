@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createClientActionId } from './useContentActivity'
 import { createStudySession, elapsedStudyMs, MAX_STUDY_MS, updateStudySession, validStudySession } from '../lib/studyStopwatch'
 
 function browserStore(preview) {
@@ -69,7 +70,7 @@ export default function useStudyStopwatch({ scope, preview = false }) {
 
   function start() {
     if (sessionRef.current) return
-    write(createStudySession(Date.now(), crypto.randomUUID()))
+    write(createStudySession(Date.now(), createClientActionId()))
   }
   function update(action) {
     const current = sessionRef.current

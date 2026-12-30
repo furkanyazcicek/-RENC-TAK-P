@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { Loader2 } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Button, Modal } from '../ui'
 import BoardToolbar from './BoardToolbar'

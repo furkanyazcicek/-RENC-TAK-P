@@ -15,19 +15,13 @@ import useUnreadMessageCount from '../../hooks/useUnreadMessageCount'
  *     …sayfa içeriği…
  *   </AppShell>
  *
- * Tek yerde çözülenler: Aurora zemin, sidebar (lg+), üst şerit, mobil alt
+ * Tek yerde çözülenler: Yan menü (lg+), üst şerit, mobil alt
  * gezinme, genişlik, iç boşluk ve yüklenme durumu.
  *
  * width: default (76rem) | narrow (56rem) | wide (tam genişlik)
  * showPageIntro: Sayfa DashboardHero ile açılıyorsa aynı başlığı ikinci kez
  * göstermemek için false verilir. Navbar başlığı görünmeye devam eder.
  *
- * KATMAN DÜZENİ — sırası önemli:
- *   AuroraBackground  z-0   (fixed, dekoratif)
- *   Sidebar / Navbar  z-30  (sticky/fixed)
- *   <main>            z-10  (içerik)
- * Aurora katmanı negatif z-index'e alınamaz; alınırsa üst öğelerin blok
- * arka planı onu örter (boyama sırası). Bu yüzden içerik z-10'a çıkarıldı.
  */
 
 const WIDTHS = {
@@ -94,7 +88,7 @@ export default function AppShell({
           className={cn(
             'relative z-10 mx-auto flex w-full flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6 lg:px-8 lg:py-9',
             /* Mobilde alt gezinme çubuğunun altında içerik kalmasın */
-            'pb-28 lg:pb-12',
+            'pb-[calc(7rem+var(--safe-area-inset-bottom))] lg:pb-12',
             'animate-fade-in',
             WIDTHS[width] ?? WIDTHS.default,
             className
@@ -103,7 +97,6 @@ export default function AppShell({
           {showPageIntro && (
             <div className="panel-page-intro flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="panel-page-kicker">Çalışma alanı</p>
                 <h1>{title}</h1>
                 {subtitle && <p>{subtitle}</p>}
               </div>

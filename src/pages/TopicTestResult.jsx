@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { AlertCircle, ArrowRight, CheckCircle, CloudOff } from 'lucide-react'
+import { AlertCircle, ArrowRight, CheckCircle, CloudOff } from '../components/ui/ArtIcon.js'
 import { AppShell, Button, EmptyState } from '../components/ui'
 import LibraryReturnButton from '../components/library/LibraryReturnButton'
 import QuestionCard from '../components/tests/QuestionCard'

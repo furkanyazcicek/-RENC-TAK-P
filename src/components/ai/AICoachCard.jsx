@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Compass } from 'lucide-react'
+import { ArrowRight, Compass } from '../ui/ArtIcon.js'
 import { getBriefing, QUICK_PROMPTS } from '../../lib/aiCoach'
 import { formatMinutes } from '../../lib/insights'
 import { ProgressBar, Skeleton } from '../ui'

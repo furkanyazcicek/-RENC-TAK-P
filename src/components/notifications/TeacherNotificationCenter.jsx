@@ -1,18 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  Bell,
-  BookCheck,
-  CheckCheck,
-  CircleHelp,
-  ClipboardCheck,
-  FlaskConical,
-  MapPinned,
-  MessageSquareText,
-  NotebookPen,
-  ScanSearch,
-  RefreshCw,
-} from 'lucide-react'
+import { Bell, BookCheck, CheckCheck, CircleHelp, ClipboardCheck, FlaskConical, MessageSquareText, NotebookPen, ScanSearch, RefreshCw, MapPinned } from '../ui/ArtIcon.js'
 
 import useAccountNotifications from '../../hooks/useTeacherNotifications'
 import { useAuth } from '../../context/AuthContext'
@@ -176,7 +164,7 @@ export default function AccountNotificationCenter({ privateArea = false, classNa
               <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink/60">
                 {isTeacher
                   ? 'Öğrencilerin mesaj, çalışma, deneme ve tamamlama kayıtları burada görünecek.'
-                  : 'Öğretmeninin mesaj, yeni ödev ve soru çözümleri burada görünecek.'}
+                  : 'Öğretmeninin mesajları ve yeni ödevler burada görünecek.'}
               </p>
             </div>
           ) : (

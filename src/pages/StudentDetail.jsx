@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { hydrateAcademicQuestionMedia } from '../lib/learning/academicActivity/media'
-import { ArrowLeft, ClipboardList, HelpCircle, Clock, CheckCircle2, Flame, MessageCircle } from 'lucide-react'
+import { ArrowLeft, ClipboardList, HelpCircle, Clock, CheckCircle2, Flame, MessageCircle } from '../components/ui/ArtIcon.js'
 import { AppShell, Badge, Button, PageLoader } from '../components/ui'
 import { DashboardHero, InsightBar, MetricTile, Panel } from '../components/dashboard'
 import { ActivityStrip } from '../components/dashboard'
@@ -220,7 +220,7 @@ export default function StudentDetail() {
   const pendingQuestions = questions.filter((q) => q.status !== 'Çözüldü').length
 
   return (
-    <AppShell title={studentProfile?.full_name ?? 'Öğrenci'} subtitle="Detaylı performans analizi" showPageIntro={false}>
+    <AppShell title={studentProfile?.full_name ?? 'Öğrenci'} showPageIntro={false}>
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <Button as={Link} to="/ogretmen" variant="ghost" size="sm" icon={ArrowLeft}>
           Tüm öğrencilere dön
@@ -234,7 +234,6 @@ export default function StudentDetail() {
         asPageHeader
         eyebrow="Öğrenci Detayı"
         title={studentProfile?.full_name ?? 'Öğrenci'}
-        subtitle="Aşağıdaki kartlara tıklayarak dökümlere inebilirsin."
         avatar={initials}
         badge={mockExams.length ? { label: activeExamType, tone: 'amber' } : null}
         highlights={[
@@ -276,13 +275,11 @@ export default function StudentDetail() {
           value={pendingQuestions}
           tone={pendingQuestions > 0 ? 'warning' : 'success'}
           icon={HelpCircle}
-          hint={pendingQuestions ? 'yanıt bekliyor' : 'tümü yanıtlandı'}
         />
       </div>
 
       <Panel
         title="Çalışma Düzeni"
-        description="Son 14 gün — koyu kareler daha uzun çalışılan günler"
         icon={Flame}
         iconTone="#D97706"
       >
@@ -325,9 +322,6 @@ export default function StudentDetail() {
           <AddExamForm studentId={studentId} onAdded={load} />
           <div className="card p-5">
             <h3 className="font-display font-bold text-lg text-ink mb-2">Ders Bazlı Net Grafiği</h3>
-            <p className="text-xs text-ink/55 -mt-1 mb-2">
-              Seçilen derse ait branş denemelerinin tarih bazlı net gelişimi.
-            </p>
             <BranchExamNetChart exams={exams} />
           </div>
         </div>
@@ -337,9 +331,6 @@ export default function StudentDetail() {
             <h2 className="font-display font-bold text-lg text-ink">LGS / YKS / KPSS Denemeleri</h2>
             <ExamTypeTabs value={activeExamType} onChange={setExamType} counts={examCountsByType} />
           </div>
-          <p className="text-xs text-ink/55 -mt-2 mb-4">
-            Aşağıdaki grafik ve tablolar sadece <strong>{activeExamType}</strong> denemelerini gösterir.
-          </p>
           <div className="grid lg:grid-cols-2 gap-6 items-start mb-6">
             <div className="card p-5">
               <h3 className="font-display font-bold text-lg text-ink mb-2">{activeExamType} Net Gelişimi</h3>

@@ -14,16 +14,6 @@
  */
 import { supabase } from '../supabaseClient'
 
-/** Etkileşimli atlaslar — kod içinde tanımlı, veritabanında değil. */
-export const ATLAS_MATERIALS = [
-  { slug: 'tarih-atlasi', title: 'Etkileşimli Tarih Atlası', subject: 'Tarih', url: '/tarih-atlasi' },
-  { slug: 'kimya-atlasi', title: 'Kimya Atlası', subject: 'Kimya', url: '/kimya-atlasi' },
-  { slug: 'fizik-atlasi', title: 'Fizik Atlası', subject: 'Fizik', url: '/fizik-atlasi' },
-  { slug: 'biyoloji-atlasi', title: 'Biyoloji Atlası', subject: 'Biyoloji', url: '/biyoloji-atlasi' },
-  { slug: 'cografya-atlasi', title: 'Coğrafya Atlası', subject: 'Coğrafya', url: '/cografya-atlasi' },
-  { slug: 'osmanli-padisahlari', title: 'Osmanlı Padişahları Geçidi', subject: 'Tarih', url: '/osmanli-padisahlari' },
-]
-
 /** Öğrencinin öğretmene gönderdiği, henüz çözülmemiş sorular. */
 export async function fetchStudentQuestions(studentId, { limit = 40 } = {}) {
   const columns = 'id, content, image_url, subject, topic, status, created_at'
@@ -96,18 +86,6 @@ export async function fetchLibraryNotes({ search = '', limit = 40 } = {}) {
     subtitle: [n.topic?.subject?.exam_type, n.topic?.subject?.name, n.topic?.name].filter(Boolean).join(' · '),
     url: n.file_url ?? `/kutuphane/notlar/ders/${n.id}`,
     imageUrl: n.file_type === 'image' ? n.file_url : null,
-  }))
-}
-
-export function atlasMaterials(search = '') {
-  const q = search.trim().toLocaleLowerCase('tr-TR')
-  return ATLAS_MATERIALS.filter((a) => !q || a.title.toLocaleLowerCase('tr-TR').includes(q)).map((a) => ({
-    key: `atlas:${a.slug}`,
-    kind: 'atlas',
-    refSlug: a.slug,
-    title: a.title,
-    subtitle: a.subject,
-    url: a.url,
   }))
 }
 

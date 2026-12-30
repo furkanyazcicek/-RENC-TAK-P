@@ -5,16 +5,13 @@ import { cn } from '../../lib/cn'
  * Aynı isim her zaman aynı rengi alır, böylece listeler arasında tanınabilir olur.
  */
 
-/* Aurora ailesinden altı gradient — hepsi beyaz baş harfle ≥4.5:1 kontrast
-   verecek koyulukta. Parlak cyan/pembe yalnızca gradientin bitiş ucunda,
-   metnin oturduğu sol üst köşede değil. */
 const PALETTE = [
-  'bg-gradient-to-br from-brand-600 to-info-600',
-  'bg-gradient-to-br from-info-600 to-aqua-700',
-  'bg-gradient-to-br from-accent-600 to-brand-600',
-  'bg-gradient-to-br from-brand-700 to-accent-600',
-  'bg-gradient-to-br from-aqua-700 to-brand-600',
-  'bg-gradient-to-br from-brand-500 to-accent-500',
+  'bg-slate-200 text-slate-800',
+  'bg-sky-100 text-sky-900',
+  'bg-stone-200 text-stone-800',
+  'bg-amber-100 text-amber-900',
+  'bg-teal-100 text-teal-900',
+  'bg-zinc-200 text-zinc-800',
 ]
 
 const SIZES = {
@@ -59,8 +56,7 @@ export default function Avatar({ name, size = 'sm', src, className }) {
     <span
       aria-hidden="true"
       className={cn(
-        'grid place-items-center rounded-full font-display font-bold text-white shrink-0 select-none',
-        'ring-2 ring-white/70 shadow-[0_2px_8px_-2px_rgb(var(--c-shadow)/0.25)]',
+        'grid place-items-center rounded-full font-display font-semibold shrink-0 select-none',
         SIZES[size] ?? SIZES.sm,
         colorFor(name),
         className

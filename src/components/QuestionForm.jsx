@@ -1,22 +1,13 @@
 import { useEffect, useState } from 'react'
-import { HelpCircle, ImagePlus, Send, X } from 'lucide-react'
+import { ImagePlus, Send, X } from './ui/ArtIcon.js'
 import { useAuth } from '../context/AuthContext'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { stageAndUploadAcademicQuestionMedia } from '../lib/learning/academicActivity/media'
 import { COMMON_SUBJECTS } from '../lib/examHelpers'
-import { Alert, Button, Card, CardBody, CardHeader, Field, Input, Select, Textarea } from './ui'
+import { Alert, Button, Field, Input, Select, Textarea } from './ui'
 
-/**
- * QuestionForm — öğrencinin takıldığı soruyu öğretmene iletmesi.
- *
- * Fotoğraf seçildiğinde küçük bir önizleme belirir; öğrenci göndermeden önce
- * doğru fotoğrafı seçtiğini görebilir.
- *
- * `bare` verilirse kendi kart çerçevesini çizmez — Modal içinde açıldığında
- * kart içinde kart görüntüsü oluşmasın diye bu kullanılır.
- */
-export default function QuestionForm({ onSubmitted, bare = false, studentId = null, teacherMode = false }) {
+export default function QuestionForm({ onSubmitted, studentId }) {
   const { user } = useAuth()
   const academic = useAcademicActivity()
   const [content, setContent] = useState('')
@@ -44,7 +35,7 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
       setFeedback({ tone: 'warning', text: 'Bir soru yaz ya da fotoğraf ekle.' })
       return
     }
-    if (teacherMode && !studentId) {
+    if (!studentId) {
       setFeedback({ tone: 'warning', text: 'Önce öğrenciyi seç.' })
       return
     }
@@ -56,7 +47,7 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
     try {
       if (file) {
         const media = await stageAndUploadAcademicQuestionMedia({
-          studentId: teacherMode ? studentId : user.id,
+          studentId,
           actorId: user.id,
           mediaKind: 'student_question',
           file,
@@ -64,10 +55,8 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
         mediaActionId = media.mediaActionId
       }
 
-      const response = await academic.performSensitive(
-        teacherMode ? 'question_teacher_share' : 'question_submit',
-        {
-        ...(teacherMode ? { student_id: studentId } : {}),
+      const response = await academic.performSensitive('question_teacher_share', {
+        student_id: studentId,
         content: content.trim() || null,
         subject: subject || null,
         topic: topic.trim() || null,
@@ -82,7 +71,7 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
       setSubject('')
       setTopic('')
       setFile(null)
-      setFeedback({ tone: 'success', text: teacherMode ? 'Soru öğrenciyle paylaşıldı.' : 'Sorun arşivine kaydedildi.' })
+      setFeedback({ tone: 'success', text: 'Soru öğrenciyle paylaşıldı.' })
       onSubmitted?.()
     } catch (err) {
       setFeedback({ tone: 'danger', text: err.message ?? 'Gönderilemedi, tekrar dene.' })
@@ -91,10 +80,10 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
     }
   }
 
-  const fields = (
-    <>
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Ders" hint="İsteğe bağlı — arşivde filtrelemeni kolaylaştırır">
+        <Field label="Ders">
           {({ id }) => (
             <Select id={id} value={subject} onChange={(e) => setSubject(e.target.value)}>
               <option value="">Ders seç</option>
@@ -119,7 +108,7 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
         </Field>
       </div>
 
-      <Field label="Sorun" hint="Nerede takıldığını not alabilirsin">
+      <Field label="Sorun">
         {({ id }) => (
           <Textarea
             id={id}
@@ -162,30 +151,11 @@ export default function QuestionForm({ onSubmitted, bare = false, studentId = nu
         </label>
 
         <Button type="submit" loading={sending} icon={Send} className="sm:ml-auto">
-          {sending ? 'Kaydediliyor…' : teacherMode ? 'Öğrenciye Gönder' : 'Soruyu Kaydet'}
+          {sending ? 'Kaydediliyor…' : 'Öğrenciye Gönder'}
         </Button>
       </div>
 
       {feedback && <Alert tone={feedback.tone}>{feedback.text}</Alert>}
-    </>
-  )
-
-  if (bare) {
-    return (
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        {fields}
-      </form>
-    )
-  }
-
-  return (
-    <Card as="form" onSubmit={handleSubmit}>
-      <CardHeader
-        title="Çözemediğin bir soru mu var?"
-        description="Sorunu yaz ya da fotoğrafını ekle. Bağlı öğretmenin varsa sorunu görebilir."
-        icon={HelpCircle}
-      />
-      <CardBody className="flex flex-col gap-4">{fields}</CardBody>
-    </Card>
+    </form>
   )
 }

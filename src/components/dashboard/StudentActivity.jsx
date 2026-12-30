@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BarChart3, ClipboardList } from 'lucide-react'
+import { ArrowRight, BarChart3, ClipboardList } from '../ui/ArtIcon.js'
 import { Button, EmptyState } from '../ui'
 import { formatNumber, splitBySource } from '../../lib/insights'
 import { splitSubjectTopic } from '../../lib/subjectSplit'
@@ -41,7 +41,7 @@ function Segmented({ label, items, value, onChange, className = '' }) {
 function ChartHeading({ title, subtitle, children }) {
   return (
     <div className="study-chart-heading">
-      <div><h3>{title}</h3><p>{subtitle}</p></div>
+      <div><h3>{title}</h3>{subtitle && <p>{subtitle}</p>}</div>
       {children && <div className="study-chart-tools">{children}</div>}
     </div>
   )
@@ -125,9 +125,9 @@ function Plot({ points, selected, select, labels, kind, ticks, baseline }) {
   )
 }
 
-function ActivityEmpty({ icon, title, description, to, action }) {
+function ActivityEmpty({ icon, title, to, action }) {
   return (
-    <EmptyState compact className="study-empty" icon={icon} title={title} description={description}
+    <EmptyState compact className="study-empty" icon={icon} title={title}
       action={<Button as={Link} to={to} variant="secondary" size="sm" iconRight={ArrowRight}>{action}</Button>} />
   )
 }
@@ -155,16 +155,16 @@ function StudyRhythm({ entries, todayKey }) {
         <Segmented label="Çalışma ölçüsü" items={METRICS} value={metric} onChange={setMetric} />
       </ChartHeading>
       {!days.some(({ records }) => records.length) ? (
-        <ActivityEmpty icon={BarChart3} title="Bu hafta çalışma kaydın yok" description="Eklediğin çalışmaların süre ve soru sayıları burada görünür." to="/gunluk-takip" action="Çalışma kaydet" />
+        <ActivityEmpty icon={BarChart3} title="Bu hafta çalışma kaydın yok" to="/gunluk-takip" action="Çalışma kaydet" />
       ) : (
         <>
           <Readout value={format(total)} label={isTime ? 'Toplam çalışma süresi' : 'Toplam cevaplanan soru'} />
           <Plot points={points} selected={day.date} select={setSelectedKey} kind="bar" labels="Çalışma günü seç" ticks={ticks} />
-          <p className="study-chart-note">Bir gün seçerek kayıtlarını incele.
+          {(isTime ? weekSource.exams.minutes > 0 || weekSource.hasEstimatedDuration : examAnswers > 0) && <p className="study-chart-note">
             {isTime && weekSource.exams.minutes > 0 && ` Denemeler ${duration(weekSource.exams.minutes)} katkı sağladı.`}
             {isTime && weekSource.hasEstimatedDuration && ' Süresi girilmemiş denemelerde standart sınav süresi kullanıldı.'}
             {!isTime && examAnswers > 0 && ` Denemelerden ${formatNumber(examAnswers, 0)} cevap dahil.`}
-          </p>
+          </p>}
           <Selection label="Seçili gün" title={dateLong.format(dateAtNoon(day.date))} summary={
             <Pair first={['Çalışma süresi', duration(day.minutes)]} second={['Cevaplanan soru', formatNumber(day.correct + day.incorrect, 0)]} />
           }>
@@ -199,7 +199,7 @@ function ExamProgress({ exams }) {
   const [selectedKey, setSelectedKey] = useState(null)
   const [compareFirst, setCompareFirst] = useState(false)
   if (!latestType) {
-    return <ActivityEmpty icon={ClipboardList} title="Henüz neti olan bir genel denemen yok" description="İlk genel denemeni kaydettiğinde ders netlerin burada görünür." to="/analiz/denemeler" action="Denemelere git" />
+    return <ActivityEmpty icon={ClipboardList} title="Henüz neti olan bir genel denemen yok" to="/analiz/denemeler" action="Denemelere git" />
   }
 
   const type = series.has(selectedType) ? selectedType : latestType
@@ -231,9 +231,9 @@ function ExamProgress({ exams }) {
       <Readout value={`${formatNumber(exam.totalNet)} net`} label={`${dateShort.format(dateAtNoon(exam.date))} · Seçili deneme`} />
       <Plot points={points} selected={exam.id} select={setSelectedKey} kind="line" labels="Genel deneme seç" ticks={ticks}
         baseline={compareFirst && rows.length > 1 ? rows[0].totalNet : null} />
-      <p className="study-chart-note">
-        {compareFirst && rows.length > 1 ? 'Kesikli çizgi, grafikteki ilk denemenin netini gösterir.' : 'Ders dökümü için grafikten bir deneme seç.'}
-      </p>
+      {compareFirst && rows.length > 1 && (
+        <p className="study-chart-note">Kesikli çizgi, grafikteki ilk denemenin netini gösterir.</p>
+      )}
       <Selection label="Seçili deneme" title={exam.examName || `${dateShort.format(dateAtNoon(exam.date))} · ${type}`} summary={
         delta != null && <p className="study-delta">{delta > 0 ? '+' : ''}{formatNumber(delta)} net · {compareFirst ? 'grafikteki ilk denemeye' : 'önceki denemeye'} göre</p>
       }>
@@ -268,12 +268,12 @@ function SubjectActivity({ entries, todayKey }) {
 
   return (
     <>
-      <ChartHeading title="Derslere göre çalışma" subtitle="Günlük çalışmalar ve denemeler">
+      <ChartHeading title="Derslere göre çalışma">
         <Segmented label="Derslerin zaman aralığı" items={PERIODS} value={period} onChange={setPeriod} />
         <Segmented label="Ders ölçüsü" items={SUBJECT_METRICS} value={metric} onChange={setMetric} />
       </ChartHeading>
       {!selected ? (
-        <ActivityEmpty icon={BarChart3} title="Bu aralıkta cevaplanan soru yok" description="Soru sonuçlarını kaydettiğinde derslere göre dağılımı inceleyebilirsin." to="/gunluk-takip" action="Günlük Takip’e git" />
+        <ActivityEmpty icon={BarChart3} title="Bu aralıkta cevaplanan soru yok" to="/gunluk-takip" action="Günlük Takip’e git" />
       ) : (
         <>
           <Readout value={isCount ? `${formatNumber(allAnswered, 0)} soru` : `%${formatNumber(Math.round(allCorrect / allAnswered * 100), 0)}`}

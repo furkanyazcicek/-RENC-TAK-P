@@ -1,4 +1,4 @@
-import { Database } from 'lucide-react'
+import { Database } from '../ui/ArtIcon.js'
 import { EmptyState } from '../ui'
 
 /**

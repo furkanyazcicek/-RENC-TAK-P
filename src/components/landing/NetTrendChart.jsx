@@ -1,3 +1,4 @@
+import { TrendingUp } from '../ui/ArtIcon.js'
 import { useState } from 'react'
 import { cn } from '../../lib/cn'
 import { useInView, usePrefersReducedMotion } from './hooks'
@@ -217,9 +218,7 @@ export default function NetTrendChart({ data, color = '#7C3AED', maxNet = 90, cl
         className="absolute top-0 flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-[10px] font-bold text-success-700"
         style={{ left: '11%' }}
       >
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-          <path d="M4 17l7-7 4 4 6-6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <TrendingUp size={10} />
         +{delta.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} net
       </div>
     </div>

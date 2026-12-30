@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { questionImageReference } from '../../lib/whiteboard/imagePrep'
 import useProtectedQuestionMedia from '../../hooks/useProtectedQuestionMedia'

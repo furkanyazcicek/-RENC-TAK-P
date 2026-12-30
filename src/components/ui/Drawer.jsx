@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { X } from './ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { IconButton } from './Button'
 import { useStudentTheme } from './studentTheme'
@@ -97,7 +97,7 @@ export default function Drawer({
 
   return createPortal(
     <div
-      className={cn('fixed inset-0 z-modal bg-ink/40 backdrop-blur-md animate-fade-in', studentTheme && 'student-theme student-layer')}
+      className={cn('fixed inset-0 z-modal bg-ink/40 backdrop-blur-md animate-fade-in', studentTheme ? 'student-theme student-layer' : 'workspace-layer')}
       onClick={onClose}
       role="presentation"
     >

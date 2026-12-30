@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { X } from './ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { IconButton } from './Button'
 import { useStudentTheme } from './studentTheme'
@@ -93,7 +93,7 @@ export default function Modal({
 
   return createPortal(
     <div
-      className={cn('fixed inset-0 z-modal overflow-y-auto overscroll-contain bg-ink/40 backdrop-blur-md animate-fade-in', studentTheme && 'student-theme student-layer')}
+      className={cn('fixed inset-0 z-modal overflow-y-auto overscroll-contain bg-slate-950/45 animate-fade-in', studentTheme ? 'student-theme student-layer' : 'workspace-layer')}
       onClick={closeOnBackdrop ? onClose : undefined}
       role="presentation"
     >
@@ -106,19 +106,13 @@ export default function Modal({
           onClick={(e) => e.stopPropagation()}
           className={cn(
             'relative flex w-full flex-col overflow-hidden border border-line bg-surface shadow-overlay',
-            'max-h-[92dvh] sm:max-h-[85dvh]',
+            'max-h-[min(92dvh,calc(100dvh-var(--safe-area-inset-top)))] sm:max-h-[85dvh]',
             'rounded-t-panel sm:rounded-panel',
             'animate-fade-in-up sm:animate-scale-in',
             'pb-safe-bottom sm:pb-0',
             maxWidth
           )}
         >
-          {/* Üstte ince Aurora şeridi — diyaloğu ürünün diline bağlar */}
-          <span
-            className="absolute inset-x-0 top-0 h-[3px] bg-aurora-line opacity-90"
-            aria-hidden="true"
-          />
-
           {/* Mobilde aşağı çekme göstergesi */}
           <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
             <span className="h-1 w-10 rounded-full bg-ink/15" />

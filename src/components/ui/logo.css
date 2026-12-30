@@ -1,0 +1,21 @@
+.app-wordmark {
+  display: inline-flex;
+  flex: none;
+  gap: .36em;
+  align-items: center;
+  color: var(--cd-ink, rgb(var(--c-ink)));
+  vertical-align: middle;
+  font-size: 16px;
+}
+.app-wordmark img { width: 2.1em; height: 2.1em; }
+.app-wordmark__name {
+  display: block;
+  width: 5.45em;
+  aspect-ratio: 3.5;
+  background: currentColor;
+  mask: url('/images/interface/dr-koc.webp') left center / contain no-repeat;
+}
+.app-wordmark--sm { font-size: 13px; }
+.app-wordmark--lg { font-size: 20px; }
+.app-wordmark--light { color: white; }
+

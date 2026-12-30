@@ -16,7 +16,7 @@ Mevcut öğrenci ilerlemesini kaybetme. Dört dilin çalışan arayüzünü gere
 - dört dil modülünün gerçek kaynak kodu, localStorage anahtarları ve veri biçimleri
 - mevcut kullanıcı oturumu, Supabase istemcisi, çevrimdışı davranış ve RLS testleri
 
-Faz 2 kabul kapıları geçmediyse bu fazı tamamlandı sayma. Görünen arayüz değişirse drkoc-ui-designer becerisini kullan.
+Faz 2 kabul kapıları geçmediyse bu fazı tamamlandı sayma.
 
 ## 1. Dört dilin gerçek veri envanteri
 

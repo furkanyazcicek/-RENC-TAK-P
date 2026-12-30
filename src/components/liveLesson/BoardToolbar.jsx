@@ -25,7 +25,7 @@ import {
   Undo2,
   ZoomIn,
   ZoomOut,
-} from 'lucide-react'
+} from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { BOARD_COLORS, BOARD_TOOLS, BOARD_WIDTHS, HIGHLIGHT_COLORS } from '../../lib/liveLesson/board/model'
 

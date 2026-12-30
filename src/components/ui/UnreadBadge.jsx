@@ -1,7 +1,7 @@
 import { cn } from '../../lib/cn'
 
 /** Menü simgesinin üzerinde uygulama rozeti gibi duran okunmamış sayacı. */
-export default function UnreadBadge({ count, className }) {
+export default function UnreadBadge({ count, inline = false, className }) {
   if (!count) return null
 
   const visibleCount = count > 99 ? '99+' : count
@@ -10,9 +10,10 @@ export default function UnreadBadge({ count, className }) {
     <span
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute -right-1.5 -top-1.5 grid min-h-[1.25rem] min-w-[1.25rem] place-items-center rounded-full',
-        'bg-danger-500 px-1 text-[10px] font-extrabold leading-none text-white shadow-xs',
-        'ring-2 ring-white tabular-nums',
+        'pointer-events-none grid min-h-[1.25rem] min-w-[1.25rem] place-items-center rounded-full',
+        inline ? 'ml-auto shrink-0' : 'absolute -right-1.5 -top-1.5',
+        'bg-rose-700 px-1 text-[11px] font-semibold leading-none text-white',
+        'ring-2 ring-surface tabular-nums',
         className
       )}
     >

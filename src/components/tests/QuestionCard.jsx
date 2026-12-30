@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Maximize2, X } from 'lucide-react'
+import { Maximize2, X } from '../ui/ArtIcon.js'
 import { MathText } from '../aiSolve/MathRenderer'
 import { splitQuestionMedia } from '../../lib/questionMedia'
 

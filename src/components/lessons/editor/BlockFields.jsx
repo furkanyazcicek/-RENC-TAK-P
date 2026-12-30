@@ -1,5 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react'
-import { figureOptions } from '../figures'
+import { Plus, Trash2 } from '../../ui/ArtIcon.js'
 import { Input, Select, Textarea } from '../../ui'
 
 /**
@@ -43,7 +42,6 @@ export default function BlockField({ field, value, onChange }) {
           </Select>
         )}
 
-        {field.kind === 'figure' && <FigureSelect {...shared} />}
         {field.kind === 'list' && <ListField {...shared} />}
         {field.kind === 'steps' && <StepsField {...shared} />}
         {field.kind === 'variables' && <VariablesField {...shared} />}
@@ -88,25 +86,6 @@ function AddButton({ onClick, children }) {
 }
 
 /* ------------------------------------------------------------------ */
-
-function FigureSelect({ value, onChange }) {
-  const options = figureOptions()
-  return (
-    <>
-      <Select value={value ?? ''} onChange={(event) => onChange(event.target.value)} className="py-2 text-sm">
-        <option value="">— şema seçin —</option>
-        {options.map((option) => (
-          <option key={option.kind} value={option.kind}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
-      <p className="mt-1 text-2xs leading-relaxed text-ink/45">
-        Aradığınız şema listede yoksa yazılım tarafında bir kez çizilmesi gerekir; o zaman bütün derslerde kullanılabilir olur.
-      </p>
-    </>
-  )
-}
 
 function ListField({ value, onChange }) {
   const items = Array.isArray(value) ? value : []

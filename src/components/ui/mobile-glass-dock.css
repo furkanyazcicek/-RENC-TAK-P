@@ -1,0 +1,117 @@
+.mobile-glass-dock[data-compact] {
+  --dock-edge: max(12px, var(--safe-area-inset-left), var(--safe-area-inset-right));
+  --dock-width: min(480px, calc(100% - 2 * var(--dock-edge)));
+  --dock-surface: rgb(var(--c-surface));
+  --dock-glint: rgb(255 255 255 / .28);
+  --dock-drop-glint: rgb(255 255 255 / .72);
+  --dock-fill: 32%;
+  --dock-motion: 280ms cubic-bezier(.22, .75, .27, 1);
+
+  position: fixed;
+  inset: auto 0 min(var(--safe-area-inset-bottom), max(23px, calc(var(--safe-area-inset-bottom) - 11px)));
+  width: var(--dock-width);
+  height: var(--dock-expanded-height, 56px);
+  margin-inline: auto;
+  transform: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  place-items: center;
+  gap: 0;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, var(--dock-glint) 60%, rgb(var(--c-line)));
+  border-radius: 999px;
+  background: var(--dock-surface);
+  box-shadow: inset 0 1px 0 var(--dock-glint), 0 4px 18px rgb(var(--c-shadow) / .15);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  transition: width var(--dock-motion), height var(--dock-motion);
+}
+
+.mobile-glass-dock[data-compact='true'] {
+  width: min(var(--dock-width), max(242px, calc(var(--dock-width) * .75)));
+  height: 50px;
+}
+
+.mobile-glass-dock[data-compact] svg {
+  transition: scale var(--dock-motion);
+}
+
+.mobile-glass-dock[data-compact='true'] svg {
+  scale: .8;
+}
+
+.mobile-glass-dock[data-compact] > :is(button, a) {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.mobile-glass-dock[data-compact]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(42px, 19%, 66px);
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--dock-drop-glint), rgb(var(--c-brand-400) / .52));
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 24% 0%, var(--dock-drop-glint), transparent 72%),
+    rgb(var(--c-brand-400) / .31);
+  box-shadow:
+    inset 0 1px 2px var(--dock-drop-glint),
+    inset 0 -1px 4px rgb(var(--c-brand-500) / .32),
+    0 1px 9px rgb(var(--c-brand-500) / .19);
+  transform: translate3d(calc(var(--dock-drop-x, 0px) - 50%), -50%, 0);
+  scale: .92;
+  opacity: 0;
+  pointer-events: none;
+  transition: scale 130ms ease, opacity 120ms ease;
+}
+
+.mobile-glass-dock[data-dock-dragging]::after {
+  opacity: 1;
+  scale: 1;
+}
+
+.mobile-glass-dock[data-dock-dragging] > [data-dock-target] svg {
+  scale: 1.08;
+}
+
+.dark .mobile-glass-dock,
+[data-theme='dark'] .mobile-glass-dock {
+  --dock-glint: rgb(210 229 255 / .15);
+  --dock-drop-glint: rgb(220 235 255 / .34);
+  --dock-fill: 44%;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mobile-glass-dock[data-compact] {
+    background:
+      radial-gradient(ellipse at 20% -24%, var(--dock-glint), transparent 64%),
+      linear-gradient(160deg, transparent 36%, rgb(var(--c-brand-300) / .14)),
+      color-mix(in srgb, var(--dock-surface) var(--dock-fill), transparent);
+    box-shadow:
+      inset 0 1px 1px var(--dock-glint),
+      inset 0 -1px 3px rgb(var(--c-brand-300) / .32),
+      0 4px 16px rgb(var(--c-shadow) / .17);
+    -webkit-backdrop-filter: blur(6px) saturate(150%);
+    backdrop-filter: blur(6px) saturate(150%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mobile-glass-dock[data-compact] {
+    background: var(--dock-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-glass-dock[data-compact],
+  .mobile-glass-dock[data-compact]::after,
+  .mobile-glass-dock[data-compact] :is(svg, small, .cd-nav-item, .cd-nav-plus > span) {
+    transition: none;
+  }
+}

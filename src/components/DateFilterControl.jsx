@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from './ui/ArtIcon.js'
 import { Input } from './ui'
 
 /** Grafiklerin sağ üstündeki tarih filtresi. */

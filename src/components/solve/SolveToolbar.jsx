@@ -1,4 +1,4 @@
-import { Eraser, Hand, Highlighter, Maximize, PenLine, Redo2, Trash2, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
+import { Eraser, Hand, Highlighter, Maximize, PenLine, Redo2, Trash2, Undo2, ZoomIn, ZoomOut } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { HIGHLIGHT_COLORS, PEN_COLORS, WIDTHS } from '../../lib/solutionCanvas'
 

@@ -18,12 +18,11 @@ import {
   TriangleAlert,
   Upload,
   X,
-} from 'lucide-react'
+} from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Alert, Badge, Button, EmptyState, Field, Input, Tabs } from '../ui'
 import { MATERIAL_KINDS } from '../../lib/liveLesson/status'
 import {
-  atlasMaterials,
   fetchLibraryNotes,
   fetchStudentMistakes,
   fetchStudentQuestions,
@@ -54,7 +53,6 @@ const SOURCES = [
   { value: 'question', label: 'Sorular', Icon: TriangleAlert },
   { value: 'exam_mistake', label: 'Yanlışlar', Icon: TriangleAlert },
   { value: 'library', label: 'Kütüphane', Icon: FileText },
-  { value: 'atlas', label: 'Atlaslar', Icon: MapIcon },
 ]
 
 function KindIcon({ kind, className }) {
@@ -112,7 +110,6 @@ export default function MaterialPanel({
       } else if (source === 'question') setResults(await fetchStudentQuestions(studentId))
       else if (source === 'exam_mistake') setResults(await fetchStudentMistakes(studentId))
       else if (source === 'library') setResults(await fetchLibraryNotes({ search }))
-      else setResults(atlasMaterials(search))
     } catch (err) {
       setError('Materyaller yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.')
       setResults([])
@@ -128,7 +125,7 @@ export default function MaterialPanel({
   }, [tab, load])
 
   const filtered =
-    source === 'library' || source === 'atlas' || source === 'kitaplik'
+    source === 'library' || source === 'kitaplik'
       ? results
       : results.filter((r) => {
           const q = search.trim().toLocaleLowerCase('tr-TR')
@@ -217,7 +214,6 @@ export default function MaterialPanel({
             compact
             icon={FileText}
             title="Derse henüz materyal eklenmedi"
-            description="Öğrencinin bekleyen soruları, ders notları ve atlaslar 'Ekle' sekmesinden bir dokunuşla derse gelir."
             action={
               <Button size="sm" icon={Plus} onClick={() => setTab('find')}>
                 Materyal Ekle
@@ -307,7 +303,6 @@ export default function MaterialPanel({
               compact
               icon={Search}
               title="Sonuç yok"
-              description="Arama sözcüğünü değiştirin veya başka bir kaynak seçin."
             />
           ) : (
             <ul className="flex flex-col divide-y divide-line">

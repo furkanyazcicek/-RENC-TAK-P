@@ -7,7 +7,7 @@ description: "Tüm dersler için DRKOÇ etkileşimli eğitim atlaslarını öğr
 
 Bu beceri fizik, kimya, biyoloji, anatomi, matematik, geometri, coğrafya, astronomi, tarih, yer bilimleri ve gelecekteki diğer derslerin tamamı içindir. Aynı arayüz şablonunu bütün konulara uygulamaz; ortak DRKOÇ kalitesini korurken deney modelini öğrenilecek içeriğe uyarlar.
 
-Önce `AGENTS.md`, `DESIGN_SYSTEM.md` ve `../drkoc-ui-designer/SKILL.md` dosyalarını oku. Ardından ilgili atlas sayfasını, konu bileşenlerini, veri/model katmanını, kapsamlı stil dosyalarını ve çalışan rotayı incele.
+Önce `AGENTS.md` ve `DESIGN_SYSTEM.md` dosyalarını oku. Ardından ilgili atlas sayfasını, konu bileşenlerini, veri/model katmanını, kapsamlı stil dosyalarını ve çalışan rotayı incele.
 
 Tarih atlasında sınır/GeoJSON işi varsa `../drkoc-historical-gis/SKILL.md`, tarihsel kaynak ve iddia işi varsa `../drkoc-historical-research/SKILL.md`, kartografik sunum işi varsa `../drkoc-atlas-cartography/SKILL.md` dosyasını da oku. Tarihsel geometriyi görsel tasarım görevi içinde değiştirme.
 

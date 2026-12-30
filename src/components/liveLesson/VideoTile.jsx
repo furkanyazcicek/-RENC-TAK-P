@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { MicOff, VideoOff, WifiOff } from 'lucide-react'
+import { MicOff, VideoOff, WifiOff } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Avatar } from '../ui'
 

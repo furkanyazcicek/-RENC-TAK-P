@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Check, Copy, Link2, Loader2, Trash2, UserPlus, Users } from 'lucide-react'
+import { Check, Copy, Link2, Loader2, Trash2, UserPlus, Users } from '../ui/ArtIcon.js'
 import { Alert, Badge, Button, EmptyState, Field, Input, useToast } from '../ui'
 import {
   createInvite,
@@ -157,7 +157,6 @@ export default function InviteStudentsPanel({ onChanged }) {
             compact
             icon={Users}
             title="Henüz bağlı öğrencin yok"
-            description="Aşağıdan bir davet bağlantısı oluşturabilirsin."
           />
         ) : matchingStudents.length === 0 ? (
           <p className="py-5 text-sm text-ink/60">Aramana uyan öğrenci bulunamadı.</p>

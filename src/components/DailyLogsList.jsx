@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays } from './ui/ArtIcon.js'
 import { splitSubjectTopic } from '../lib/topicHelpers'
 import { calcNet } from '../lib/examHelpers'
 import { Button, Card, CardHeader, EmptyState, Table, TBody, TD, TH, THead, TR } from './ui'
@@ -10,8 +10,7 @@ export default function DailyLogsList({ logs, title, allowTeacherEdit, allowEdit
     return (
       <EmptyState
         icon={CalendarDays}
-        title={heading}
-        description="Henüz çalışma kaydı bulunmuyor. Günlük Çalışma Takibi'nden ilk kaydı ekleyebilirsin."
+        title="Henüz çalışma kaydı yok"
         compact
       />
     )

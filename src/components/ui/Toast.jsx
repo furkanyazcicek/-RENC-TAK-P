@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, Info, X, XCircle } from './ArtIcon.js'
 import { cn } from '../../lib/cn'
 
 /**

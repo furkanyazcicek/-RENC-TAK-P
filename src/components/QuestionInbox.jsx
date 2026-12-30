@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ImagePlus, Inbox, MessageSquareQuote, PenLine, Send, X, ZoomIn } from 'lucide-react'
+import { ImagePlus, Inbox, MessageSquareQuote, PenLine, Send, X, ZoomIn } from './ui/ArtIcon.js'
 import { useAuth } from '../context/AuthContext'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
@@ -144,7 +144,6 @@ export default function QuestionInbox({
   questions,
   onChanged,
   emptyTitle,
-  emptyDescription,
   filterable = true,
 }) {
   const [openReplyId, setOpenReplyId] = useState(null)
@@ -182,7 +181,6 @@ export default function QuestionInbox({
       <EmptyState
         icon={Inbox}
         title={emptyTitle ?? 'Gelen kutunuz boş'}
-        description={emptyDescription ?? 'Öğrencilerinizden soru geldiğinde burada listelenecek.'}
         compact
       />
     )
@@ -208,7 +206,6 @@ export default function QuestionInbox({
         <EmptyState
           icon={Inbox}
           title="Bu ders/konuda soru yok"
-          description='Filtreyi "Tümü" yaparak diğer soruları görebilirsiniz.'
           compact
         />
       ) : (
@@ -236,7 +233,7 @@ export default function QuestionInbox({
                 aria-hidden="true"
               />
 
-              <div className="flex gap-4">
+              <div className="flex flex-col gap-4 md:flex-row">
                 {q.image_url && (
                   <button
                     type="button"
@@ -346,7 +343,7 @@ export default function QuestionInbox({
                   )}
                 </div>
 
-                <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 md:flex-col md:items-end md:justify-start">
                   <StatusBadge status={q.status} size="sm" />
                   <Select
                     value={q.status}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save } from 'lucide-react'
+import { Save } from './ui/ArtIcon.js'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { SUBJECT_PRESETS, calcNet } from '../lib/examHelpers'
@@ -106,7 +106,7 @@ export default function MockExamForm({ onSubmitted }) {
       </div>
 
       <div className="grid sm:grid-cols-3 gap-4">
-        <Field label="Deneme Adı" hint="İsteğe bağlı — listede bunu görürsün">
+        <Field label="Deneme Adı">
           {({ id }) => (
             <Input
               id={id}

@@ -1,4 +1,4 @@
-import { Camera, LockKeyhole, Mic, MicOff, RefreshCw, ShieldCheck, SwitchCamera, VideoOff } from 'lucide-react'
+import { Camera, LockKeyhole, Mic, MicOff, RefreshCw, ShieldCheck, SwitchCamera, VideoOff } from '../ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Alert, Button, Field, Select } from '../ui'
 import VideoTile from './VideoTile'

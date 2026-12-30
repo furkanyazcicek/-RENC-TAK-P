@@ -4,19 +4,8 @@ const SAFE_ROOTS = Object.freeze([
   '/kutuphane/notlar',
   '/kutuphane/sorular',
   '/soru-coz',
-  '/sorular',
   '/odevler',
   '/denemeler',
-  '/fizik-atlasi',
-  '/kimya-atlasi',
-  '/biyoloji-atlasi',
-  '/cografya-atlasi',
-  '/geometri-pilot',
-  '/tarih-atlasi',
-  '/ingilizce',
-  '/almanca',
-  '/fransizca',
-  '/ispanyolca',
   '/gunluk-takip',
 ])
 
@@ -112,10 +101,6 @@ export function fallbackCoachingTarget(recommendation) {
   }
   if (recommendation.recommendation_type === 'review_exam') {
     return normalizeCoachingTarget({ target_type: 'exam', target_ref: 'exam-analysis', path: '/denemeler', label: 'Deneme analizini aç' })
-  }
-  if (recommendation.recommendation_type === 'language_skill') {
-    const language = ['ingilizce', 'almanca', 'fransizca', 'ispanyolca'].find((item) => subject.includes(item))
-    if (language) return normalizeCoachingTarget({ target_type: 'language_review', target_ref: `${language}:review`, path: `/${language}/tekrar${query}`, label: `${recommendation.subject_label} tekrarını aç` })
   }
   if (recommendation.recommendation_type === 'external_study') {
     return normalizeCoachingTarget({ target_type: 'external_log', target_ref: 'daily-log:new', path: '/gunluk-takip?yeni=1', label: 'Dış çalışmayı kaydet' })

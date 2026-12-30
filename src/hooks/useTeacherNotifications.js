@@ -24,13 +24,13 @@ export default function useAccountNotifications({ privateArea = false } = {}) {
   const captureMode = isProductCapture()
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
-  const notificationRole = role === 'teacher' || role === 'student'
+  const notificationRole = role === 'teacher' || (role === 'student' && studentNotificationKinds(privateArea).length > 0)
   const [loading, setLoading] = useState(notificationRole)
   const [available, setAvailable] = useState(null)
   const [error, setError] = useState('')
 
   const refresh = useCallback(async ({ silent = false } = {}) => {
-    if (captureMode) {
+    if (captureMode || (role === 'student' && !notificationRole)) {
       setNotifications([])
       setUnreadCount(0)
       setAvailable(true)
@@ -124,7 +124,7 @@ export default function useAccountNotifications({ privateArea = false } = {}) {
   }, [notificationRole, unreadCount])
 
   const markRead = useCallback(async (notificationId) => {
-    if (!user || !notificationId) return
+    if (!user || !notificationRole || !notificationId) return
     const readAt = new Date().toISOString()
 
     if (captureMode) {
@@ -155,10 +155,10 @@ export default function useAccountNotifications({ privateArea = false } = {}) {
       )))
       setUnreadCount((count) => Math.max(0, count - 1))
     }
-  }, [captureMode, refresh, user, role, privateArea])
+  }, [captureMode, refresh, user, role, privateArea, notificationRole])
 
   const markAllRead = useCallback(async () => {
-    if (!user || unreadCount === 0) return
+    if (!user || !notificationRole || unreadCount === 0) return
     const readAt = new Date().toISOString()
     setNotifications((current) => current.map((item) => (
       item.read_at ? item : { ...item, read_at: readAt }
@@ -176,7 +176,7 @@ export default function useAccountNotifications({ privateArea = false } = {}) {
     const { error: updateError } = await query
 
     if (updateError) await refresh({ silent: true })
-  }, [captureMode, refresh, unreadCount, user, role, privateArea])
+  }, [captureMode, refresh, unreadCount, user, role, privateArea, notificationRole])
 
   return {
     notifications,

@@ -4,25 +4,14 @@ export const MODULES = Object.freeze({
   home: { paths: ['/anasayfa'], student: true },
   tracking: { paths: ['/gunluk-takip'], student: true },
   analysis: { paths: ['/analiz', '/denemeler'], student: true },
-  questions: { paths: ['/sorular'], student: true },
+  questions: { paths: ['/sorular'], student: false, teacher: true },
   notebooks: { paths: ['/defterim'], student: true },
   account: { paths: ['/profil', '/update-password'], student: true },
   aiSolve: { paths: ['/soru-coz'], student: false, api: false },
   aiCoach: { paths: ['/ai-koc', '/ucretsiz-koc'], student: false, api: false },
-  lessonLibrary: { paths: ['/kutuphane/notlar', '/notlar', '/ders-notu-onizleme'], student: false, teacher: true },
-  questionLibrary: { paths: ['/kutuphane/sorular', '/notlar/test', '/soru-bankasi-onizleme'], student: false, teacher: true },
+  lessonLibrary: { paths: ['/kutuphane/notlar', '/notlar'], student: false, teacher: true },
+  questionLibrary: { paths: ['/kutuphane/sorular', '/notlar/test'], student: false, teacher: true },
   library: { paths: ['/kutuphane'], student: false, teacher: true },
-  english: { paths: ['/ingilizce'], student: false, teacher: true },
-  german: { paths: ['/almanca'], student: false, teacher: true },
-  french: { paths: ['/fransizca'], student: false, teacher: true },
-  spanish: { paths: ['/ispanyolca'], student: false, teacher: true },
-  historyAtlas: { paths: ['/tarih-atlasi'], student: false, teacher: true },
-  geometryPilot: { paths: ['/geometri-pilot'], student: false, teacher: true },
-  chemistryAtlas: { paths: ['/kimya-atlasi'], student: false, teacher: true },
-  physicsAtlas: { paths: ['/fizik-atlasi'], student: false, teacher: true },
-  biologyAtlas: { paths: ['/biyoloji-atlasi'], student: false, teacher: true },
-  geographyAtlas: { paths: ['/cografya-atlasi'], student: false, teacher: true },
-  sultanAtlas: { paths: ['/osmanli-padisahlari'], student: false, teacher: true },
   liveLessons: { paths: ['/canli-dersler', '/canli-ders'], student: false, teacher: true, privateLesson: true },
   lessonArchive: { paths: ['/ders-gecmisi'], student: true },
   homework: { paths: ['/odevler'], student: false, teacher: true, parent: true, privateLesson: true },
@@ -91,8 +80,6 @@ export function moduleApiEnabled(id) {
   return MODULES[id]?.api === true
 }
 
-// Öğrenci çekirdeğinde gerçek öğretmen çözümü bildirimi korunur.
-// Özel ders alanında öğretmen mesajı ve ödev bildirimi de açılır.
 export function studentNotificationKinds(privateArea = false) {
-  return privateArea ? ['question_replied', 'message', 'homework_assigned'] : ['question_replied']
+  return privateArea ? ['message', 'homework_assigned'] : []
 }

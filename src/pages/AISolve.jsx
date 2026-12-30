@@ -7,7 +7,7 @@ import {
   History,
   ImageOff,
   TriangleAlert,
-} from 'lucide-react'
+} from '../components/ui/ArtIcon.js'
 
 import { useAuth } from '../context/AuthContext'
 import {
@@ -284,7 +284,6 @@ export default function AISolve() {
   return (
     <AppShell
       title="AI Soru Çöz"
-      subtitle="Sorunun fotoğrafını yükle, tahtada birlikte çözelim"
       headerAction={
         <div className="flex items-center gap-1.5">
           {(phase === 'result' || phase === 'retry') && (

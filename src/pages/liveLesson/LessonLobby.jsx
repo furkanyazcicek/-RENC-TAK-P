@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Loader2, LogIn, ShieldAlert, Users, Wifi } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Loader2, LogIn, ShieldAlert, Users, Wifi } from '../../components/ui/ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { Alert, AppShell, Badge, Button, Card, CardBody, EmptyState } from '../../components/ui'
 import DeviceSetup from '../../components/liveLesson/DeviceSetup'
@@ -204,7 +204,7 @@ export default function LessonLobby() {
 
   if (schemaMissing) {
     return (
-      <AppShell title="Canlı Ders" subtitle="Bekleme odası">
+      <AppShell title="Canlı Ders">
         <SchemaMissingNotice />
       </AppShell>
     )
@@ -212,7 +212,7 @@ export default function LessonLobby() {
 
   if (!loading && (error === 'not_found' || (!session && !error))) {
     return (
-      <AppShell title="Canlı Ders" subtitle="Bekleme odası" width="narrow">
+      <AppShell title="Canlı Ders" width="narrow">
         <EmptyState
           icon={ShieldAlert}
           title="Ders bulunamadı"
@@ -230,7 +230,6 @@ export default function LessonLobby() {
   return (
     <AppShell
       title={session?.title ?? 'Canlı Ders'}
-      subtitle="Bekleme odası"
       width="narrow"
       loading={loading}
       loadingLabel="Ders bilgisi alınıyor…"
@@ -306,10 +305,6 @@ export default function LessonLobby() {
             <CardBody className="flex flex-col gap-3">
               <div>
                 <h2 className="section-title">Bu cihazı ne olarak kullanacaksın?</h2>
-                <p className="mt-0.5 text-sm text-ink/60">
-                  Tabletten anlatıp telefonunu kamera olarak kullanabilirsin. Seçimin bu cihazda
-                  hatırlanır.
-                </p>
               </div>
               <DeviceRolePicker value={deviceRole} onChange={chooseRole} />
               {deviceRole === DEVICE_ROLES.CAMERA && (
