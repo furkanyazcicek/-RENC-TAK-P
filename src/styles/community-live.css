@@ -153,3 +153,98 @@
   .community-live .cd-hybrid-composer .cd-composer-detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 .community-live .cd-profile-solution-history > div:not(:last-child) { border-bottom: 1px solid var(--cd-line); padding-bottom: 8px; margin-bottom: 8px; }
+
+/* Soru paylaşım sayfası. Çözüm ve eksik fotoğraf pencerelerinden bağımsız. */
+.community-design .cd-share-page .cd-page-title { margin: 0 -8px 6px; gap: 6px; }
+.cd-share-page .cd-page-title h1 { flex: 1; }
+.cd-share-page .cd-page-title button:last-of-type { color: var(--cd-muted); }
+.cd-share-info { display: grid; gap: 14px; font-size: 15px; line-height: 1.55; }
+.community-design .cd-share-page .cd-form.cd-composer { gap: 14px; }
+.cd-share-editor { min-width: 0; }
+.cd-share-heading, .cd-share-balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cd-share-heading button, .cd-share-balance span { display: inline-flex; align-items: center; gap: 6px; }
+.cd-share-heading button { min-height: 44px; color: var(--cd-accent-strong); font-size: 14px; font-weight: 650; }
+.cd-share-heading button:hover { text-decoration: underline; }
+.cd-share-editor > textarea + div { margin-top: 12px; }
+.cd-share-page .cd-form .cd-share-editor textarea, .cd-share-page .cd-form .cd-filter-select select {
+  box-shadow: none;
+  border-radius: 14px;
+}
+.cd-share-page .cd-form .cd-share-editor > textarea {
+  display: block;
+  min-height: 120px;
+  padding: 14px;
+  font-size: 17px;
+  background: var(--cd-recess);
+}
+.cd-share-page .cd-form .cd-composer-upload {
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+  border: 0;
+}
+.cd-share-page .cd-upload-toolbar { grid-template-columns: minmax(0,1fr); }
+.cd-share-page .cd-composer .cd-photo-actions { gap: 12px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.cd-share-page .cd-composer .cd-photo-actions button {
+  gap: 10px;
+  padding: 8px;
+  min-height: 54px;
+  color: var(--cd-ink);
+  background: color-mix(in srgb, var(--cd-accent-soft) 65%, var(--cd-surface));
+  box-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  font-weight: 680;
+  font-size: 15px;
+}
+.cd-share-page .cd-composer .cd-photo-actions button:not(:disabled):is(:hover,:focus-visible) {
+  background: var(--cd-accent-soft);
+  border-color: var(--cd-accent);
+}
+.cd-share-page .cd-composer .cd-photo-actions button:not(:disabled):active { background: var(--cd-line); }
+.cd-share-page .cd-composer .cd-composer-detail-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.cd-share-page .cd-composer .cd-composer-details { margin-top: 6px; }
+.cd-share-page .cd-form .cd-filter-select select { min-height: 46px; padding-block: 9px; }
+.cd-share-balance { flex-wrap: wrap; font-size: 14px; color: var(--cd-point-ink); font-weight: 650; min-height: 28px; }
+.cd-share-balance strong { color: var(--cd-muted); font-weight: 600; font-size: 13px; }
+.cd-share-page .cd-composer .cd-toggle-row { min-height: 52px; padding: 10px 0 0; }
+.cd-share-page .cd-composer .cd-toggle-row strong { font-size: 15px; }
+.cd-share-page .cd-composer-footer { grid-template-columns: 1fr 2.2fr; gap: 10px; }
+.cd-share-page .cd-composer-footer :is(.cd-secondary,.cd-submit) {
+  justify-content: center;
+  border-radius: 24px;
+  min-height: 48px;
+  padding-inline: 10px;
+  font-size: 14px;
+}
+.cd-share-page .cd-composer-footer .cd-secondary { background: var(--cd-recess); color: var(--cd-ink); box-shadow: none; border: none; }
+.cd-share-page .cd-composer-footer .cd-submit:disabled {
+  opacity: 1;
+  background: var(--cd-accent-soft);
+  color: var(--cd-muted);
+  box-shadow: none;
+}
+@container (min-width: 590px) {
+  .cd-share-page .cd-composer .cd-composer-detail-grid { grid-template-columns: 1fr 1.2fr 1.45fr 1fr; }
+  .cd-share-page .cd-composer-footer { justify-self: end; grid-template-columns: 120px 238px; }
+}
+@media (max-width: 760px) and (max-height: 775px) {
+  .community-design .cd-share-page .cd-page-title { margin-block: -6px 0; }
+  .community-design .cd-share-page .cd-form.cd-composer { gap: 8px; }
+  .cd-share-page .cd-form .cd-share-editor > textarea { min-height: 76px; height: clamp(76px, 12vh, 100px); padding: 10px 12px; }
+  .cd-share-page .cd-composer .cd-photo-actions button { min-height: 46px; padding-block: 4px; }
+  .cd-share-page .cd-composer .cd-composer-details { margin-top: 2px; }
+  .cd-share-page .cd-composer .cd-composer-detail-grid { row-gap: 8px; }
+  .cd-share-page .cd-form .cd-filter-select select { min-height: 44px; }
+  .cd-share-page .cd-composer .cd-toggle-row { min-height: 44px; padding-top: 0; }
+  .cd-share-page .cd-composer-footer :is(.cd-secondary,.cd-submit) { min-height: 44px; }
+}
+@container (max-width: 320px) {
+  .cd-share-page .cd-composer-footer .cd-submit { gap: 4px; font-size: 13px; }
+  .cd-share-page .cd-composer .cd-photo-actions button { gap: 6px; }
+}

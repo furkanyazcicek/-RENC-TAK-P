@@ -1,7 +1,7 @@
 import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, LockKeyhole, Maximize2, MessageCircle, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, UsersRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, Info, LockKeyhole, Maximize2, MessageCircle, Pencil, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, UsersRound, X } from 'lucide-react'
 import { Coins, Trophy, Zap } from '../../components/ui/ArtIcon.js'
 import CommunitySubjectRail from './CommunitySubjectRail'
 import { useAuth } from '../../context/AuthContext'
@@ -201,7 +201,7 @@ function CommunityPhoto({ questionId, solutionId, label = 'Soru görseli', compa
   </div>
 }
 
-function PhotoPicker({ photo, onPhoto, disabled, onProcessing }) {
+function PhotoPicker({ photo, onPhoto, disabled, onProcessing, question = false }) {
   const [error, setError] = useState('')
   const [processing, setProcessing] = useState(false)
   const camera=useRef(null), gallery=useRef(null)
@@ -216,7 +216,21 @@ function PhotoPicker({ photo, onPhoto, disabled, onProcessing }) {
     <input ref={camera} type="file" accept="image/*" capture="environment" hidden disabled={disabled||processing} onChange={choose}/>
     <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={disabled||processing} onChange={choose}/>
     {photo&&<div className="cd-upload-preview"><img src={'data:image/jpeg;base64,'+photo} alt="Yüklenecek soru fotoğrafı"/><button type="button" className="cd-icon" disabled={disabled||processing} aria-label="Görseli kaldır" onClick={()=>onPhoto(null)}><X size={20}/></button></div>}
-    <div className="cd-upload-toolbar"><div className="cd-upload-summary"><span className="cd-upload-icon">{photo?<CheckCircle2 size={22}/>:<ImagePlus size={24}/>}</span><div><strong>{processing?'Görsel hazırlanıyor…':photo?'Fotoğraf hazır':'Soru fotoğrafı ekle'}</strong><small>JPG, PNG, WebP · En fazla 10 MB</small></div></div><div className="cd-photo-actions"><button type="button" disabled={disabled||processing} onClick={()=>camera.current.click()}><Camera size={19}/>Kamera</button><button type="button" disabled={disabled||processing} onClick={()=>gallery.current.click()}><ImagePlus size={19}/>{photo?'Değiştir':'Galeri'}</button></div></div>
+    <div className="cd-upload-toolbar">
+      {question
+        ? <span role="status" className={processing ? 'community-live-note' : 'sr-only'}>{processing ? 'Görsel hazırlanıyor…' : photo ? 'Fotoğraf hazır' : ''}</span>
+        : <div className="cd-upload-summary"><span className="cd-upload-icon">{photo?<CheckCircle2 size={22}/>:<ImagePlus size={24}/>}</span><div><strong>{processing?'Görsel hazırlanıyor…':photo?'Fotoğraf hazır':'Soru fotoğrafı ekle'}</strong><small>JPG, PNG, WebP · En fazla 10 MB</small></div></div>}
+      <div className="cd-photo-actions" role="group" aria-label="Fotoğraf ekle">
+        <button type="button" disabled={disabled||processing} onClick={()=>camera.current.click()}>
+          {question ? <img src="/images/interface/share-camera.webp" width="34" height="34" alt=""/> : <Camera size={19}/>}
+          Kamera
+        </button>
+        <button type="button" disabled={disabled||processing} onClick={()=>gallery.current.click()}>
+          {question ? <img src="/images/interface/share-gallery.webp" width="34" height="34" alt=""/> : <ImagePlus size={19}/>}
+          {photo?'Değiştir':'Galeri'}
+        </button>
+      </div>
+    </div>
     <ErrorMessage message={error} />
   </div>
 }
@@ -231,9 +245,30 @@ function readGuestDraft() {
   }
 }
 
+function QuestionHeader({ onClose, mediaEnabled }) {
+  const [showInfo, setShowInfo] = useState(false)
+  const closeInfo = useCallback(() => setShowInfo(false), [])
+  return <header className="cd-page-title">
+    <button className="cd-icon" type="button" aria-label="Geri dön" onClick={onClose}><ArrowLeft size={23}/></button>
+    <h1>Soru paylaş</h1>
+    <button className="cd-icon" type="button" aria-label="Paylaşım bilgileri" aria-haspopup="dialog" onClick={()=>setShowInfo(true)}><Info size={21}/></button>
+    <Modal community open={showInfo} title="Paylaşım bilgileri" onClose={closeInfo}>
+      <div className="cd-share-info">
+        <p>Sorun yayınlanmadan önce incelenir. Kişisel bilgilerini paylaşma.</p>
+        {mediaEnabled && <p>En fazla 10 MB boyutunda JPG, PNG veya WebP dosyası ekleyebilirsin.</p>}
+        <p>Anonim paylaşımı seçersen kullanıcı adın gizlenir.</p>
+        <p>Ödülü, çözümü ilk onaylanan öğrenci kazanır. Ödül verilmeden sorunu geri çekersen puanın iade edilir.</p>
+        <button className="cd-primary" type="button" onClick={closeInfo}>Tamam</button>
+      </div>
+    </Modal>
+  </header>
+}
+
 function Composer({ catalog, status, questionId, solutionId, pointBalance, reward = 0, onDone, onClose }) {
   const attachOnly = Boolean(questionId && solutionId === 'question') || Boolean(solutionId && solutionId !== 'question')
   const solution = Boolean(questionId && !attachOnly)
+  const question = !attachOnly && !solution
+  const [showNote, setShowNote] = useState(false)
   const [draft] = useState(() => attachOnly || solution ? '' : readGuestDraft())
   const [body, setBody] = useState(draft)
 
@@ -282,22 +317,41 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, rewar
     }, onDone)
   }
   return <form className="cd-form cd-composer cd-hybrid-composer" onSubmit={submit}>
-    {!attachOnly&&<label className="cd-hybrid-main-field">{solution?'Çözümün':'Sorunu yaz'}<textarea rows={4} value={body} maxLength={solution?3000:2000} disabled={!!createdId} onChange={e=>setBody(e.target.value)} placeholder={solution?'Çözüm adımlarını anlat…':'Soruyu buraya yaz veya fotoğraf ekle…'}/></label>}
-    {status.mediaEnabled && <PhotoPicker photo={photo} onPhoto={setPhoto} onProcessing={setProcessing} disabled={action.busy || (createdId && !attachOnly)} />}
-    {!attachOnly&&!solution&&<label className="cd-hybrid-note-field"><span>Nerede takıldın?<small>İsteğe bağlı</small></span><textarea rows={2} maxLength={1000} value={caption} disabled={!!createdId} onChange={e=>setCaption(e.target.value)} placeholder="Anlamakta zorlandığın adım…"/></label>}
-    {!attachOnly&&!solution&&<fieldset className="cd-composer-details"><legend>Soru bilgileri · {gradeName(status.grade)}</legend><div className="cd-composer-detail-grid">
+    {solution && <label className="cd-hybrid-main-field">Çözümün<textarea rows={4} value={body} maxLength={3000} disabled={!!createdId} onChange={e=>setBody(e.target.value)} placeholder="Çözüm adımlarını anlat…"/></label>}
+    {question && <div className="cd-share-editor">
+      <div className="cd-share-heading">
+        <label htmlFor="share-question">Soru ekle</label>
+        <button type="button" aria-expanded={showNote} aria-controls="share-note" onClick={()=>setShowNote(!showNote)}>
+          <Pencil size={16}/>{showNote?'Notu gizle':caption.trim()?'Notu göster':'Not ekle'}
+        </button>
+      </div>
+      <textarea id="share-question" rows={4} value={body} maxLength={2000} disabled={!!createdId} onChange={e=>setBody(e.target.value)} placeholder="Sorunu buraya yaz…"/>
+      <div id="share-note" hidden={!showNote}>
+        <label>Nerede takıldın?<textarea rows={2} maxLength={1000} value={caption} disabled={!!createdId} onChange={e=>setCaption(e.target.value)} placeholder="Anlamakta zorlandığın adım…"/></label>
+      </div>
+    </div>}
+    {status.mediaEnabled && <PhotoPicker question={question} photo={photo} onPhoto={setPhoto} onProcessing={setProcessing} disabled={action.busy || (createdId && !attachOnly)} />}
+    {question&&<fieldset className="cd-composer-details"><legend className="sr-only">Soru bilgileri · {gradeName(status.grade)}</legend><div className="cd-composer-detail-grid">
       <label>Sınav / düzey<span className="cd-filter-select"><select value={context} disabled={!!createdId} onChange={e=>{setContext(e.target.value);setSubject('');setTopicId('')}}>{contexts.map(item=><option key={item}>{item}</option>)}</select><ChevronDown size={16}/></span></label>
       <label>Ders<span className="cd-filter-select"><select value={subject} disabled={!!createdId} required onChange={e=>{setSubject(e.target.value);setTopicId('')}}><option value="">Ders seç</option>{subjects.map(item=><option key={item}>{item}</option>)}</select><ChevronDown size={16}/></span></label>
-      <label>Konu<span className="cd-filter-select"><select value={topicId} disabled={!!createdId} required onChange={e=>setTopicId(e.target.value)}><option value="">Konu seç</option>{topics.map(item=><option key={item.id} value={item.id}>{item.topic}</option>)}</select><ChevronDown size={16}/></span></label>
+      <label>Konu<span className="cd-filter-select"><select value={topicId} disabled={!subject || !!createdId} required onChange={e=>setTopicId(e.target.value)}><option value="">Konu seç</option>{topics.map(item=><option key={item.id} value={item.id}>{item.topic}</option>)}</select><ChevronDown size={16}/></span></label>
       <label>Çözüm ödülü<span className="cd-filter-select"><select value={rewardPoints} disabled={!!createdId} onChange={e=>setRewardPoints(Number(e.target.value))}>{QUESTION_REWARDS.map(item=><option key={item} value={item} disabled={item>pointBalance}>{item} puan</option>)}</select><ChevronDown size={16}/></span></label>
     </div></fieldset>}
-    {!attachOnly&&!solution&&!createdId&&<><div className="cd-point-reservation"><span className="cd-context-icon"><Coins size={19}/></span><div><strong>{num(pointBalance)} puanın var</strong><small>{pointBalance>=rewardPoints?'Ödül ayrılınca '+num(pointBalance-rewardPoints)+' puanın kalacak.':'Ödül için en az 5 puan gerekir.'}</small></div><span className="cd-point-cost">−{rewardPoints} puan</span></div><p className="cd-point-hint">Ödül başka bir öğrencinin ilk onaylanan çözümüne verilir. Ödül verilmeden sorunu geri çekersen puanların iade edilir.</p></>}
+    {question && !createdId && <div className="cd-share-balance" role="status">
+      <span><Coins size={21}/>{num(pointBalance)} puan</span>
+      <strong>{pointBalance>=rewardPoints ? 'Kalan ' + num(pointBalance-rewardPoints) + ' puan' : 'En az 5 puan gerekir.'}</strong>
+    </div>}
     {solution&&reward>0&&<div className="cd-point-reservation"><span className="cd-context-icon"><Coins size={19}/></span><div><strong>+{reward} puan çözüm ödülü</strong><small>İlk onaylanan çözüm ödülü kazanır.</small></div></div>}
-    {!attachOnly&&<label className="cd-toggle-row"><span><strong>Anonim paylaş</strong><small>Kullanıcı adın gizlenir.</small></span><input type="checkbox" checked={anonymous} disabled={!!createdId} onChange={e=>setAnonymous(e.target.checked)}/><span className="cd-switch" aria-hidden="true"/></label>}
+    {!attachOnly&&<label className="cd-toggle-row"><span><strong>Anonim paylaş</strong>{solution&&<small>Kullanıcı adın gizlenir.</small>}</span><input type="checkbox" checked={anonymous} disabled={!!createdId} onChange={e=>setAnonymous(e.target.checked)}/><span className="cd-switch" aria-hidden="true"/></label>}
     {createdId && !attachOnly && <p className="community-live-note">Metin kaydedildi. Görsel yüklemesi tamamlanınca incelemeye hazır olacak.</p>}
     <ErrorMessage message={action.error} />
-    <footer className="cd-composer-footer"><p className="cd-form-hint"><ShieldCheck size={17}/>Görsel ve metinde kişisel bilgi bulunmasın.</p><button className="cd-primary cd-submit" type="submit" disabled={!readyToSubmit||action.busy}>{action.busy?'Gönderiliyor…':attachOnly?'Görseli yükle':createdId?'Yüklemeyi yeniden dene':'İncelemeye gönder'}<ArrowRight size={18}/></button></footer>
-    <Button variant="secondary" onClick={onClose} disabled={action.busy}>Vazgeç</Button>
+    <footer className="cd-composer-footer">
+      {question
+        ? <button type="button" className="cd-secondary" onClick={onClose} disabled={action.busy}>Vazgeç</button>
+        : <p className="cd-form-hint"><ShieldCheck size={17}/>Görsel ve metinde kişisel bilgi bulunmasın.</p>}
+      <button className="cd-primary cd-submit" type="submit" disabled={!readyToSubmit||action.busy}>{action.busy?'Gönderiliyor…':attachOnly?'Görseli yükle':createdId?'Yüklemeyi yeniden dene':'İncelemeye gönder'}<ArrowRight size={18}/></button>
+    </footer>
+    {!question&&<Button variant="secondary" onClick={onClose} disabled={action.busy}>Vazgeç</Button>}
   </form>
 }
 
@@ -890,7 +944,7 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   const tabs=[['feed','Akış'],['mine','Paylaşımlarım'],['saved','Kayıtlılar'],...(COMMUNITY_CONNECTIONS && status.socialEnabled?[['friends','Arkadaşlar'],['inbox','Mesajlar']]:[]),['profile','Profilim']]
   const showComposer = params.get('bolum')==='paylas' && status.writeEnabled
   const openCompose = ()=>{setParams({paylas:'1'})}
-  if(showComposer)return <section className="cd-composer-page"><header className="cd-page-title"><button className="cd-icon" type="button" aria-label="Geri dön" onClick={closeCompose}><ArrowLeft size={23}/></button><div><h1>Soru paylaş</h1><p>Sorun yayınlanmadan önce incelenecek.</p></div></header>
+  if(showComposer)return <section className="cd-composer-page cd-share-page"><QuestionHeader onClose={closeCompose} mediaEnabled={status.mediaEnabled}/>
     <State resource={catalog} empty="Konu kataloğu bulunamadı.">{topics=><State resource={summary} empty="Puan bakiyesi bulunamadı.">{points=><Composer catalog={topics} status={status} pointBalance={points.pointBalance} onClose={closeCompose} onDone={()=>{closeCompose();changeView('mine');changed();setNotice('Sorun inceleme kuyruğuna gönderildi.')}}/>}</State>}</State></section>
   return <>
     {view!=='feed'&&view!=='profile'&&!detail&&!peer&&!thread&&<nav className="community-live-tabs" aria-label="Topluluk gezinme">{tabs.map(([id,label])=><button type="button" key={id} aria-current={view===id?'page':undefined} onClick={()=>changeView(id)}>{label}</button>)}</nav>}
