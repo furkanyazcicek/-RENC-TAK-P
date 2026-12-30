@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowDownRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clock3, History, Minus, Pencil, Plus } from '../../components/ui/ArtIcon.js'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
-import { calcNet, buildSubjectPerformance, resolveBranchExamNet } from '../../lib/examHelpers'
+import { calcNet, buildSubjectPerformance, COMMON_SUBJECTS, resolveBranchExamNet } from '../../lib/examHelpers'
 import { accuracy, combineStudyEntries, examTotalNet, splitBySource, totals, subjectBreakdown, toKey } from '../../lib/insights'
 import { offsetStudyDate, recentExamSeries, studyWindow } from '../../lib/studentHomeStats'
 import { buildTopicStats } from '../../lib/topicHelpers'
@@ -11,6 +11,7 @@ import { branchExamMinutes, mockExamMinutes } from '../../lib/examDuration'
 import { compareStudyPeriods, studyMetricDelta } from '../../lib/studyComparison'
 import { buildTopicStudyNeeds, topicIdentity, TOPIC_STUDY_BANDS, TOPIC_STUDY_MIN_QUESTIONS } from '../../lib/topicStudyNeeds'
 import AnalysisIcon from '../../components/study/AnalysisIcon'
+import CommunitySubjectRail from './CommunitySubjectRail'
 import '../../styles/analysis.css'
 import StudyStopwatchCard from '../../components/study/StudyStopwatchCard'
 
@@ -609,7 +610,7 @@ function TopicStatus({ status }) {
   return <span className="cd-topic-status" data-status={status}>{TOPIC_STATUS[status].label}</span>
 }
 
-function TopicNeedGraph({ rows, metric, selected, onSelect }) {
+function TopicNeedGraph({ rows, metric, selected, onSelect, showSubject }) {
   const [opened, setOpened] = useState(null)
   const netMode = metric === 'net'
   const scale = Math.max(1, ...rows.map(row => row.incorrect + row.empty))
@@ -617,7 +618,7 @@ function TopicNeedGraph({ rows, metric, selected, onSelect }) {
     <div className="cd-topic-chart-axis" data-metric={metric} aria-hidden="true"><div>{netMode ? <><span>%0</span><span>%50</span><span>%75</span><span>%100</span></> : <><span>0</span><span>{number(scale)} soru</span></>}</div></div>
     <div className="cd-topic-graph" role="group" aria-label={netMode ? 'Konu net başarı grafiği' : 'Konu yanlış ve boş dağılımı'}>
       {rows.map(row => <button type="button" key={row.key} className="cd-topic-graph-row" aria-pressed={row.key === selected} onClick={() => { setOpened(row.key); onSelect(row.key) }}>
-        <span className="cd-topic-graph-name"><strong>{row.topic}</strong><small>{row.subject} · {number(row.solved)} soru</small></span>
+        <span className="cd-topic-graph-name"><strong>{row.topic}</strong><small>{showSubject && `${row.subject} · `}{number(row.solved)} soru</small></span>
         <span className="cd-topic-graph-track" data-metric={metric} aria-hidden="true">
           {netMode ? row.netPct != null && <i style={{ width: `${row.netPct}%`, background: TOPIC_STATUS[row.status].color }} /> : <><i style={{ width: `${100 * row.incorrect / scale}%`, background: COLORS.incorrect }} /><i style={{ width: `${100 * row.empty / scale}%`, background: COLORS.empty }} /></>}
         </span>
@@ -670,13 +671,25 @@ function TopicNeedDetail({ row }) {
 
 function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, initialKey }) {
   const [days, setDays] = useState(30)
-  const [subject, setSubject] = useState('all')
   const [status, setStatus] = useState('all')
   const [metric, setMetric] = useState('net')
   const [selectedKey, setSelectedKey] = useState(initialKey)
   const all = useMemo(() => buildTopicStudyNeeds({ dailyLogs, branchExams, topicOptions, today, days }), [dailyLogs, branchExams, topicOptions, today, days])
-  const subjects = [...new Set(all.map(row => row.subject))].sort((a, b) => a.localeCompare(b, 'tr'))
-  const bySubject = subject === 'all' ? all : all.filter(row => row.subject === subject)
+  // Konu kısayolundan gelindiyse o dersi, aksi halde en öncelikli konunun dersini aç.
+  const [selectedSubject, setSubject] = useState(() => all.find(row => row.key === initialKey)?.subject ?? all[0]?.subject)
+  const subject = selectedSubject ?? all[0]?.subject ?? ''
+  const available = new Set(all.map(row => row.subject))
+  if (subject) available.add(subject)
+  const subjects = [
+    ...COMMON_SUBJECTS.filter(name => available.has(name)),
+    ...[...available].filter(name => !COMMON_SUBJECTS.includes(name)).sort((a, b) => a.localeCompare(b, 'tr')),
+  ]
+  const bySubject = subject ? all.filter(row => row.subject === subject) : all
+  function changeSubject(name) {
+    setSubject(name)
+    setStatus('all')
+    setSelectedKey(null)
+  }
   const totalsByStatus = Object.keys(TOPIC_STATUS).map(key => [key, bySubject.filter(row => row.status === key).length])
   const rows = bySubject.filter(row => status === 'all' || row.status === status)
   if (metric === 'errors') rows.sort((a, b) => (b.incorrect + b.empty) - (a.incorrect + a.empty))
@@ -684,11 +697,14 @@ function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, initialKe
   return <section className="cd-section cd-topic-needs-card">
     <div className="cd-compare-heading"><div><h2>Konu eksikleri</h2></div><Segmented label="Konu analiz dönemi" choices={[[7, '7 gün'], [30, '30 gün'], [60, '60 gün']]} value={days} onChange={setDays} /></div>
     {all.length > 0 ? <>
-      <label className="cd-branch-select">Ders<select value={subject} onChange={event => { setSubject(event.target.value); setStatus('all'); setSelectedKey(null) }}><option value="all">Tüm dersler</option>{subjects.map(name => <option key={name}>{name}</option>)}</select></label>
+      <CommunitySubjectRail subjects={subjects} value={subject} onChange={changeSubject} />
       <div className="cd-topic-overview" role="group" aria-label="Konu çalışma önceliği filtreleri">{totalsByStatus.map(([key, count]) => <button type="button" key={key} data-status={key} aria-pressed={status === key} onClick={() => setStatus(status === key ? 'all' : key)}><strong>{count}</strong><small>{TOPIC_STATUS[key].short}</small></button>)}</div>
-      <div className="cd-topic-graph-heading"><div><h3>{metric === 'net' ? 'Konu başarı sıralaması' : 'Yanlış ve boş soru dağılımı'}</h3><p>{rows.length} konu</p></div>{status !== 'all' && <button type="button" className="cd-text-button" onClick={() => setStatus('all')}>Tümü</button>}</div>
+      <div className="cd-topic-graph-heading"><div><h3>{metric === 'net' ? 'Konu başarı sıralaması' : 'Yanlış ve boş soru dağılımı'}</h3><p role="status">{subject || 'Tüm dersler'} · {rows.length} konu</p></div>{status !== 'all' && <button type="button" className="cd-text-button" onClick={() => setStatus('all')}>Tüm konular</button>}</div>
       <Segmented label="Konu grafiği ölçüsü" choices={[["net", "Net başarısı"], ["errors", "Yanlış + boş"]]} value={metric} onChange={setMetric} />
-      {chosen ? <><TopicNeedGraph rows={rows} metric={metric} selected={chosen.key} onSelect={setSelectedKey} /><TopicNeedDetail key={chosen.key} row={chosen} /></> : <p className="cd-chart-note">Bu filtreye uygun konu bulunmuyor.</p>}
+      {chosen ? <>
+        <TopicNeedGraph key={subject} rows={rows} metric={metric} selected={chosen.key} onSelect={setSelectedKey} showSubject={!subject} />
+        <TopicNeedDetail key={chosen.key} row={chosen} />
+      </> : <p className="cd-chart-note">{bySubject.length ? 'Bu filtreye uygun konu bulunmuyor.' : `Son ${days} günde bu derse ait konu kaydı yok.`}</p>}
       <details className="cd-topic-method"><summary>Öncelik nasıl hesaplanıyor?</summary><p>Net başarısı, netin toplam soru sayısına oranıdır (en düşük %0). En az {TOPIC_STUDY_MIN_QUESTIONS} soru ölçülen konularda %{TOPIC_STUDY_BANDS.priority} altı öncelikli, %{TOPIC_STUDY_BANDS.priority}–{TOPIC_STUDY_BANDS.review - 1} arası pekiştirme, %{TOPIC_STUDY_BANDS.review} ve üzeri güçlü olarak gösterilir. Daha az soru kaydı olan konular ölçüm bekler.</p><p>Konusu belirtilmiş günlük kayıtlar ve branş denemeleri kullanılır. ≈ işaretli süreler tahmindir.</p></details>
     </> : (
       <AnalysisEmpty icon="topics">

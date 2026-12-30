@@ -341,6 +341,41 @@
 .analysis-page .cd-compare-dates > div { padding: 14px; gap: 6px; }
 .analysis-page .cd-compare-dates strong { font-size: 15px; }
 .analysis-page .cd-compare-dates > div + div { color: var(--cd-accent); background: var(--analysis-tint); }
+.analysis-page .cd-subject-rail { min-width: 0; container-type: inline-size; }
+.analysis-page .cd-topic-needs-card .cd-subjects {
+  margin: 0 26px;
+  padding: 0;
+  gap: 4px;
+  scroll-behavior: auto;
+  scroll-snap-type: x mandatory;
+  mask-image: none;
+}
+.analysis-page .cd-topic-needs-card .cd-subjects button {
+  flex: 1 0 calc((100% - 28px) / 8);
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  gap: 5px;
+  font-size: 12px;
+  scroll-snap-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 645px) {
+  .analysis-page .cd-topic-needs-card .cd-subjects button { flex-basis: calc((100% - 16px) / 5); }
+}
+@container (max-width: 430px) {
+  .analysis-page .cd-topic-needs-card .cd-subjects button { flex-basis: calc((100% - 12px) / 4); font-size: 11px; }
+}
+@container (max-width: 315px) {
+  .analysis-page .cd-topic-needs-card .cd-subjects button { flex-basis: calc((100% - 8px) / 3); }
+}
+.analysis-page .cd-subjects .cd-subject-illustration { width: 44px; height: 44px; }
+.analysis-page .cd-subjects .cd-subject-illustration img { width: 35px; height: 35px; }
+.analysis-page .cd-subject-rail > .cd-icon { display: grid; top: 8px; }
+.analysis-page .cd-rail-back { left: -14px; }
+.analysis-page .cd-rail-next { right: -14px; }
+.analysis-page .cd-topic-graph-heading p[role="status"] { font-size: 13px; overflow-wrap: anywhere; }
 .analysis-page .cd-topic-overview { gap: 6px; }
 .analysis-page .cd-topic-overview button { border-radius: 14px; gap: 7px; padding-block: 13px; }
 .analysis-page .cd-topic-method p { font-size: 12px; margin-top: 8px; }
