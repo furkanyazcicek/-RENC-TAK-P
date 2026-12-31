@@ -32,7 +32,11 @@
 }
 .cd-points-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cd-points-heading h2 { font-size: 22px; font-weight: 760; letter-spacing: -.04em; }
-.cd-points-heading .cd-discover-badge-link { width: auto; gap: 4px; font-size: 12px; }
+.cd-experience { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; line-height: 1.3; }
+.cd-experience strong { color: var(--cd-ink); font-weight: 720; font-variant-numeric: tabular-nums; }
+.cd-points-heading .cd-discover-badge-link { width: auto; padding-block: 4px; gap: 6px; font-size: 11px; }
+.cd-points-heading .cd-experience { display: grid; gap: 1px; }
+.cd-points-heading .cd-experience strong { font-size: 13px; }
 .cd-points-heading .cd-discover-badge-link:hover { color: var(--cd-accent-strong); }
 .cd-points-balance { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; flex: 1; padding-block: 16px 24px; text-align: center; }
 .cd-points-balance img { width: 232px; height: auto; }
@@ -155,7 +159,8 @@
 @media (max-width: 360px) {
   .community-design .cd-points-dialog { --points-gutter: 14px; }
   .cd-points-heading h2 { font-size: 19px; }
-  .cd-points-heading .cd-discover-badge-link { font-size: 11px; gap: 2px; }
+  .cd-points-heading .cd-discover-badge-link { gap: 4px; }
+  .cd-points-heading .cd-experience strong { font-size: 11px; }
   .cd-points-detail .cd-discover-leaders .cd-avatar { width: 32px; height: 32px; }
   .cd-point-level-list li { gap: 6px; }
 }

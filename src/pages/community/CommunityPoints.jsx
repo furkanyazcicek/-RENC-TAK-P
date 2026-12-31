@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Award, CheckCircle2, ChevronRight, Coins, MessageSquareText, Trophy, X, Zap } from '../../components/ui/ArtIcon.js'
+import { Award, CheckCircle2, ChevronRight, Coins, Experience, MessageSquareText, Trophy, X } from '../../components/ui/ArtIcon.js'
 import { POINT_LEVELS, POINT_RANK_PERIODS, pointLevel } from '../../lib/communityPoints'
 import '../../styles/community-points.css'
 
@@ -140,7 +140,9 @@ export default function CommunityPoints({ summary, full = false, ...ranking }) {
   const level = pointLevel(total)
   const badges = (
     <button type="button" className="cd-text-button cd-discover-badge-link" onClick={ranking.onOwnProfile}>
-      <Zap size={16} /> {num(summary.xp)} XP · Rozetlerim <ChevronRight size={15} />
+      <Experience size={full ? 24 : 20} />
+      <span className="cd-experience"><strong>{num(summary.xp)} tecrübe</strong> Rozetlerim</span>
+      <ChevronRight size={15} aria-hidden="true" />
     </button>
   )
 

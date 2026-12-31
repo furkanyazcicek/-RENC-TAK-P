@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Clock3, Coins, Heart, MessageCircleQuestion, Trophy, Zap } from '../../components/ui/ArtIcon.js'
+import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Clock3, Coins, Experience, Heart, MessageCircleQuestion, Trophy } from '../../components/ui/ArtIcon.js'
 import { communityBadges } from '../../lib/communityBadges'
 import AchievementMark from '../../components/ui/AchievementMark'
 import { pointLevel } from '../../lib/communityPoints'
@@ -34,7 +34,11 @@ export function CommunityProfileHero({ avatar, name, username, subtitle, feature
         <div><span>Sonraki seviye <strong>{level.next.name}</strong></span><span>{number(level.next.minimum - earnedPoints)} puan kaldı</span></div>
         <div className="cd-community-level-track" role="progressbar" aria-label={`${level.next.name} seviyesine ilerleme`} aria-valuemin={level.minimum} aria-valuemax={level.next.minimum} aria-valuenow={earnedPoints}><span style={{ width: `${level.progress}%` }} /></div>
       </div> : <p className="cd-community-profile-hint">En üst topluluk seviyesine ulaştın.</p>}
-      <div className="cd-community-profile-detail"><span><Zap size={15} aria-hidden="true" /><strong>{number(stats.xp)} XP</strong></span><span>{number(stats.questions)} soru paylaşıldı</span>{pointBalance !== undefined && <span className="cd-community-private-balance"><Coins size={16} aria-hidden="true" /><strong>{number(pointBalance)} puan</strong> kullanılabilir</span>}</div>
+      <div className="cd-community-profile-detail">
+        <span><Experience size={18} /><strong>{number(stats.xp)} tecrübe</strong></span>
+        <span>{number(stats.questions)} soru paylaşıldı</span>
+        {pointBalance !== undefined && <span className="cd-community-private-balance"><Coins size={16} aria-hidden="true" /><strong>{number(pointBalance)} puan</strong> kullanılabilir</span>}
+      </div>
     </>}
     {socialActions && <div className="cd-community-profile-actions">{socialActions}</div>}
     {socialHint && <p className="cd-community-profile-hint">{socialHint}</p>}
