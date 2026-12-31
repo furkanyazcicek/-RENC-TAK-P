@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Bell, Bookmark, Camera, ChartNoAxesCombined, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, Heart, Home, ImagePlus, Layers3, MessageCircle, Moon, NotebookPen, Plus, Search, ShieldCheck, UsersRound, SlidersHorizontal, Sun, UserRound, X } from 'lucide-react'
 import { QuestionPoint, Trophy } from '../../components/ui/ArtIcon.js'
 import CommunityPoints, { PointsDialog } from './CommunityPoints'
+import useSheetDismiss from '../../components/ui/useSheetDismiss'
 import CommunitySubjectRail from './CommunitySubjectRail'
 import Logo from '../../components/ui/Logo'
 import '../../styles/community-design.css'
@@ -225,6 +226,7 @@ function GlassSelect({ label, value, options, allLabel, onChange, disabled = fal
 
 function FeedFilterPanel({ anchor, initial, posts, blocked, search, friendIds, onApply, onClose }) {
   const dialogRef = useRef(null)
+  useSheetDismiss(dialogRef, onClose)
   const [draft, setDraft] = useState(initial)
   const subjects = [...new Set([...Object.keys(SUBJECTS), draft.subject])].filter(value => value !== 'Tümü')
   const topics = [...new Set([...(SUBJECTS[draft.subject] || []), draft.topic])].filter(value => value !== 'Tümü')
@@ -251,6 +253,7 @@ function FeedFilterPanel({ anchor, initial, posts, blocked, search, friendIds, o
 
   return <dialog ref={dialogRef} className="cd-question-filter" aria-label="Soruları filtrele" onCancel={event => { event.preventDefault(); onClose() }} onClick={event => { if (event.target === event.currentTarget) onClose() }}>
     <form className="cd-question-filter-form" onSubmit={event => { event.preventDefault(); onApply(draft) }}>
+      <span data-sheet-grip className="cd-sheet-grip" aria-hidden="true" />
       <header className="cd-question-filter-header"><div><SlidersHorizontal size={19} strokeWidth={1.9} /><h2>Soruları filtrele</h2></div><button type="button" className="cd-icon cd-question-filter-close" aria-label="Kapat" onClick={onClose}><X size={21} /></button></header>
       <div className="cd-question-filter-fields">
         <GlassSelect label="Ders" value={draft.subject} options={subjects} allLabel="Tüm dersler" onChange={subject => setDraft(current => ({ ...current, subject, topic: 'Tümü' }))} />
@@ -265,6 +268,7 @@ function FeedFilterPanel({ anchor, initial, posts, blocked, search, friendIds, o
 
 function Sheet({ title, onClose, children, wide = false }) {
   const ref = useRef(null)
+  useSheetDismiss(ref, onClose)
   useEffect(() => {
     const dialog = ref.current
     dialog.showModal()
@@ -272,7 +276,7 @@ function Sheet({ title, onClose, children, wide = false }) {
   }, [])
   return <dialog ref={ref} className={`cd-sheet ${wide ? 'cd-sheet-wide' : ''}`} onCancel={event => { event.preventDefault(); onClose() }} onClick={event => { if (event.target === event.currentTarget) onClose() }} aria-label={title}>
     <div className="cd-sheet-content">
-      <div className="cd-sheet-grip" />
+      <div data-sheet-grip className="cd-sheet-grip" aria-hidden="true" />
       <header><h2>{title}</h2><IconButton icon={X} label="Kapat" onClick={onClose} /></header>
       {children}
     </div>

@@ -4,6 +4,7 @@ import { X } from './ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { IconButton } from './Button'
 import { useStudentTheme } from './studentTheme'
+import useSheetDismiss from './useSheetDismiss'
 
 /**
  * Modal — Escape ile kapanan, odak tuzağı olan, mobilde alttan açılan diyalog.
@@ -40,6 +41,7 @@ export default function Modal({
   const panelRef = useRef(null)
   const previouslyFocused = useRef(null)
   const studentTheme = useStudentTheme()
+  useSheetDismiss(panelRef, onClose, Boolean(open))
 
   useEffect(() => {
     if (!open) return
@@ -114,7 +116,7 @@ export default function Modal({
           )}
         >
           {/* Mobilde aşağı çekme göstergesi */}
-          <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
+          <div data-sheet-grip className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
             <span className="h-1 w-10 rounded-full bg-ink/15" />
           </div>
 

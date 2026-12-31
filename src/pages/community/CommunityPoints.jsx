@@ -1,12 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Award, CheckCircle2, ChevronRight, Experience, MessageSquareText, QuestionPoint, Trophy, X } from '../../components/ui/ArtIcon.js'
 import { POINT_LEVELS, POINT_RANK_PERIODS, pointLevel } from '../../lib/communityPoints'
+import useSheetDismiss from '../../components/ui/useSheetDismiss'
 import '../../styles/community-points.css'
 
 const num = value => Number(value ?? 0).toLocaleString('tr-TR')
 
 export function PointsDialog({ onClose, children }) {
   const ref = useRef(null)
+  useSheetDismiss(ref, onClose)
   useLayoutEffect(() => {
     const dialog = ref.current
     const overflow = document.body.style.overflow
@@ -22,6 +24,7 @@ export function PointsDialog({ onClose, children }) {
     <dialog ref={ref} className="cd-sheet cd-points-dialog" aria-label="Soru puanın ve sıralama"
       onCancel={event => { event.preventDefault(); onClose() }}
       onClick={event => { if (event.target === event.currentTarget) onClose() }}>
+      <span data-sheet-grip className="cd-sheet-grip" aria-hidden="true" />
       <button type="button" className="cd-icon cd-points-close" aria-label="Kapat" onClick={onClose}>
         <X size={21} aria-hidden="true" />
       </button>
@@ -164,7 +167,7 @@ export default function CommunityPoints({ summary, full = false, ...ranking }) {
   return (
     <div className="cd-points-layout">
       <section className="cd-points-summary" aria-label="Soru puanı özeti">
-        <div className="cd-points-heading"><h2>Soru puanım</h2>{badges}</div>
+        <div data-sheet-header className="cd-points-heading"><h2>Soru puanım</h2>{badges}</div>
         <div className="cd-points-balance">
           <img src="/images/interface/puan-ucagi.webp" width="672" height="448" alt="" />
           <div>

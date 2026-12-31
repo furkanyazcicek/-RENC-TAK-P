@@ -143,8 +143,9 @@
   .cd-points-layout { display: flex; flex-direction: column; min-height: min(748px, 92dvh); padding-bottom: var(--safe-area-inset-bottom); }
   .cd-points-summary { display: contents; }
   .cd-points-heading, .cd-points-balance, .cd-points-progress { padding-inline: var(--points-gutter); background: var(--points-summary); }
-  .cd-points-heading { position: sticky; top: 0; z-index: 1; padding-top: 8px; padding-right: 64px; }
-  .cd-points-dialog .cd-points-close { top: 8px; right: 8px; }
+  .cd-points-dialog > .cd-sheet-grip { position: absolute; inset: 8px 0 auto; z-index: 2; }
+  .cd-points-heading { position: sticky; top: 0; z-index: 1; padding-top: 16px; padding-right: 64px; }
+  .cd-points-dialog .cd-points-close { top: 16px; right: 8px; }
   .cd-points-balance { flex: none; grid-template-columns: minmax(0,1fr) 38%; align-items: center; padding-block: 4px 12px; text-align: left; }
   .cd-points-balance img { grid-column: 2; grid-row: 1; max-width: none; width: min(120%, 176px); }
   .cd-points-balance strong { font-size: min(42px, 21cqi); }

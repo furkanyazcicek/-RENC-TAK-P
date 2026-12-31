@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, BookOpen, Check, Copy, Download, FileText, FileUp, FolderInput, Image as ImageIcon, LayoutTemplate, Maximize2, Minus, MoreHorizontal, Plus, ScanLine, Star, Trash2, Type, X, ZoomIn, ZoomOut, Archive } from 'lucide-react'
 import { Button, Drawer, Field, Input, Modal, Select, Textarea } from '../ui'
+import useSheetDismiss from '../ui/useSheetDismiss'
 import NotebookFlow from './NotebookFlow'
 import NotebookToolbar from './NotebookToolbar'
 import NotebookInsert from './NotebookInsert'
@@ -36,6 +37,9 @@ export default function NotebookEditor({ doc, folders, onSave, root, cloud, prev
   const [pagesOpen, setPagesOpen] = useState(false), [settingsOpen, setSettingsOpen] = useState(false), [textsOpen, setTextsOpen] = useState(false)
   const [insertOpen, setInsertOpen] = useState(false), [templatesOpen, setTemplatesOpen] = useState(false), [moveOpen, setMoveOpen] = useState(false)
   const [audioOpen, setAudioOpen] = useState(false), [sourceOpen, setSourceOpen] = useState(false)
+  const audioPanel = useRef(null)
+  const closeAudio = () => setAudioOpen(false)
+  useSheetDismiss(audioPanel, closeAudio, audioOpen)
   const [confirm, setConfirm] = useState(null)
   const [textEdit, setTextEdit] = useState(null), [text, setText] = useState(''), [textSize, setTextSize] = useState(24), [textError, setTextError] = useState('')
   const [message, setMessage] = useState(''), [busy, setBusy] = useState('')
@@ -333,8 +337,9 @@ export default function NotebookEditor({ doc, folders, onSave, root, cloud, prev
       <button type="button" aria-label="Seçimi bırak" onClick={() => setSelection(null)}><X size={18}/></button>
     </div>}
 
-    <div className="defter-audio-dock" hidden={!audioOpen}>
-      <button type="button" className="defter-dock-close" aria-label="Ses panelini kapat" onClick={() => setAudioOpen(false)}><X size={18}/></button>
+    <div ref={audioPanel} className="defter-audio-dock" hidden={!audioOpen}>
+      <span data-sheet-grip className="absolute inset-x-0 top-2 mx-auto h-1 w-10 rounded-full bg-ink/20 sm:hidden" aria-hidden="true" />
+      <button type="button" className="defter-dock-close" aria-label="Ses panelini kapat" onClick={closeAudio}><X size={18}/></button>
       <NotebookAudio doc={doc} page={page} rec={recording} onSeek={seekCue}/>
     </div>
 

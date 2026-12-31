@@ -4,6 +4,7 @@ import { X } from './ArtIcon.js'
 import { cn } from '../../lib/cn'
 import { IconButton } from './Button'
 import { useStudentTheme } from './studentTheme'
+import useSheetDismiss from './useSheetDismiss'
 
 /**
  * Drawer — bağlamsal çalışma paneli.
@@ -40,6 +41,7 @@ export default function Drawer({
   const panelRef = useRef(null)
   const previouslyFocused = useRef(null)
   const studentTheme = useStudentTheme()
+  useSheetDismiss(panelRef, onClose, Boolean(open))
 
   useEffect(() => {
     if (!open) return undefined
@@ -124,7 +126,7 @@ export default function Drawer({
         )}
       >
         <span className="absolute inset-x-0 top-0 h-[3px] bg-aurora-line opacity-90 sm:hidden" aria-hidden="true" />
-        <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
+        <div data-sheet-grip className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
           <span className="h-1 w-10 rounded-full bg-ink/15" />
         </div>
 

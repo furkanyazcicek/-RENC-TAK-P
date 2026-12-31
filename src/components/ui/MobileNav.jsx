@@ -13,6 +13,7 @@ import SoftIcon from './SoftIcon'
 import UnreadBadge from './UnreadBadge'
 import { captureStudentProfile, isProductCapture } from '../../lib/productCapture'
 import { useStudentTheme } from './studentTheme'
+import useSheetDismiss from './useSheetDismiss'
 
 /**
  * MobileNav — mobil/tablette alt gezinme çubuğu + tam liste çekmecesi.
@@ -133,6 +134,7 @@ export default function MobileNav({ unreadMessageCount = 0 }) {
 function NavDrawer({ items, pathname, activePath, onClose, profile, role, onSignOut, unreadMessageCount }) {
   const studentTheme = useStudentTheme()
   const dialogRef = useRef(null)
+  useSheetDismiss(dialogRef, onClose)
   const closeRef = useRef(null)
   const groups = groupNavItems(items, role)
   const [openGroups, setOpenGroups] = useState(() => ({
@@ -176,8 +178,8 @@ function NavDrawer({ items, pathname, activePath, onClose, profile, role, onSign
         className="panel-mobile-drawer absolute inset-x-0 bottom-0 max-h-[min(90dvh,calc(100dvh-var(--safe-area-inset-top)))] overflow-y-auto overscroll-contain
                    rounded-t-[2rem] pb-safe-bottom shadow-overlay animate-fade-in-up"
       >
-        <div className="panel-mobile-drawer__head sticky top-0 z-10">
-          <div className="flex justify-center pb-1 pt-2.5" aria-hidden="true">
+        <div data-sheet-header className="panel-mobile-drawer__head sticky top-0 z-10">
+          <div data-sheet-grip className="flex justify-center pb-1 pt-2.5" aria-hidden="true">
             <span className="h-1 w-11 rounded-full bg-white/25" />
           </div>
           <div className="flex items-center justify-between gap-3 px-5 pb-4 pt-2">
