@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import {
-  Archive, ArrowLeft, ChevronRight, Copy, Download, FileUp, FolderInput, FolderPlus, MoreHorizontal,
-  NotebookPen, PanelLeft, Pencil, Plus, Search, Smartphone, Star, Trash2, Upload, Mic,
-} from 'lucide-react'
+import { Archive, FileUp, Folder, FolderInput, FolderPlus, LayoutGrid, List, Mic, Pencil, Smartphone, Star } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, ChevronRight, Copy, Download, FolderOpen, MoreHorizontal, NotebookPen, Plus, Search, Trash2, Upload, X } from '../ui/ArtIcon'
 import { Button, Drawer, IconButton } from '../ui'
 import Logo from '../ui/Logo'
 import { useStudentTheme } from '../ui/studentTheme'
-import { clone, pageText, uid } from '../../lib/defter/model'
+import { clone, pageText, PAPERS, uid } from '../../lib/defter/model'
 import {
   descendantIds, folderDepth, folderPath, folderTree, liveFolders, MAX_DEPTH, newFolder,
 } from '../../lib/defter/folders'
@@ -17,26 +15,33 @@ import { ActionMenu, ConfirmDialog, FolderDialog, FolderDot, MoveDialog, RenameD
 const TABS = [['tum', 'Tümü'], ['yeni', 'Son 7 gün'], ['favori', 'Favoriler'], ['dosyasiz', 'Klasörsüz']]
 const WEEK = 7 * 24 * 60 * 60 * 1000
 const OPEN_KEY = 'drkoc-defter-acik-klasorler'
+const VIEW_KEY = 'drkoc-defter-gorunum'
+const PAPERS_TO_START = ['blank', 'ruled', 'grid', 'dots']
 const DRAG_TYPE = 'application/x-drkoc-not'
 const dateText = iso => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })
 
-const SYNC_TEXT = {
-  saving: 'Kaydediliyor…', syncing: 'Eşitleniyor…', local: 'Cihazda kayıtlı', cloud: 'Hesabınla eşitlendi',
-  offline: 'Bağlantı bekleniyor', error: 'Kaydedilemedi', conflict: 'İki sürüm de korundu',
-}
-export function syncLabel({ status, cloud, unavailable }) {
-  if (!cloud) return { text: 'Bu tarayıcıda', tone: 'idle' }
-  if (unavailable && status !== 'error') return { text: 'Bu cihazda kayıtlı', tone: 'idle' }
-  const tone = status === 'cloud' ? 'cloud' : status === 'offline' ? 'offline' : status === 'error' ? 'error' : ['saving', 'syncing'].includes(status) ? 'busy' : 'idle'
-  return { text: SYNC_TEXT[status] ?? SYNC_TEXT.local, tone }
-}
-export function SyncBadge(props) {
-  const { text, tone } = syncLabel(props)
-  return <span className="defter-sync-pill" role="status"><span className={`defter-sync-dot is-${tone}`} aria-hidden="true"/>{text}</span>
+function FirstNote({ current, hasArchived, onCreate }) {
+  const [paper, setPaper] = useState('blank')
+  return <div className="defter-empty defter-start">
+    <img className="defter-empty-art" src="/images/interface/study-notebook.webp" width="120" height="120" alt=""/>
+    <h2>{current ? 'Bu klasör henüz boş' : hasArchived ? 'Yeni bir not oluştur' : 'İlk notunu oluştur'}</h2>
+    <p>Kâğıdını seç, yazmaya ya da çizmeye başla.</p>
+    <fieldset className="defter-samples">
+      <legend className="sr-only">Kâğıt türü</legend>
+      {PAPERS_TO_START.map(id => <label key={id}>
+        <input className="sr-only" type="radio" name="kagit" value={id} checked={paper === id} onChange={() => setPaper(id)}/>
+        <span className={`defter-sample defter-template-${id}`} aria-hidden="true">
+          {paper === id && <Check size={16} strokeWidth={3}/>}
+        </span>
+        <span>{PAPERS[id]}</span>
+      </label>)}
+    </fieldset>
+    <Button icon={Plus} size="lg" className="defter-new" onClick={() => onCreate(current?.id ?? null, paper)}>Yeni not</Button>
+  </div>
 }
 
 export default function NotebookHome({
-  docs, folders, root, homePath, preview, cloud, status, cloudInfo, firstSync, banners, missing,
+  docs, folders, root, homePath, preview, cloud, cloudInfo, firstSync, banners, missing,
   onCreateNote, onImportFile, onImportBackup, onSaveDoc, onSaveFolders, onDeleteFolder, onExport,
 }) {
   const studentTheme = useStudentTheme()
@@ -44,6 +49,10 @@ export default function NotebookHome({
   const folderId = params.get('klasor') || null
   const tab = params.get('sekme') || 'tum'
   const [query, setQuery] = useState('')
+  const [view, setView] = useState(() => {
+    try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid' } catch { return 'grid' }
+  })
+  const searchInput = useRef(null)
   const [drawer, setDrawer] = useState(false)
   const [folderDialog, setFolderDialog] = useState(null)
   const [moveDoc, setMoveDoc] = useState(null), [renameDoc, setRenameDoc] = useState(null), [deleteId, setDeleteId] = useState(null)
@@ -81,6 +90,16 @@ export default function NotebookHome({
     while (cur && !ancestors.includes(cur.id)) { ancestors.push(cur.id); cur = cur.parentId ? byId.get(cur.parentId) : null }
     if (ancestors.some(id => !openIds.has(id))) setOpenIds(prev => { const next = new Set([...prev, ...ancestors]); persistOpen(next); return next })
   }, [current?.id])
+
+  const searching = Boolean(query.trim())
+  function clearSearch() {
+    setQuery('')
+    searchInput.current?.focus()
+  }
+  function changeView(next) {
+    setView(next)
+    try { localStorage.setItem(VIEW_KEY, next) } catch { /* Tercih bu oturumda geçerli. */ }
+  }
 
   function go(next) {
     const p = new URLSearchParams(params)
@@ -129,10 +148,11 @@ export default function NotebookHome({
     setFolderDialog(null)
   }
 
-  const newMenu = [
-    { label: current ? `Yeni not · ${current.name}` : 'Yeni not', icon: NotebookPen, onSelect: () => onCreateNote(current?.id ?? null) },
-    { label: 'Yeni klasör', icon: FolderPlus, onSelect: () => setFolderDialog({ initial: { parentId: current && folderDepth(live, current.id) < MAX_DEPTH - 1 ? current.id : null } }) },
-    { divider: true },
+  const paperMenu = PAPERS_TO_START.map(id => ({
+    label: PAPERS[id], icon: () => <span className={`defter-paper-icon defter-paper-icon-${id}`} aria-hidden="true"/>,
+    onSelect: () => onCreateNote(current?.id ?? null, id),
+  }))
+  const importMenu = [
     { label: 'PDF veya fotoğraf içe aktar', icon: FileUp, onSelect: () => fileInput.current?.click() },
     { label: 'Yedek dosyası aç', icon: Upload, onSelect: () => backupInput.current?.click() },
   ]
@@ -168,7 +188,7 @@ export default function NotebookHome({
     return <li key={f.id} role="treeitem" aria-expanded={hasChildren ? open : undefined} aria-selected={current?.id === f.id}>
       <div className={`defter-folder-row ${dropId === f.id ? 'is-drop' : ''}`} data-active={current?.id === f.id} style={{ '--depth': node.depth }} {...dropProps(f.id)}>
         <button type="button" className="defter-folder-open" onClick={() => go({ klasor: f.id, sekme: null })}>
-          <FolderDot color={f.color}/><span className="defter-folder-name">{f.name}</span>
+          <Folder className={`defter-folder-icon defter-folder-${f.color}`} size={19} aria-hidden="true"/><span className="defter-folder-name">{f.name}</span>
           {counts.get(f.id) > 0 && <small className="defter-count">{counts.get(f.id)}</small>}
         </button>
         {hasChildren && <button type="button" className="defter-folder-toggle" aria-expanded={open} aria-label={`${f.name} alt klasörlerini ${open ? 'kapat' : 'aç'}`} onClick={() => toggle(f.id)}>
@@ -179,37 +199,40 @@ export default function NotebookHome({
     </li>
   }
 
+  function addRootFolder() {
+    setDrawer(false)
+    setFolderDialog({ initial: { parentId: null } })
+  }
+
   const sidebar = <div className="defter-side-inner">
     <div className="defter-side-top">
-      <Link to={homePath} aria-label={preview ? "Ana sayfa" : "Panelim"}><Logo/></Link>
+      <Link to={homePath} aria-label={preview ? 'Ana sayfa' : 'Panelim'}><Logo/></Link>
     </div>
-    <label className="defter-side-search"><Search size={18} aria-hidden="true"/>
-      <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Notlarda ara" aria-label="Notlarda ara"/>
-    </label>
     <button type="button" className="defter-side-item" aria-current={!current && tab !== 'arsiv'} onClick={() => go({ klasor: null, sekme: null })}>
-      <NotebookPen size={19} aria-hidden="true"/><span>Tüm Notlar</span><small className="defter-count">{activeDocs.length}</small>
+      <NotebookPen size={20} aria-hidden="true"/><span>Tüm notlar</span><small className="defter-count">{activeDocs.length}</small>
+    </button>
+    <button type="button" className="defter-side-item" aria-current={tab === 'arsiv'} onClick={() => go({ klasor: null, sekme: 'arsiv' })}>
+      <Archive size={20} aria-hidden="true"/><span>Arşiv</span><small className="defter-count">{docs.length - activeDocs.length || ''}</small>
     </button>
     <div className="defter-side-heading">
-      <span id="defter-klasor-baslik">Klasörler</span>
-      <IconButton icon={Plus} label="Yeni klasör" size="md" onClick={() => setFolderDialog({ initial: { parentId: null } })}/>
+      <span>Klasörler</span>
+      {tree.length > 0 && <IconButton icon={FolderPlus} label="Yeni klasör" size="lg" onClick={addRootFolder}/>}
     </div>
     {tree.length
-      ? <ul className="defter-tree" role="tree" aria-labelledby="defter-klasor-baslik">{tree.map(renderNode)}</ul>
-      : <p className="defter-side-empty">Henüz klasör yok.</p>}
-    <button type="button" className="defter-side-item defter-side-archive" aria-current={tab === 'arsiv'} onClick={() => go({ klasor: null, sekme: 'arsiv' })}>
-      <Archive size={19} aria-hidden="true"/><span>Arşiv</span><small className="defter-count">{docs.length - activeDocs.length || ''}</small>
-    </button>
+      ? <ul className="defter-tree" role="tree" aria-label="Klasörler">{tree.map(renderNode)}</ul>
+      : <button type="button" className="defter-side-item defter-add-folder" onClick={addRootFolder}><FolderPlus size={20} aria-hidden="true"/>Yeni klasör</button>}
     <Link to={homePath} className="defter-home-link"><ArrowLeft size={19} aria-hidden="true"/>{preview ? 'Ana sayfaya dön' : 'Panele dön'}</Link>
   </div>
 
   const localOnly = [...(cloudInfo?.issues?.values() ?? [])].filter(v => v === 'too-large').length
-  const empty = query ? 'Aramanla eşleşen not yok.'
-    : tab === 'arsiv' ? 'Arşivin boş.'
-    : tab === 'favori' ? 'Henüz favori notun yok.'
-    : tab === 'dosyasiz' ? 'Klasörsüz not yok.'
-    : tab === 'yeni' ? 'Son 7 günde düzenlenen not yok.'
-    : current ? 'Bu klasör henüz boş.'
-    : 'İlk notunu oluştur'
+  const fetching = firstSync && cloud && !docs.length
+  const start = !fetching && tab === 'tum' && !searching && !list.length
+  const [emptyTitle, emptyHint, emptyImage] = searching
+    ? ['Not bulunamadı', 'Başka bir kelime dene veya aramayı temizle.', 'analysis/inspect']
+    : tab === 'arsiv' ? ['Arşivin boş', 'Arşivlediğin notları burada bulabilirsin.', 'account-settings/archive']
+    : tab === 'favori' ? ['Henüz favori notun yok', 'Bir notun menüsünden “Favorilere ekle”yi seç.', 'analysis/topics']
+    : tab === 'dosyasiz' ? ['Klasörsüz not yok', 'Bir klasöre eklemediğin notlar burada görünür.', 'study-notebook']
+    : ['Son 7 günde düzenlenen not yok', 'Diğer notlarını Tümü sekmesinde bulabilirsin.', 'study-calendar']
 
   return <div className={studentTheme ? 'student-theme defter-root defter-home' : 'defter-root defter-home'}>
     <aside className="defter-side" aria-label="Klasörler">{sidebar}</aside>
@@ -222,28 +245,44 @@ export default function NotebookHome({
 
       {missing && <div className="defter-message" role="status">Bu not bu cihazda ya da hesabında bulunamadı. Arşive taşınmış olabilir.</div>}
 
-      <div className="defter-main-head">
-        <header className="defter-main-top">
-          <div className="defter-phone-only defter-mobile-home-actions">
-            <Link to={homePath} className="defter-icon-btn" aria-label={preview ? 'Ana sayfaya dön' : 'Panele dön'}><ArrowLeft size={20} aria-hidden="true"/></Link>
-            <button type="button" className="defter-icon-btn" aria-label="Klasörleri aç" onClick={() => setDrawer(true)}><PanelLeft size={22} aria-hidden="true"/></button>
-          </div>
-          <SyncBadge status={status} cloud={cloud} unavailable={cloudInfo?.unavailable}/>
-          <ActionMenu label="Yeni" icon={Plus} text="Yeni" items={newMenu} buttonClassName="defter-new"/>
-        </header>
+      <header className="defter-main-head">
+        <div className="defter-mobile-home-actions">
+          <Link to={homePath} className="defter-icon-btn" aria-label={preview ? 'Ana sayfaya dön' : 'Panele dön'}><ArrowLeft size={21} aria-hidden="true"/></Link>
+          <IconButton icon={FolderOpen} label="Klasörleri aç" size="lg" onClick={() => setDrawer(true)}/>
+        </div>
         {current && <nav className="defter-crumbs" aria-label="Klasör yolu">
-          <button type="button" onClick={() => go({ klasor: null })}>Tüm Notlar</button>
+          <button type="button" onClick={() => go({ klasor: null })}>Tüm notlar</button>
           {crumbs.map(f => <span key={f.id}><ChevronRight size={14} aria-hidden="true"/><button type="button" onClick={() => go({ klasor: f.id })}>{f.name}</button></span>)}
         </nav>}
         <div className="defter-title-line">
-          {current && <FolderDot color={current.color} className="defter-dot-large"/>}
-          <h1>{title}</h1>
+          {current && <Folder className={`defter-folder-icon defter-folder-${current.color}`} size={28} aria-hidden="true"/>}
+          <h1 title={title}>{title}</h1>
           {folderMenu && <ActionMenu label="Klasör seçenekleri" icon={MoreHorizontal} items={folderMenu} align="start"/>}
         </div>
-        {tab !== 'arsiv' && <div className="defter-tabs" role="tablist" aria-label="Not görünümü" onKeyDown={moveTab}>
-          {TABS.filter(([id]) => !(current && id === 'dosyasiz')).map(([id, label]) => <button key={id} type="button" role="tab" className="defter-tab" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} onClick={() => go({ sekme: id === 'tum' ? null : id })}>{label}</button>)}
+        {!start && !fetching && <div className="defter-note-search">
+          <Search size={19} aria-hidden="true"/>
+          <input ref={searchInput} type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Notlarda ara" aria-label="Notlarda ara"/>
+          {query && <IconButton icon={X} size="lg" label="Arama metnini sil" onClick={clearSearch}/>}
         </div>}
-      </div>
+        <div className="defter-main-top">
+          <ActionMenu label="İçe aktar" text="İçe aktar" icon={Upload} items={importMenu} buttonClassName="defter-import"/>
+          {!start && <div className="defter-create">
+            <Button icon={Plus} className="defter-new" onClick={() => onCreateNote(current?.id ?? null)}>Yeni not</Button>
+            <ActionMenu label="Kâğıt türü seç" icon={ChevronDown} items={paperMenu} buttonClassName="defter-choose-paper"/>
+          </div>}
+        </div>
+        {!start && !fetching && <div className="defter-organize">
+          {tab !== 'arsiv'
+            ? <div className="defter-tabs" role="tablist" aria-label="Not görünümü" onKeyDown={moveTab}>
+              {TABS.filter(([id]) => !(current && id === 'dosyasiz')).map(([id, label]) => <button key={id} type="button" role="tab" className="defter-tab" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} onClick={() => go({ sekme: id === 'tum' ? null : id })}>{label}</button>)}
+            </div>
+            : <span className="defter-archive-count">{list.length} not</span>}
+          <div className="defter-views" role="group" aria-label="Not düzeni">
+            <IconButton label="Izgara görünümü" icon={LayoutGrid} aria-pressed={view === 'grid'} onClick={() => changeView('grid')}/>
+            <IconButton label="Liste görünümü" icon={List} aria-pressed={view === 'list'} onClick={() => changeView('list')}/>
+          </div>
+        </div>}
+      </header>
 
       {current && children.length > 0 && <div className="defter-subfolders" aria-label="Alt klasörler">
         {children.map(n => <button key={n.folder.id} type="button" className="defter-subfolder" onClick={() => go({ klasor: n.folder.id })} {...dropProps(n.folder.id)}>
@@ -251,38 +290,50 @@ export default function NotebookHome({
         </button>)}
       </div>}
 
-      {list.length ? <div className="defter-grid">
+      {list.length ? <div className={`defter-grid ${view === 'list' ? 'is-list' : ''}`}>
         {list.map((doc, i) => {
           const folder = doc.folderId ? byId.get(doc.folderId) : null
-          return <article key={doc.id} className="defter-card" draggable={canDrag} onDragStart={e => { e.dataTransfer.setData(DRAG_TYPE, doc.id); e.dataTransfer.effectAllowed = 'move' }}>
-            <Link to={`${root}/${doc.id}`} className="defter-card-link" aria-label={`${doc.title} notunu aç`} draggable={false}>
-              <NoteThumb page={doc.pages[0]} assets={doc.assets} cacheKey={`${doc.id}:${doc.updatedAt}`} eager={i < 12}/>
-              <div className="defter-card-body">
-                <strong>{doc.title}</strong>
-                <div className="defter-card-meta">
-                  <span className="defter-card-date">{dateText(doc.updatedAt)}</span>
-                  {doc.recordings?.length > 0 && <Mic size={14} aria-label="Ses kaydı var"/>}
-                  {folder && <span className={`defter-chip defter-folder-${folder.color}`}>{folder.name}</span>}
-                </div>
+          const name = doc.title.trim() || 'İsimsiz not'
+          const deviceOnly = cloudInfo?.issues?.get(doc.id) === 'too-large'
+          const date = dateText(doc.updatedAt)
+          const details = [folder?.name, date, `${doc.pages.length} sayfa`, doc.favorite && 'Favori', doc.recordings?.length > 0 && 'Ses kaydı var', deviceOnly && 'Yalnız bu cihazda']
+          return <article key={doc.id} className={`defter-card defter-folder-${folder?.color ?? 'gri'}`} draggable={canDrag}
+            onDragEnd={() => setDropId(null)} onDragStart={e => { e.dataTransfer.setData(DRAG_TYPE, doc.id); e.dataTransfer.effectAllowed = 'move' }}>
+            <Link to={`${root}/${doc.id}`} className="defter-card-link" aria-label={`${name} notunu aç`} aria-description={details.filter(Boolean).join(', ')} draggable={false}>
+              <div className="defter-cover">
+                <NoteThumb page={doc.pages[0]} assets={doc.assets} cacheKey={`${doc.id}:${doc.updatedAt}`} eager={i < 12}/>
+                {!doc.pages[0].items.length && <span className="defter-cover-empty">Boş sayfa</span>}
               </div>
+              <div className="defter-card-body">
+                <div className="defter-card-name">
+                  {doc.favorite && <Star className="defter-card-star" size={16} aria-label="Favori"/>}
+                  <strong title={name}>{name}</strong>
+                  {doc.recordings?.length > 0 && <Mic size={15} aria-label="Ses kaydı var"/>}
+                </div>
+                {folder && <span className="defter-card-folder"><Folder size={14} className="defter-folder-icon" aria-hidden="true"/><span>{folder.name}</span></span>}
+              </div>
+              <div className="defter-card-meta">
+                <time dateTime={doc.updatedAt}>{date}</time>
+                <span>{doc.pages.length} sayfa</span>
+              </div>
+              {deviceOnly && <span className="defter-card-local" title="Bu not bulut sınırını aşıyor. Yalnız bu cihazda duruyor."><Smartphone size={14} aria-hidden="true"/>Bu cihazda</span>}
             </Link>
-            {doc.favorite && <Star className="defter-card-star" size={18} aria-label="Favori"/>}
-            {cloudInfo?.issues?.get(doc.id) === 'too-large' && <span className="defter-card-local" title="Bu not bulut sınırını aşıyor; yalnız bu cihazda duruyor."><Smartphone size={12} aria-hidden="true"/>Bu cihazda</span>}
-            <ActionMenu className="defter-card-menu" label={`${doc.title} seçenekleri`} icon={MoreHorizontal} items={docMenu(doc)}/>
+            <ActionMenu className="defter-card-menu" label={`${name} seçenekleri`} icon={MoreHorizontal} items={docMenu(doc)}/>
           </article>
         })}
-      </div> : firstSync && cloud && !docs.length ? <div className="defter-empty" role="status"><p>Notların hesabından getiriliyor…</p></div>
+      </div> : fetching ? <div className="defter-empty" role="status"><p>Notların hesabından getiriliyor…</p></div>
+        : start ? <FirstNote current={current} hasArchived={docs.length > 0} onCreate={onCreateNote}/>
         : <div className="defter-empty">
-          <img className="defter-empty-art" src={query ? '/images/deniz/teleskop.webp' : '/images/deniz/turkce.webp'} width="160" height="160" alt=""/>
-          <h2>{empty}</h2>
-          {!query && ['tum', 'yeni'].includes(tab) && <Button icon={Plus} onClick={() => onCreateNote(current?.id ?? null)}>{current ? 'Bu klasörde yeni not' : 'Yeni not'}</Button>}
+          <img className="defter-empty-art" src={`/images/interface/${emptyImage}.webp`} width="100" height="100" alt=""/>
+          <h2 aria-live="polite">{emptyTitle}</h2>
+          <p>{emptyHint}</p>
+          {searching && <Button variant="secondary" onClick={clearSearch}>Aramayı temizle</Button>}
         </div>}
 
-      {!preview && <footer className="defter-local-note">
-        <p>{!cloud ? 'Notların bu cihazda saklanır.'
+      {!preview && (!cloud || cloudInfo?.unavailable || localOnly > 0) && <footer className="defter-local-note">
+        {!cloud ? 'Notların bu cihazda saklanır.'
           : cloudInfo?.unavailable ? 'Notların şimdilik bu cihazda saklanıyor. Hesap eşitlemesi açıldığında kendiliğinden hesabına gönderilecek.'
-          : 'Notların hesabına kaydedilir. Başka bir cihazdan giriş yaptığında aynı notları ve klasörleri görürsün.'}
-          {localOnly > 0 && ` ${localOnly} not bulut sınırını aştığı için yalnız bu cihazda.`}</p>
+          : `${localOnly} not boyut sınırını aştığı için yalnız bu cihazda.`}
       </footer>}
     </main>
 

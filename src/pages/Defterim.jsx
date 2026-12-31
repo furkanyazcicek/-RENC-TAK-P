@@ -1,8 +1,8 @@
 import { useColorMode } from '../hooks/useColorMode'
-import { useStudentTheme } from '../components/ui/studentTheme'
+import { StudentTheme, useStudentTheme } from '../components/ui/studentTheme'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { X } from 'lucide-react'
+import { CloudOff, X } from 'lucide-react'
 import { Button, IconButton, PageLoader } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import NotebookHome from '../components/defter/NotebookHome'
@@ -23,7 +23,8 @@ export default function Defterim({ preview = false }) {
   const { user, role } = useAuth()
   const owner = preview ? 'defter-onizleme' : user?.id
   if (!owner) return <PageLoader label="Notların açılıyor…"/>
-  return <NotebookWorkspace key={owner} owner={owner} preview={preview} homePath={preview ? '/' : homePathForRole(role)}/>
+  const workspace = <NotebookWorkspace key={owner} owner={owner} preview={preview} homePath={preview ? '/' : homePathForRole(role)}/>
+  return preview ? <StudentTheme.Provider value>{workspace}</StudentTheme.Provider> : workspace
 }
 
 /**
@@ -36,12 +37,13 @@ export default function Defterim({ preview = false }) {
 function NotebookWorkspace({ owner, preview, homePath }) {
   const studentTheme = useStudentTheme()
   // Defter, öğrenci panelinin dışında tam ekran açılır. Menü ve çekmeceler de aynı temayı izler.
-  useColorMode(studentTheme || preview)
+  useColorMode(studentTheme)
   const { defterId } = useParams(), navigate = useNavigate()
   const root = preview ? '/defterim-onizleme' : '/defterim'
   const [docs, setDocs] = useState([]), [folders, setFolders] = useState([])
   const [loading, setLoading] = useState(true), [firstSync, setFirstSync] = useState(true)
-  const [status, setStatus] = useState('local'), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState('')
+  const [offline, setOffline] = useState(false)
+  const [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState('')
   const [cloudInfo, setCloudInfo] = useState({ unavailable: false, issues: new Map() })
   const saveBufferRef = useRef(null), folderRepoRef = useRef(null), pending = useRef(new Map())
   const alive = useRef(true), pathRef = useRef(defterId), navigateRef = useRef(navigate), docsRef = useRef(docs), migrated = useRef(false), issuesKey = useRef('')
@@ -62,7 +64,11 @@ function NotebookWorkspace({ owner, preview, homePath }) {
     const repo = createNotebookRepository({
       local: createLocalStore(owner), remote,
       onChange: values => setDocs(values.map(doc => pending.current.get(doc.id) ?? doc)),
-      onStatus: (s, e) => { setStatus(s); if (e && s === 'error') setError(e.message || 'Kayıt tamamlanamadı. Yedeğini indirip yeniden dene.') },
+      onStatus: (state, error) => {
+        // Yerel kayıt sırasında bağlantı uyarısı kaybolup sayfayı oynatmasın.
+        if (state === 'offline') setOffline(true)
+        if (state === 'error') setError(error?.message || 'Kayıt tamamlanamadı. Yedeğini indirip yeniden dene.')
+      },
       onFork: (oldId, newId) => {
         pending.current.delete(oldId)
         setNotice('Başka bir cihazda yapılan değişiklik bulundu. Bu cihazda yazdıkların “korunan kopya” notunda saklandı.')
@@ -70,6 +76,7 @@ function NotebookWorkspace({ owner, preview, homePath }) {
       },
       // Sonuç değişmediyse yeniden çizim yok; eşitleme her 5 saniyede çalışır.
       onCloudIssues: (issues, { unavailable }) => {
+        if (![...issues.values()].includes('failed')) setOffline(false)
         const key = `${unavailable}|${[...issues].map(([id, issue]) => id + issue).sort().join()}`
         if (key === issuesKey.current) return
         issuesKey.current = key
@@ -85,7 +92,7 @@ function NotebookWorkspace({ owner, preview, homePath }) {
     const syncAll = (options) => Promise.all([repo.sync(options), folderRepo.sync()])
     Promise.all([repo.load(), folderRepo.load()])
       .then(() => { if (disposed) return; setLoading(false); return syncAll() })
-      .catch(() => { if (!disposed) { setError('Notlar okunamadı. Tarayıcı depolamasına izin verip yeniden dene.'); setStatus('error'); setLoading(false) } })
+      .catch(() => { if (!disposed) { setError('Notlar okunamadı. Tarayıcı depolamasına izin verip yeniden dene.'); setLoading(false) } })
       .finally(() => { if (!disposed) setFirstSync(false) })
     const sync = async (options) => { try { await buffer.flush() } catch { return } await syncAll(options) }
     const syncNow = () => { void sync() }
@@ -120,7 +127,7 @@ function NotebookWorkspace({ owner, preview, homePath }) {
       if (alive.current) setError('')
       return true
     } catch {
-      if (alive.current) { setStatus('error'); setError('Notun henüz kaydedilemedi. Sayfayı kapatmadan yedeğini indir; ardından yeniden kaydetmeyi dene.') }
+      if (alive.current) setError('Notun henüz kaydedilemedi. Sayfayı kapatmadan yedeğini indirip yeniden kaydetmeyi dene.')
       return false
     }
   }, [])
@@ -150,8 +157,8 @@ function NotebookWorkspace({ owner, preview, homePath }) {
     })()
   }, [loading])
 
-  async function createNote(folderId = null) {
-    const doc = newNotebook(defaultNoteTitle(), '', { folderId, favorite: false, pages: [newPage('blank')] })
+  async function createNote(folderId = null, paper = 'blank') {
+    const doc = newNotebook(defaultNoteTitle(), '', { folderId, favorite: false, pages: [newPage(paper)] })
     if (await save(doc)) navigate(`${root}/${doc.id}`)
   }
 
@@ -183,6 +190,9 @@ function NotebookWorkspace({ owner, preview, homePath }) {
   const doc = docs.find(x => x.id === defterId)
   const banners = <>
     {preview && <div className="defter-preview-label">Önizleme · Notların yalnızca bu tarayıcıda saklanır.</div>}
+    {offline && !error && <div className="defter-message" role="status">
+      <CloudOff size={18} aria-hidden="true"/><span>Hesabına gönderilemeyen değişiklikler bu cihazda saklanıyor.</span>
+    </div>}
     {notice && <div className="defter-message" role="status"><span>{notice}</span><IconButton icon={X} label="Bildirimi kapat" size="lg" onClick={() => setNotice('')}/></div>}
     {busy && <div className="defter-message" role="status">{busy}</div>}
     {error && <div className="defter-message defter-message-error" role="alert"><span>{error}</span>
@@ -195,12 +205,12 @@ function NotebookWorkspace({ owner, preview, homePath }) {
   if (defterId && !doc && firstSync && remote) return <PageLoader label="Not hesabından getiriliyor…"/>
   if (defterId && doc) {
     return <div className={studentTheme ? 'student-theme defter-root defter-edit-root' : 'defter-root defter-edit-root'}>{banners}
-      <NotebookEditor key={doc.id} doc={doc} folders={folders} onSave={save} root={root} status={status} cloud={Boolean(remote)} preview={preview}
+      <NotebookEditor key={doc.id} doc={doc} folders={folders} onSave={save} root={root} cloud={Boolean(remote)} preview={preview}
         cloudIssue={cloudInfo.issues.get(doc.id)} cloudUnavailable={cloudInfo.unavailable} onExport={exportDoc}/>
     </div>
   }
   return <NotebookHome docs={docs} folders={folders} root={root} homePath={homePath} preview={preview} cloud={Boolean(remote)}
-    status={status} cloudInfo={cloudInfo} firstSync={firstSync} banners={banners} missing={Boolean(defterId)}
+    cloudInfo={cloudInfo} firstSync={firstSync} banners={banners} missing={Boolean(defterId)}
     onCreateNote={createNote} onImportFile={importIntoNewNote} onImportBackup={importBackup}
     onSaveDoc={save} onSaveFolders={saveFolders} onDeleteFolder={deleteFolder} onExport={exportDoc}/>
 }

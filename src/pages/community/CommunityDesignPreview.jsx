@@ -2,7 +2,8 @@ import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Bell, Bookmark, Camera, ChartNoAxesCombined, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, Heart, Home, ImagePlus, Layers3, MessageCircle, Moon, NotebookPen, Plus, Search, ShieldCheck, UsersRound, SlidersHorizontal, Sun, UserRound, X } from 'lucide-react'
-import { Coins, Trophy, Zap } from '../../components/ui/ArtIcon.js'
+import { Coins, Trophy } from '../../components/ui/ArtIcon.js'
+import CommunityPoints, { PointsDialog } from './CommunityPoints'
 import CommunitySubjectRail from './CommunitySubjectRail'
 import Logo from '../../components/ui/Logo'
 import '../../styles/community-design.css'
@@ -22,7 +23,7 @@ import FeaturedBadges from './FeaturedBadges'
 import ProfileSettingsMenu from './ProfileSettingsMenu'
 import { PREVIEW_MEMBERS, canMessage, canSeeAchievements, loadSocialPreview, markPreviewThreadRead, persistSocialPreview, relationshipFor, reportPreviewMessage, sendPreviewMessage, updateRelationship } from '../../lib/communitySocialPreview'
 import { PREVIEW_OWN_PAST_POSTS, previewAwardTime, previewPointStats, rankPointMembers } from '../../lib/communityPointPreview'
-import { POINT_LEVELS, POINT_RANK_PERIODS, QUESTION_REWARDS, pointLevel } from '../../lib/communityPoints'
+import { QUESTION_REWARDS, pointLevel } from '../../lib/communityPoints'
 
 import questionArtwork from '../../assets/community/question-note.jpg'
 const SUBJECTS = {
@@ -112,37 +113,16 @@ function QuestionReward({ post }) {
   return <span className="cd-question-reward" data-awarded={awarded || undefined} aria-label={label} title={label}><Icon size={15} aria-hidden="true" />{awarded ? '' : '+'}{post.reward} <span>puan</span></span>
 }
 
-function ContributionOverview({ posts, social, pointBalance, pointStats, period, onPeriod, onSeeAll, onProfile, onOwnProfile, full = false }) {
+function ContributionOverview({ posts, social, pointBalance, pointStats, period, ...props }) {
   const solutions = posts.filter(post => post.status === 'published' && !social.blocked.includes(post.authorKey))
     .flatMap(post => visibleSolutions(post, social.blocked))
-  const own = solutions.filter(solution => solution.own)
-  const xp = own.reduce((total, solution) => total + solutionXp(solution), 0)
+  const xp = solutions.filter(solution => solution.own).reduce((total, solution) => total + solutionXp(solution), 0)
   const members = PREVIEW_MEMBERS.filter(person => person.visibility === 'community' && !social.blocked.includes(person.id))
   const leaders = rankPointMembers([...members, { id: 'me', username: social.username, subject: 'Matematik' }], pointStats, period)
-  const ownRank = leaders.find(person => person.id === 'me')
-  const total = pointStats.me?.total || 0
-  const level = pointLevel(total)
-  const periodInfo = POINT_RANK_PERIODS.find(item => item.id === period)
-  const displayed = full ? leaders : leaders.slice(0, 3)
-  const showOwnRow = !full && ownRank && !displayed.includes(ownRank)
-
-  return <div className="cd-discover-contributions" data-full={full || undefined}>
-    <section className="cd-point-wallet" aria-label="Soru puanın"><span className="cd-context-icon"><Coins size={20} /></span><div><h2>Soru puanın</h2></div><strong>{pointBalance}<span> puan</span></strong></section>
-    <section className="cd-discover-xp cd-point-level-card" aria-label="Topluluk seviyen">
-      <div className="cd-discover-xp-heading"><span className="cd-level-medallion" aria-hidden="true">{level.number}</span><div><h2>Seviye {level.number}</h2><small>{level.name}</small></div><div className="cd-level-total"><strong>{total.toLocaleString('tr-TR')}<span> puan</span></strong><small>Toplam kazanılan</small></div></div>
-      {level.next ? <><div className="cd-discover-xp-progress" role="progressbar" aria-label={`${level.next.name} seviyesine ilerleme`} aria-valuenow={total} aria-valuemin={level.minimum} aria-valuemax={level.next.minimum}><span style={{ width: `${level.progress}%` }} /></div><div className="cd-discover-xp-meta"><span>{level.next.name}</span><span>{(level.next.minimum - total).toLocaleString('tr-TR')} puan kaldı</span></div></> : <p className="cd-point-level-max">En üst seviyedesin.</p>}
-      <button type="button" className="cd-text-button cd-discover-badge-link" onClick={onOwnProfile}><Zap size={16} /> {xp} XP · Rozetlerim <ChevronRight size={15} /></button>
-    </section>
-    <section className="cd-discover-leaders" aria-label="Puan sıralaması">
-      <div className="cd-discover-section-head"><h2><Trophy size={22} />Puan sıralaması</h2></div>
-      <div className="cd-segment cd-ranking-period" role="group" aria-label="Sıralama dönemi">{POINT_RANK_PERIODS.map(item => <button key={item.id} type="button" aria-pressed={period === item.id} onClick={() => onPeriod(item.id)}>{item.label}</button>)}</div>
-      <div className="cd-ranking-caption"><span>{periodInfo.description}</span><span>Kazanılan puan</span></div>
-      {displayed.length ? <ol>{[...displayed, ...(showOwnRow ? [ownRank] : [])].map(person => <li key={person.id} data-own={person.id === 'me' || undefined}><button type="button" onClick={() => onProfile(person.id)}><span className="cd-discover-rank" aria-label={`${person.rank}. sıra`}>{person.rank}</span><MemberAvatar person={person} /><span className="cd-discover-leader-name"><strong>{person.id === 'me' ? 'Sen' : `@${person.username}`}</strong><small>Seviye {person.level.number} · {person.level.name}</small></span><b>{person.points.toLocaleString('tr-TR')}</b></button></li>)}</ol> : <p className="cd-discover-leader-empty">Bu dönemde henüz puan kazanılmadı.</p>}
-      {!ownRank && <p className="cd-discover-leader-empty">Bu dönem henüz sıralamada değilsin.</p>}
-      {!full && <button type="button" className="cd-text-button cd-ranking-more" onClick={onSeeAll}>Tüm sıralama <ChevronRight size={15} /></button>}
-    </section>
-    {full && <section className="cd-point-level-list" aria-label="Puan seviyeleri"><h2>Puan seviyeleri</h2><ol>{POINT_LEVELS.map(item => <li key={item.number} data-current={level.number === item.number || undefined}><span className="cd-level-medallion">{item.number}</span><span><strong>{item.name}</strong><small>Seviye {item.number}</small></span><b>{item.minimum.toLocaleString('tr-TR')}+ puan</b>{item.number === level.number && <CheckCircle2 size={15} aria-label="Mevcut seviyen" />}</li>)}</ol></section>}
-  </div>
+    .map(person => ({ ...person, own: person.id === 'me' }))
+  const summary = { pointBalance, xp, earnedPoints: pointStats.me?.total || 0 }
+  const board = { data: { leaders, own: leaders.find(person => person.own) } }
+  return <CommunityPoints summary={summary} board={board} period={period} Avatar={MemberAvatar} {...props} />
 }
 
 function stateLabel(post, blocked) {
@@ -665,7 +645,7 @@ export default function CommunityDesignPreview() {
           {screen === 'akis' && <>
             <div className="cd-feed-intro cd-discover-intro">
               <h1>Sorular</h1>
-              <button className="cd-level cd-discover-rank-trigger" type="button" aria-label={`${pointBalance} soru puanı ve sıralama`} onClick={() => setSheet('contributions')}>
+              <button className="cd-level cd-discover-rank-trigger" type="button" aria-haspopup="dialog" aria-label={`${pointBalance} soru puanı ve sıralama`} onClick={() => setSheet('contributions')}>
                 <Coins size={18} />{pointBalance} puan
               </button>
             </div>
@@ -722,7 +702,7 @@ export default function CommunityDesignPreview() {
     {sheet === 'study-timed' && stopwatch.session?.status === 'finished' && <Sheet title="Çalışma kaydını tamamla" onClose={closeSheet}><StudyRecordForm key={stopwatch.session.id} timerSession={stopwatch.session} topicOptions={topicOptions} onSave={saveStudy} onCancel={closeSheet} /></Sheet>}
     {sheet === 'study-discard' && <Sheet title="Kronometre sıfırlansın mı?" onClose={closeSheet}><p className="cd-study-confirm">Henüz kaydedilmeyen süre silinecek.</p><div className="study-record-actions"><button type="button" className="cd-secondary" onClick={closeSheet}>Vazgeç</button><button type="button" className="cd-primary" onClick={() => { stopwatch.reset(stopwatch.session?.id); closeSheet() }}>Sıfırla</button></div></Sheet>}
     {sheet === 'filters' && <FeedFilterPanel anchor={filterAnchor.current} initial={{ subject, topic, grade: gradeFilter, filter }} posts={posts} blocked={blocked} search={search} friendIds={friendIds} onApply={applyFilterPanel} onClose={closeSheet} />}
-    {sheet === 'contributions' && <Sheet title="Topluluk katkıları" onClose={closeSheet}><ContributionOverview posts={posts} social={social} pointBalance={pointBalance} pointStats={pointStats} period={rankingPeriod} onPeriod={setRankingPeriod} onProfile={openProfile} onOwnProfile={() => go('profil')} full /></Sheet>}
+    {sheet === 'contributions' && <PointsDialog onClose={closeSheet}><ContributionOverview posts={posts} social={social} pointBalance={pointBalance} pointStats={pointStats} period={rankingPeriod} onPeriod={setRankingPeriod} onProfile={openProfile} onOwnProfile={() => go('profil')} full /></PointsDialog>}
     {sheet === 'search' && <Sheet title="Ara" onClose={closeSheet}><form className="cd-form" onSubmit={event => { event.preventDefault(); go('akis') }}><label>Ders, konu veya soru<input value={search} onChange={event => setSearch(event.target.value)} placeholder="Örneğin fonksiyonlar" autoFocus /></label><button className="cd-primary" type="submit"><Search size={19} />Soru ara</button></form>{COMMUNITY_CONNECTIONS && <button className="cd-social-directory-link cd-secondary" onClick={() => openDirectory()}><UsersRound size={19} />Kullanıcı adı ile öğrenci bul <ChevronRight size={18} /></button>}</Sheet>}
     {sheet === 'notifications' && <Sheet title="Bildirimler" onClose={closeSheet}>{incomingRequests > 0 && <div className="cd-notification"><span className="cd-context-icon"><UsersRound size={20} /></span><div><strong>{incomingRequests} arkadaşlık isteği</strong><p>İsteklerini incele.</p></div><button className="cd-text-button" onClick={() => openDirectory('requests')}>Gör</button></div>}<div className="cd-notification"><span className="cd-context-icon"><MessageCircle size={20} /></span><div><strong>Soruna bir çözüm önerildi</strong><p>Matematik · Denklemler</p></div><button className="cd-text-button" onClick={() => { closeSheet(); open('benim') }}>Gör</button></div></Sheet>}
     {sheet === 'menu' && menuTarget && <Sheet title={menuSolutionTarget ? 'Çözüm seçenekleri' : 'Soru seçenekleri'} onClose={closeSheet}>{!menuSolutionTarget && <button className="cd-menu-row" onClick={() => { save(menuTarget.id); closeSheet() }}><Bookmark size={21} />{menuTarget.saved ? 'Kaydı kaldır' : 'Soruyu kaydet'}</button>}{!menuActor.own && <button className="cd-menu-row" onClick={() => { setReportReason(''); setSheet('report') }}><Flag size={21} />İçeriği bildir</button>}{menuActor.own && !menuSolutionTarget && <button className="cd-menu-row" onClick={() => withdrawQuestion(menuTarget)}><X size={21} />Paylaşımı geri çek</button>}</Sheet>}

@@ -10,7 +10,6 @@ import { useAuth } from '../../context/AuthContext'
 import { studentModuleEnabled } from '../../lib/productScope'
 import NoteThumb from './NoteThumb'
 import { ActionMenu, ConfirmDialog, FolderDot, MoveDialog } from './NotebookDialogs'
-import { syncLabel } from './NotebookHome'
 import { changed, clone, COLORS, MAX_PAGES, newPage, PAPERS, uid, validateNotebook } from '../../lib/defter/model'
 import { downloadBlob, drawPage, itemBounds, moveItem, textLines } from '../../lib/defter/drawing'
 import { importMedia, preparePage } from '../../lib/defter/media'
@@ -26,7 +25,7 @@ const CLOUD_ISSUE = {
 let measureContext = null
 const measure = () => (measureContext ??= document.createElement('canvas').getContext('2d'))
 
-export default function NotebookEditor({ doc, folders, onSave, root, status, cloud, preview, cloudIssue, cloudUnavailable, onExport }) {
+export default function NotebookEditor({ doc, folders, onSave, root, cloud, preview, cloudIssue, cloudUnavailable, onExport }) {
   const { role } = useAuth()
   const allowLibrary = role === 'teacher' || studentModuleEnabled('lessonLibrary')
   const [tool, setTool] = useState('pen'), [lastShape, setLastShape] = useState('line')
@@ -275,7 +274,6 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
   }
 
   const h = history.current
-  const sync = syncLabel({ status, cloud, unavailable: cloudUnavailable })
   const pageKey = p => `${p.id}:${p.paper}:${p.items.length}:${p.items.at(-1)?.id ?? ''}`
 
   const endBar = <div className="defter-endbar">
@@ -313,7 +311,10 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
             {folder ? <FolderDot color={folder.color}/> : <FolderInput size={15} aria-hidden="true"/>}
             <span>{folder ? folderPath(live, folder.id) : 'Klasöre taşı'}</span>
           </button>
-          <span className="defter-save" title={cloudIssue ? CLOUD_ISSUE[cloudIssue] : undefined}><span className={`defter-sync-dot is-${cloudIssue === 'too-large' ? 'offline' : sync.tone}`} aria-hidden="true"/><span role="status">{cloudIssue === 'too-large' ? 'Yalnız bu cihazda' : sync.text}</span></span>
+          {(cloudIssue || cloudUnavailable || (!cloud && !preview)) &&
+            <span className="defter-save" role="status" title={CLOUD_ISSUE[cloudIssue]}>
+              {cloudIssue === 'waiting' ? 'Kayıt bekliyor' : 'Yalnız bu cihazda'}
+            </span>}
         </div>
       </div>
       {(message || busy) && <div className="defter-inline-message" role={message ? 'alert' : 'status'}>{busy || message}{message && <button type="button" aria-label="Mesajı kapat" onClick={() => setMessage('')}><X size={16}/></button>}</div>}
@@ -392,7 +393,7 @@ export default function NotebookEditor({ doc, folders, onSave, root, status, clo
         </section>
         <section>
           <h3>Kayıt</h3>
-          <p className="defter-help">{!cloud ? 'Önizlemede not yalnız bu tarayıcıda saklanır.' : cloudUnavailable ? 'Not şimdilik bu cihazda. Hesap eşitlemesi açılınca kendiliğinden gönderilecek.' : cloudIssue ? CLOUD_ISSUE[cloudIssue] : 'Not her değişiklikte bu cihaza, birkaç saniye içinde de hesabına kaydedilir. Başka cihazdan giriş yaptığında burada görünür.'}</p>
+          <p className="defter-help">{!cloud ? (preview ? 'Önizlemede not yalnız bu tarayıcıda saklanır.' : 'Not yalnız bu cihazda saklanır.') : cloudUnavailable ? 'Not şimdilik bu cihazda. Hesap eşitlemesi açılınca kendiliğinden gönderilecek.' : cloudIssue ? CLOUD_ISSUE[cloudIssue] : 'Not her değişiklikte bu cihaza, birkaç saniye içinde de hesabına kaydedilir. Başka cihazdan giriş yaptığında burada görünür.'}</p>
           <div className="defter-settings-actions">
             <Button variant="secondary" icon={ImageIcon} onClick={exportImage}>Bu sayfayı görsel indir</Button>
             <Button variant="secondary" icon={Download} onClick={() => onExport(doc)}>Yedeğini indir</Button>

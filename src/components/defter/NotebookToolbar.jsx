@@ -21,9 +21,9 @@ const TOOL_HINTS = {
 }
 
 /**
- * Yüzen araç çubuğu: solda geri, ortada araçlar, sağda geri al/paylaş/sayfalar.
+ * Solda geri, ortada araçlar, sağda geri al/paylaş/sayfalar.
  * Kalem, fosforlu ve şekil seçiliyken ikinci satırda renk ve kalınlık açılır.
- * Telefonda araç satırı yatay kayar; hiçbir düğme 44 px'ten küçük değildir.
+ * Telefonda araç satırı yatay kayar. Parmakla çizim düğmesi sabit kalır.
  */
 export default function NotebookToolbar({ allowLibrary = false,
   backTo, onBack, tool, onTool, onShape, color, onColor, width, onWidth, finger, onFinger,
@@ -35,19 +35,21 @@ export default function NotebookToolbar({ allowLibrary = false,
     <Link to={backTo} onClick={onBack} className="defter-bar-back" aria-label="Notlarıma dön" title="Notlarıma dön"><ArrowLeft size={22} aria-hidden="true"/></Link>
 
     <div className="defter-bar-tools" role="toolbar" aria-label="Yazı ve çizim araçları">
-      <div className="defter-bar-row defter-bar-scroll">
-        {TOOLS.map(([id, label, Icon]) => {
-          const pressed = id === 'shape' ? isShape : tool === id
-          return <button key={id} type="button" className="defter-tool" aria-pressed={pressed} aria-label={label} title={label} onClick={() => onTool(id)}>
-            <Icon size={22} aria-hidden="true"/>
+      <div className="defter-tool-row">
+        <div className="defter-bar-row defter-bar-scroll">
+          {TOOLS.map(([id, label, Icon]) => {
+            const pressed = id === 'shape' ? isShape : tool === id
+            return <button key={id} type="button" className="defter-tool" aria-pressed={pressed} aria-label={label} title={label} onClick={() => onTool(id)}>
+              <Icon size={22} aria-hidden="true"/>
+            </button>
+          })}
+          <span className="defter-bar-sep" aria-hidden="true"/>
+          <button type="button" className="defter-tool" aria-label={allowLibrary ? 'Ekle: PDF, fotoğraf, şekil, kütüphane' : 'Ekle: PDF, fotoğraf, şekil'} title="Ekle" onClick={onInsert}><Plus size={22} aria-hidden="true"/></button>
+          <button type="button" className="defter-tool" aria-pressed={audio.open} aria-label={audio.label} title={audio.label} onClick={audio.onToggle}>
+            <Mic size={22} aria-hidden="true"/>{audio.badge && <span className="defter-tool-badge">{audio.badge}</span>}
           </button>
-        })}
-        <span className="defter-bar-sep" aria-hidden="true"/>
-        <button type="button" className="defter-tool" aria-label={allowLibrary ? 'Ekle: PDF, fotoğraf, şekil, kütüphane' : 'Ekle: PDF, fotoğraf, şekil'} title="Ekle" onClick={onInsert}><Plus size={22} aria-hidden="true"/></button>
-        <button type="button" className="defter-tool" aria-pressed={audio.open} aria-label={audio.label} title={audio.label} onClick={audio.onToggle}>
-          <Mic size={22} aria-hidden="true"/>{audio.badge && <span className="defter-tool-badge">{audio.badge}</span>}
-        </button>
-        <button type="button" className="defter-tool" aria-pressed={finger} aria-label="Parmakla çiz" title={finger ? 'Parmakla çizim açık' : 'Parmakla çizim kapalı: parmak sayfayı kaydırır'} onClick={() => onFinger(!finger)}>
+        </div>
+        <button type="button" className="defter-tool defter-finger" aria-pressed={finger} aria-label="Parmakla çiz" title={finger ? 'Parmakla çizim açık' : 'Parmakla çizim kapalı: parmak sayfayı kaydırır'} onClick={() => onFinger(!finger)}>
           <Pointer size={22} aria-hidden="true"/>
         </button>
       </div>

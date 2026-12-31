@@ -1,5 +1,6 @@
 import { preparePage } from '../../lib/defter/media'
 import { useEffect, useRef, useState } from 'react'
+import { Pointer, Type } from 'lucide-react'
 import { drawPage, drawItem, hitItem, itemBounds, moveItem, hitShapeOutline } from '../../lib/defter/drawing'
 import { compactStroke, uid } from '../../lib/defter/model'
 import { boostFaintStroke, normalizePressure } from '../../lib/liveLesson/board/inkStroke'
@@ -487,6 +488,9 @@ export default function NoteCanvas({ page, assets, tool, color, width, finger, s
     <canvas ref={live} aria-hidden="true"/>
     <canvas ref={prediction} className="defter-prediction" aria-hidden="true"/>
     {mediaError&&<p className="defter-paper-error" role="alert">{mediaError}</p>}
-    {showHint&&!page.items.length&&<div className="defter-paper-hint" aria-hidden="true"><span>Burada düşünmeye yer var.</span><small>{tool==='text'?'Metnini eklemek için sayfaya dokun.':'Kalemini seç, ilk çizgini bırak. Parmağınla kaydır.'}</small></div>}
+    {showHint && !page.items.length && tool === 'pen' && <div className="defter-paper-hint" aria-hidden="true">
+      <span>Kalemle çiz veya yazmak için <Type size={16}/> aracını seç.</span>
+      {!finger && <span className="defter-touch-hint">Parmağınla çizmek için <Pointer size={16}/> düğmesini aç.</span>}
+    </div>}
   </div>
 }

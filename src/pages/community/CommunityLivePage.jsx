@@ -2,7 +2,8 @@ import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, Info, LockKeyhole, Maximize2, MessageCircle, Pencil, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, UsersRound, X } from 'lucide-react'
-import { Coins, Trophy, Zap } from '../../components/ui/ArtIcon.js'
+import { Coins } from '../../components/ui/ArtIcon.js'
+import CommunityPoints, { PointsDialog } from './CommunityPoints'
 import CommunitySubjectRail from './CommunitySubjectRail'
 import { useAuth } from '../../context/AuthContext'
 import { AppShell, Button, Modal } from '../../components/ui'
@@ -13,7 +14,7 @@ import StudyBadgeCollection from '../../components/study/StudyBadgeCollection'
 import { buildStudyAchievements } from '../../lib/studyAchievements'
 import { readStudentStudyRecords } from '../../lib/studentStudyRecords'
 import ImageLightbox from '../../components/ImageLightbox'
-import { POINT_LEVELS, POINT_RANK_PERIODS, QUESTION_REWARDS, pointLevel } from '../../lib/communityPoints'
+import { QUESTION_REWARDS } from '../../lib/communityPoints'
 import { CommunityProfileHero, CommunityBadgeShelf, ProfileQuestion, ProfileSolutionHistory } from './CommunityProfileShowcase'
 import '../../styles/community-live.css'
 import '../../styles/community-discover.css'
@@ -420,7 +421,7 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
 function ExploreHeading({ pointBalance, onRank }) {
   return <div className="cd-feed-intro cd-discover-intro">
     <h1>Sorular</h1>
-    {onRank && <button className="cd-level cd-discover-rank-trigger" type="button" onClick={onRank} aria-label="Puanların ve sıralama">
+    {onRank && <button className="cd-level cd-discover-rank-trigger" type="button" aria-haspopup="dialog" onClick={onRank} aria-label="Puanların ve sıralama">
       <Coins size={18} />{pointBalance == null ? 'Puanlar' : num(pointBalance) + ' puan'}
     </button>}
   </div>
@@ -609,32 +610,9 @@ function Friends({ status, onProfile, onMessage, initialSearch = '', requests = 
   </>
 }
 
-function ContributionOverview({ summary, board, period, onPeriod, onSeeAll, onProfile, onOwnProfile, full = false }) {
+function ContributionOverview({ summary, ...props }) {
   if (!summary.data) return <State resource={summary} empty="Puanların henüz yüklenemedi.">{()=>null}</State>
-  const total = Number(summary.data.earnedPoints || 0)
-  const level = pointLevel(total)
-  const periodInfo = POINT_RANK_PERIODS.find(item => item.id === period)
-  const leaders = board.data?.leaders || []
-  const ownRank = board.data?.own
-  const displayed = full ? leaders : leaders.slice(0, 3)
-  const showOwnRow = ownRank && !displayed.some(person=>person.own)
-  return <div className="cd-discover-contributions" data-full={full || undefined}>
-    <section className="cd-point-wallet" aria-label="Soru puanın"><span className="cd-context-icon"><Coins size={20} /></span><div><h2>Soru puanın</h2></div><strong>{num(summary.data.pointBalance)}<span> puan</span></strong></section>
-    <section className="cd-discover-xp cd-point-level-card" aria-label="Topluluk seviyen">
-      <div className="cd-discover-xp-heading"><span className="cd-level-medallion" aria-hidden="true">{level.number}</span><div><h2>Seviye {level.number}</h2><small>{level.name}</small></div><div className="cd-level-total"><strong>{total.toLocaleString('tr-TR')}<span> puan</span></strong><small>Toplam kazanılan</small></div></div>
-      {level.next ? <><div className="cd-discover-xp-progress" role="progressbar" aria-label={`${level.next.name} seviyesine ilerleme`} aria-valuenow={total} aria-valuemin={level.minimum} aria-valuemax={level.next.minimum}><span style={{ width: `${level.progress}%` }} /></div><div className="cd-discover-xp-meta"><span>{level.next.name}</span><span>{(level.next.minimum - total).toLocaleString('tr-TR')} puan kaldı</span></div></> : <p className="cd-point-level-max">En üst seviyedesin.</p>}
-      <button type="button" className="cd-text-button cd-discover-badge-link" onClick={onOwnProfile}><Zap size={16} /> {num(summary.data.xp)} XP · Rozetlerim <ChevronRight size={15} /></button>
-    </section>
-    <section className="cd-discover-leaders" aria-label="Puan sıralaması">
-      <div className="cd-discover-section-head"><h2><Trophy size={22} />Puan sıralaması</h2></div>
-      <div className="cd-segment cd-ranking-period" role="group" aria-label="Sıralama dönemi">{POINT_RANK_PERIODS.map(item => <button key={item.id} type="button" aria-pressed={period === item.id} onClick={() => onPeriod(item.id)}>{item.label}</button>)}</div>
-      <div className="cd-ranking-caption"><span>{periodInfo.description}{full&&leaders.length===100?' · İlk 100':''}</span><span>Kazanılan puan</span></div>
-      {board.loading&&!board.data?<p role="status">Sıralama yükleniyor…</p>:board.error?<><ErrorMessage message={board.error}/><button className="cd-text-button" onClick={board.refresh}>Yeniden dene</button></>:displayed.length ? <ol>{[...displayed, ...(showOwnRow ? [ownRank] : [])].map(person => <li key={person.username} data-own={person.own || undefined}><button type="button" onClick={() => person.own ? onOwnProfile() : onProfile(person.username)}><span className="cd-discover-rank" aria-label={`${person.rank}. sıra`}>{person.rank}</span><span className="cd-avatar">{person.username.slice(0,2).toUpperCase()}</span><span className="cd-discover-leader-name"><strong>{person.own ? 'Sen' : `@${person.username}`}</strong><small>Seviye {pointLevel(person.total).number} · {pointLevel(person.total).name}</small></span><b>{num(person.points)}</b></button></li>)}</ol> : <p className="cd-discover-leader-empty">Bu dönemde henüz puan kazanılmadı.</p>}
-      {displayed.length > 0 && !ownRank && <p className="cd-discover-leader-empty">Bu dönem henüz sıralamada değilsin.</p>}
-      {!full && <button type="button" className="cd-text-button cd-ranking-more" onClick={onSeeAll}>Tüm sıralama <ChevronRight size={15} /></button>}
-    </section>
-    {full && <section className="cd-point-level-list" aria-label="Puan seviyeleri"><h2>Puan seviyeleri</h2><ol>{POINT_LEVELS.map(item => <li key={item.number} data-current={level.number === item.number || undefined}><span className="cd-level-medallion">{item.number}</span><span><strong>{item.name}</strong><small>Seviye {item.number}</small></span><b>{item.minimum.toLocaleString('tr-TR')}+ puan</b>{item.number === level.number && <CheckCircle2 size={15} aria-label="Mevcut seviyen" />}</li>)}</ol></section>}
-  </div>
+  return <CommunityPoints summary={summary.data} {...props} />
 }
 
 function SharedQuestion({ post, onOpen }) {
@@ -996,7 +974,7 @@ function CommunityForAccount() {
             :!data.readEnabled?<section className="cd-section"><h1>Topluluk geçici olarak kapalı</h1><Button as={Link} to="/gunluk-takip" variant="secondary">Çalışma alanına dön</Button></section>
               :<ActiveCommunity status={data} refreshStatus={status.refresh} summary={summary} refreshPoints={refreshPoints} onRank={()=>setRankOpen(true)}/>
       }</State>
-      {active&&<Modal community open={rankOpen} title="Puanların ve sıralama" onClose={()=>setRankOpen(false)}><ContributionOverview {...rankProps} full/></Modal>}
+      {active && rankOpen && <PointsDialog onClose={() => setRankOpen(false)}><ContributionOverview {...rankProps} full /></PointsDialog>}
     </div>
   </AppShell>
 }
