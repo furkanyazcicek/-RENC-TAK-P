@@ -10,6 +10,7 @@ import Logo from '../../components/ui/Logo'
 import '../../styles/community-design.css'
 import '../../styles/community-discover.css'
 import '../../styles/community-reader.css'
+import { SolutionEditor, SolutionHeader, SolutionPhotoActions, SolutionSection, SolutionStatus } from './CommunitySolution'
 import MobileGlassDock from '../../components/ui/MobileGlassDock'
 import { useColorMode } from '../../hooks/useColorMode'
 import useStudyStopwatch from '../../hooks/useStudyStopwatch'
@@ -155,9 +156,9 @@ function QuestionContent({ post, onZoom, onOpen, detail = false }) {
 
   return <div className="cd-hybrid-content" data-compact-attachment={compactAttachment || undefined} data-detail={detail || undefined}>
     {hasText && <div className="cd-hybrid-copy">
-      {detail ? <p className="cd-hybrid-question">{question || note}</p> :
+      {detail ? <h2 className="cd-hybrid-question">{question || note}</h2> :
         <button type="button" className="cd-hybrid-question" onClick={onOpen}>{question || note}</button>}
-      {(detail || compactAttachment) && question && note && <p className="cd-hybrid-note">{note}</p>}
+      {compactAttachment && question && note && <p className="cd-hybrid-note">{note}</p>}
     </div>}
     {post.image && (compactAttachment ? <button type="button" className="cd-hybrid-attachment" aria-label="Soru görselini büyüt" onClick={onZoom}>
       <img src={post.image} alt="Eklenen soru görseli" loading="lazy" />
@@ -166,6 +167,9 @@ function QuestionContent({ post, onZoom, onOpen, detail = false }) {
       <img src={post.image} alt="Eklenen soru görseli" loading="lazy" />
       <span className="cd-media-expand" aria-hidden="true"><Search size={15} /></span>
     </button>)}
+    {detail && question && note && <div className="community-question-note">
+      <h3>Paylaşanın notu</h3><p className="cd-hybrid-note">{note}</p>
+    </div>}
   </div>
 }
 
@@ -175,25 +179,31 @@ function AuthorIdentity({ actor, subject, subtitle, username, onProfile, level }
   return actor.anonymous ? <div className="cd-author-identity">{content}</div> : <button type="button" className="cd-author-identity" aria-label={`${label} profilini aç`} onClick={() => onProfile(actor.authorKey)}>{content}</button>
 }
 
-function Post({ post, blocked, onLike, onSave, onOpen, onMenu, onZoom, username, onProfile }) {
+function Post({ post, blocked, onLike, onSave, onOpen, onMenu, onZoom, username, onProfile, detail = false }) {
   const solutions = visibleSolutions(post, blocked)
   return <article className="cd-post" aria-label={`${post.subject}, ${post.topic} sorusu`}>
     <div className="cd-post-head">
       <AuthorIdentity actor={post} subject={post.subject} subtitle={post.time} username={username} onProfile={onProfile} />
       <QuestionReward post={post} />
-      <IconButton icon={Ellipsis} label="Soru seçenekleri" onClick={() => onMenu(post.id)} />
+      {!detail && <IconButton icon={Ellipsis} label="Soru seçenekleri" onClick={() => onMenu(post.id)} />}
     </div>
-    <div className="cd-topic-row"><button className="cd-topic-link" onClick={() => onOpen(post.id)}>{post.subject}<span> · </span>{post.topic}</button>{post.own && post.status !== 'published' && <StateTag post={post} blocked={blocked} />}</div>
-    <QuestionContent post={post} onOpen={() => onOpen(post.id)} onZoom={() => onZoom(post)} />
-    <div className="cd-post-body cd-hybrid-post-body">
+    <div className="cd-topic-row">
+      {detail ? <span className="cd-topic-link">{post.subject} · {post.topic} · {post.grade}</span>
+        : <button className="cd-topic-link" onClick={() => onOpen(post.id)}>{post.subject}<span> · </span>{post.topic}</button>}
+      {post.own && post.status !== 'published' && <StateTag post={post} blocked={blocked} />}
+    </div>
+    <QuestionContent detail={detail} post={post} onOpen={() => onOpen(post.id)} onZoom={() => onZoom(post)} />
+    {post.status === 'published' && <div className="cd-post-body cd-hybrid-post-body">
       <div className="cd-actions">
         <button className={`cd-action ${post.liked ? 'is-liked' : ''}`} type="button" aria-label={post.liked ? 'Beğeniyi geri al' : 'Soruyu beğen'} aria-pressed={Boolean(post.liked)} disabled={post.own} onClick={() => onLike(post.id)}>
           <Heart size={22} strokeWidth={1.9} fill={post.liked ? 'currentColor' : 'none'} /><span>{post.likes}</span>
         </button>
-        <button className="cd-action cd-hybrid-solve" type="button" onClick={() => onOpen(post.id)}><MessageCircle size={23} strokeWidth={1.7} /><span>{solutions.length ? `${solutions.length} çözüm` : 'Çözüm ekle'}</span></button>
+        {detail ? <SolutionStatus solved={solutions.some(item => item.best)} count={solutions.length} />
+          : <button className="cd-action cd-hybrid-solve" type="button" onClick={() => onOpen(post.id)}><MessageCircle size={23} strokeWidth={1.7} /><span>{solutions.length ? `${solutions.length} çözüm` : 'Çözüm ekle'}</span></button>}
+        {detail && !post.own && <IconButton className="cd-report-question" icon={Flag} label="Soruyu bildir" onClick={() => onMenu(post.id)} />}
         <button className={`cd-action cd-bookmark ${post.saved ? 'is-saved' : ''}`} aria-label={post.saved ? 'Kaydı kaldır' : 'Soruyu kaydet'} aria-pressed={Boolean(post.saved)} type="button" onClick={() => onSave(post.id)}><Bookmark size={22} strokeWidth={1.9} fill={post.saved ? 'currentColor' : 'none'} /></button>
       </div>
-    </div>
+    </div>}
   </article>
 }
 
@@ -311,11 +321,13 @@ function PhotoInput({ image, setImage, setError, solution, reading, setReading }
     reader.onabort = () => setReading(false)
     reader.readAsDataURL(file)
   }
+  if (solution) return <SolutionPhotoActions image={image} onChange={choose} disabled={reading} processing={reading}
+    onRemove={() => { setImage(null); setError('') }} />
   return <div className="cd-composer-upload" aria-busy={reading}>
     <input type="file" ref={camera} accept="image/*" capture="environment" hidden onChange={choose} />
     <input type="file" ref={gallery} accept="image/jpeg,image/png,image/webp" hidden onChange={choose} />
     {image && <div className="cd-upload-preview">
-      <img src={image} alt={solution ? "Seçilen çözüm görseli" : "Seçilen soru görseli"} />
+      <img src={image} alt="Seçilen soru görseli" />
       <IconButton icon={X} label="Görseli kaldır" disabled={reading} onClick={() => { setImage(null); setError(''); galleryAction.current?.focus() }} />
     </div>}
     <div className="cd-upload-toolbar">
@@ -331,7 +343,7 @@ function PhotoInput({ image, setImage, setError, solution, reading, setReading }
   </div>
 }
 
-function Composer({ onPublish, onClose, solution = false, pointBalance = 0, reward = 0 }) {
+function Composer({ onPublish, onClose, solution = false, pointBalance = 0, field }) {
   const [image, setImage] = useState(null)
   const [text, setText] = useState('')
   const [caption, setCaption] = useState('')
@@ -353,47 +365,47 @@ function Composer({ onPublish, onClose, solution = false, pointBalance = 0, rewa
     }
     onPublish({ image, question: text.trim(), caption: caption.trim(), grade, subject, topic, reward: rewardPoints, anonymous })
   }
+  if (solution) return <SolutionEditor field={field} text={text} setText={setText} anonymous={anonymous} setAnonymous={setAnonymous}
+    onSubmit={submit} onClose={onClose} ready={!reading && (text.trim() || image)} error={error}>
+    <PhotoInput image={image} setImage={setImage} setError={setError} solution reading={reading} setReading={setReading} />
+  </SolutionEditor>
   return <form className="cd-form cd-composer cd-hybrid-composer" onSubmit={submit}>
-    <label className="cd-hybrid-main-field">{solution ? 'Çözümün' : 'Soru metni'}
-      <textarea value={text} onChange={event => { setText(event.target.value); setError('') }} placeholder={solution ? 'Çözüm adımlarını anlat veya görsel ekle…' : 'Sorunu yaz veya fotoğraf ekle…'} rows={4} maxLength={1200} />
+    <label className="cd-hybrid-main-field">Soru metni
+      <textarea value={text} onChange={event => { setText(event.target.value); setError('') }} placeholder="Sorunu yaz veya fotoğraf ekle…" rows={4} maxLength={1200} />
     </label>
-    <PhotoInput image={image} setImage={setImage} setError={setError} solution={solution} reading={reading} setReading={setReading} />
-    {!solution && <label className="cd-hybrid-note-field"><span>Nerede takıldın? <small>İsteğe bağlı</small></span><textarea value={caption} onChange={event => setCaption(event.target.value)} placeholder="Anlamakta zorlandığın adımı anlat…" rows={2} maxLength={500} /></label>}
+    <PhotoInput image={image} setImage={setImage} setError={setError} reading={reading} setReading={setReading} />
+    <label className="cd-hybrid-note-field"><span>Nerede takıldın? <small>İsteğe bağlı</small></span><textarea value={caption} onChange={event => setCaption(event.target.value)} placeholder="Anlamakta zorlandığın adımı anlat…" rows={2} maxLength={500} /></label>
     {error && <p className="cd-error" role="alert">{error}</p>}
-    {!solution && <>
-      <fieldset className="cd-composer-details">
-        <legend>Soru bilgileri</legend>
-        <div className="cd-composer-detail-grid">
-          <GlassSelect label="Ders" value={subject} options={Object.keys(SUBJECTS)} onChange={value => { setSubject(value); setTopic(SUBJECTS[value][0]) }} />
-          <GlassSelect label="Konu" value={topic} options={SUBJECTS[subject]} onChange={setTopic} />
-          <GlassSelect label="Sınıf" value={grade} options={CLASS_LEVELS} onChange={setGrade} />
-          <label>Ödül (soru puanı)<span className="cd-filter-select"><select value={rewardPoints} onChange={event => { setRewardPoints(Number(event.target.value)); setError('') }}>{QUESTION_REWARDS.map(points => <option key={points} value={points} disabled={points > pointBalance}>{points}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label>
-        </div>
-      </fieldset>
-      <div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23} /></span><div><strong>{pointBalance} soru puanın var</strong><small>{pointBalance >= rewardPoints ? `Ödül ayrılınca ${pointBalance - rewardPoints} soru puanın kalacak.` : 'Ödül için en az 5 soru puanı gerekir.'}</small></div><span className="cd-point-cost">−{rewardPoints} soru puanı</span></div>
-      <p className="cd-point-hint">Ödül ilk onaylanmış çözüme verilir. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
-    </>}
-    {solution && reward > 0 && <div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23} /></span><div><strong>+{reward} soru puanı</strong><small>İlk onaylanan çözüm ödülü kazanır.</small></div></div>}
+    <fieldset className="cd-composer-details">
+      <legend>Soru bilgileri</legend>
+      <div className="cd-composer-detail-grid">
+        <GlassSelect label="Ders" value={subject} options={Object.keys(SUBJECTS)} onChange={value => { setSubject(value); setTopic(SUBJECTS[value][0]) }} />
+        <GlassSelect label="Konu" value={topic} options={SUBJECTS[subject]} onChange={setTopic} />
+        <GlassSelect label="Sınıf" value={grade} options={CLASS_LEVELS} onChange={setGrade} />
+        <label>Ödül (soru puanı)<span className="cd-filter-select"><select value={rewardPoints} onChange={event => { setRewardPoints(Number(event.target.value)); setError('') }}>{QUESTION_REWARDS.map(points => <option key={points} value={points} disabled={points > pointBalance}>{points}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label>
+      </div>
+    </fieldset>
+    <div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23} /></span><div><strong>{pointBalance} soru puanın var</strong><small>{pointBalance >= rewardPoints ? `Ödül ayrılınca ${pointBalance - rewardPoints} soru puanın kalacak.` : 'Ödül için en az 5 soru puanı gerekir.'}</small></div><span className="cd-point-cost">−{rewardPoints} soru puanı</span></div>
+    <p className="cd-point-hint">Ödül ilk onaylanmış çözüme verilir. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
     <label className="cd-toggle-row"><span><strong>Anonim paylaş</strong><small>Kullanıcı adın gizlenir.</small></span><input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} /><span className="cd-switch" aria-hidden="true" /></label>
     <footer className="cd-composer-footer">
       <p className="cd-form-hint"><ShieldCheck size={17} /> Görsel ve metinde kişisel bilgi bulunmasın.</p>
-      <button className="cd-primary cd-submit" type="submit" disabled={reading || (!solution && rewardPoints > pointBalance)}>İncelemeye gönder <ArrowRight size={18} /></button>
+      <button className="cd-primary cd-submit" type="submit" disabled={reading || rewardPoints > pointBalance}>İncelemeye gönder <ArrowRight size={18} /></button>
     </footer>
-    {onClose && <button type="button" className="cd-secondary" onClick={onClose}>Vazgeç</button>}
   </form>
 }
 
 function SolutionCard({ solution, post, onVote, onBest, onNotebook, onMenu, username, onProfile, authorLevels }) {
   return <article className="cd-solution">
-    <div className="cd-solution-head"><AuthorIdentity actor={solution} subject={post.subject} subtitle="Topluluk çözümü" username={username} onProfile={onProfile} level={authorLevels[solution.authorKey]} />{solution.best && <span className="cd-award"><Trophy size={15} />En iyi çözüm</span>}{!solution.own && <IconButton icon={Ellipsis} label="Çözüm seçenekleri" onClick={onMenu} />}</div>
+    <div className="cd-solution-head"><AuthorIdentity actor={solution} subject={post.subject} subtitle={solution.status === 'pending' ? 'İncelemede' : 'Topluluk çözümü'} username={username} onProfile={onProfile} level={authorLevels[solution.authorKey]} />{solution.best && <span className="cd-award"><Trophy size={15} />En iyi çözüm</span>}{!solution.own && <IconButton icon={Ellipsis} label="Çözüm seçenekleri" onClick={onMenu} />}</div>
     {solution.verified && <span className="cd-verification"><ShieldCheck size={15} /> Akademik olarak incelendi</span>}
     {post.rewardedSolutionId === solution.id && <span className="cd-solution-reward"><QuestionPoint size={16} /> +{post.reward} soru puanı kazanıldı</span>}
     {solution.text && <p>{solution.text}</p>}
     {solution.image && <img className="cd-solution-img" src={solution.image} alt="Çözüm görseli" />}
-    <div className="cd-solution-actions">
-      <button className={`cd-secondary ${solution.voted ? 'is-selected' : ''}`} disabled={solution.own} onClick={onVote}><Heart size={18} fill={solution.voted ? 'currentColor' : 'none'} />{solution.votes} Faydalı</button>
+    {solution.status === 'published' && <div className="cd-solution-actions">
+      <button className={`cd-secondary ${solution.voted ? 'is-selected' : ''}`} disabled={solution.own} aria-pressed={Boolean(solution.voted)} onClick={onVote}><Heart size={18} fill={solution.voted ? 'currentColor' : 'none'} />{solution.votes} Faydalı</button>
       <button className="cd-secondary" onClick={onNotebook}><Bookmark size={18} />Defterime kaydet</button>
-    </div>
+    </div>}
     {post.own && !solution.own && <button className="cd-secondary cd-best-action" onClick={onBest}><CheckCircle2 size={18} />{solution.best ? 'En iyi seçimini geri al' : 'En iyi çözüm seç'}</button>}
   </article>
 }
@@ -512,6 +524,10 @@ export default function CommunityDesignPreview() {
   const [menuSolution, setMenuSolution] = useState(null)
   const [zoomPost, setZoomPost] = useState(null)
   const selected = posts.find(post => post.id === params.get('soru'))
+  const answers = selected ? visibleSolutions(selected, blocked).sort((a, b) => Number(Boolean(b.best)) - Number(Boolean(a.best)) || b.votes - a.votes) : []
+  const pendingAnswer = selected?.solutions.find(solution => solution.own && solution.status === 'pending')
+  if (pendingAnswer) answers.push(pendingAnswer)
+  const canSolve = selected?.status === 'published' && !selected.solutions.some(solution => solution.own)
   const pointBalance = questionPointBalance(posts)
   const pointStats = useMemo(() => previewPointStats(posts), [posts])
   const authorLevels = Object.fromEntries([
@@ -669,14 +685,21 @@ export default function CommunityDesignPreview() {
             <div className="cd-feed">{visible.length ? visible.map(post => <Post key={post.id} post={post} blocked={blocked} onLike={like} onSave={save} onOpen={open} onMenu={chooseMenu} onZoom={zoom} username={social.username} onProfile={openProfile} />) : <Empty title="Uygun soru yok" action="Filtreyi temizle" onAction={clearFilters} />}</div>
           </>}
           {screen === 'paylas' && <section className="cd-composer-page"><PageTitle title="Soru paylaş" back={() => go('akis')} /><Composer pointBalance={pointBalance} onPublish={addQuestion} /></section>}
-          {screen === 'cozumler' && selected && (selected.own || selected.status === 'published' && !blocked.includes(selected.authorKey)) && <>
-            <PageTitle title="Çözümler" subtitle={`${selected.subject} · ${selected.topic}`} back={backFromQuestion} action={<IconButton icon={Bookmark} label={selected.saved ? 'Kaydı kaldır' : 'Kaydet'} active={Boolean(selected.saved)} onClick={() => save(selected.id)} />} />
-            <div className="cd-detail-summary"><div className="cd-topic-row"><span>{selected.grade}</span><div className="cd-detail-reward-status"><QuestionReward post={selected} /><StateTag post={selected} blocked={blocked} /></div></div><QuestionContent post={selected} detail onZoom={() => zoom(selected)} /></div>
-            {selected.own && selected.status !== 'hidden' && <button className="cd-secondary cd-withdraw-question" type="button" onClick={() => withdrawQuestion(selected)}><X size={17} />Paylaşımı geri çek</button>}
-            <div className="cd-detail-heading"><h2>{visibleSolutions(selected, blocked).length} çözüm</h2></div>
-            {visibleSolutions(selected, blocked).length ? [...visibleSolutions(selected, blocked)].sort((a, b) => Number(Boolean(b.best)) - Number(Boolean(a.best)) || b.votes - a.votes).map(solution => <SolutionCard key={solution.id} solution={solution} post={selected} onVote={() => vote(selected.id, solution.id)} onBest={() => chooseBest(selected.id, solution.id)} onNotebook={() => addNotebook(selected, solution)} onMenu={() => chooseMenu(selected.id, solution.id)} username={social.username} onProfile={openProfile} authorLevels={authorLevels} />) : <Empty title="İlk çözümü sen ekle" />}
-            {selected.status === 'published' && <button className="cd-primary cd-bottom-action" onClick={() => setSheet('solution')}><Plus size={21} />Çözüm ekle</button>}
-          </>}
+          {screen === 'cozumler' && selected && (selected.own || selected.status === 'published' && !blocked.includes(selected.authorKey)) &&
+            <section key={selected.id} className="community-question-detail cd-composer-page cd-share-page" aria-label="Soru ayrıntısı">
+              <SolutionHeader onBack={backFromQuestion} canSolve={canSolve} hasSolutions={answers.length > 0} mediaEnabled
+                reward={!selected.own && !selected.rewardedSolutionId ? selected.reward : 0} />
+              <Post detail post={selected} blocked={blocked} onLike={like} onSave={save} onZoom={zoom} username={social.username} onProfile={openProfile}
+                onMenu={id => { setMenuPost(id); setMenuSolution(null); setReportReason(''); setSheet('report') }} />
+              <SolutionSection canSolve={canSolve} hasSolutions={answers.length > 0} renderEditor={({ field, onClose }) =>
+                <Composer field={field} solution onPublish={addSolution} onClose={onClose} />
+              } />
+              {answers.map(solution => <SolutionCard key={solution.id} solution={solution} post={selected}
+                onVote={() => vote(selected.id, solution.id)} onBest={() => chooseBest(selected.id, solution.id)}
+                onNotebook={() => addNotebook(selected, solution)} onMenu={() => chooseMenu(selected.id, solution.id)}
+                username={social.username} onProfile={openProfile} authorLevels={authorLevels} />)}
+              {selected.own && selected.status !== 'hidden' && <button className="cd-secondary cd-withdraw-question" type="button" onClick={() => withdrawQuestion(selected)}><X size={17} />Paylaşımı geri çek</button>}
+            </section>}
           {screen === 'cozumler' && (!selected || (!selected.own && (selected.status !== 'published' || blocked.includes(selected.authorKey)))) && <Empty title="Soru gösterilemiyor" action="Geri dön" onAction={backFromQuestion} />}
           {screen === 'analiz' && <AnalysisView data={studyData} topicOptions={topicOptions} initialTab={{ kiyasla: 'comparison', konular: 'topics' }[params.get('analiz')] || 'study'} />}
           {screen === 'calismalar' && <WorkView notebookItems={notebookItems} onOpen={open} logs={studyData.dailyLogs} timer={stopwatch} openManual={() => setSheet('study-manual')} openTimed={() => setSheet('study-timed')} onDiscard={() => setSheet('study-discard')} />}
@@ -712,7 +735,6 @@ export default function CommunityDesignPreview() {
     {sheet === 'menu' && menuTarget && <Sheet title={menuSolutionTarget ? 'Çözüm seçenekleri' : 'Soru seçenekleri'} onClose={closeSheet}>{!menuSolutionTarget && <button className="cd-menu-row" onClick={() => { save(menuTarget.id); closeSheet() }}><Bookmark size={21} />{menuTarget.saved ? 'Kaydı kaldır' : 'Soruyu kaydet'}</button>}{!menuActor.own && <button className="cd-menu-row" onClick={() => { setReportReason(''); setSheet('report') }}><Flag size={21} />İçeriği bildir</button>}{menuActor.own && !menuSolutionTarget && <button className="cd-menu-row" onClick={() => withdrawQuestion(menuTarget)}><X size={21} />Paylaşımı geri çek</button>}</Sheet>}
     {sheet === 'report' && menuTarget && <Sheet title="İçeriği bildir" onClose={closeSheet}><form className="cd-form" onSubmit={event => { event.preventDefault(); if (!reportReason) return; setReports(current => [...current, { id: menuTarget.id, solutionId: menuSolutionTarget?.id, reason: reportReason }]); closeSheet(); setToast('Bildirimin inceleme kuyruğuna alındı.') }}><label>Bildirim nedeni<select value={reportReason} required onChange={event => setReportReason(event.target.value)}><option value="">Neden seç</option>{['Kişisel bilgi','Uygunsuz içerik','Zorbalık','Spam','Telif','Yanlış akademik içerik'].map(value => <option key={value}>{value}</option>)}</select></label><button type="submit" className="cd-primary">Bildirimi gönder</button></form></Sheet>}
     {sheet === 'message-report' && messageReportId && <Sheet title="Mesajı bildir" onClose={closeSheet}><form className="cd-form" onSubmit={event => { event.preventDefault(); if (!reportReason) return; setSocial(current => reportPreviewMessage(current, messageReportId, reportReason)); closeSheet(); setToast('Mesaj bildirimin kaydedildi.') }}><label>Bildirim nedeni<select value={reportReason} required onChange={event => setReportReason(event.target.value)}><option value="">Neden seç</option>{[['abuse','Zorbalık veya uygunsuz içerik'],['privacy','Kişisel bilgi'],['spam','Spam'],['safety','Güvenlik']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label><button type="submit" className="cd-primary">Bildirimi gönder</button></form></Sheet>}
-    {sheet === 'solution' && selected && <Sheet title="Çözüm ekle" wide onClose={closeSheet}><Composer solution reward={!selected.own && !selected.rewardedSolutionId ? selected.reward : 0} onPublish={addSolution} onClose={closeSheet} /></Sheet>}
     {sheet === 'image' && zoomPost && <Sheet title="Soru görseli" wide onClose={closeSheet}><img className="cd-zoom-image" src={zoomPost.image} alt={zoomPost.question || 'Soru görseli'} /></Sheet>}
   </div>
 }

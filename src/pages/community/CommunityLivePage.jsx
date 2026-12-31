@@ -6,7 +6,7 @@ import { QuestionPoint } from '../../components/ui/ArtIcon.js'
 import CommunityPoints, { PointsDialog } from './CommunityPoints'
 import CommunitySubjectRail from './CommunitySubjectRail'
 import { useAuth } from '../../context/AuthContext'
-import { AppShell, Button, Modal } from '../../components/ui'
+import { AppShell, Button, Modal, useToast } from '../../components/ui'
 import { communityRpc, communityWrite, socialRead, socialWrite, communityMediaReady, communityPhotoUrl, prepareCommunityPhoto, uploadCommunityPhoto } from '../../lib/communityClient'
 import FeaturedBadges from './FeaturedBadges'
 import ProfileSettingsMenu from './ProfileSettingsMenu'
@@ -18,6 +18,7 @@ import { QUESTION_REWARDS } from '../../lib/communityPoints'
 import { CommunityProfileHero, CommunityBadgeShelf, ProfileQuestion, ProfileSolutionHistory } from './CommunityProfileShowcase'
 import '../../styles/community-live.css'
 import '../../styles/community-discover.css'
+import { SolutionEditor, SolutionHeader, SolutionPhotoActions, SolutionSection, SolutionStatus } from './CommunitySolution'
 
 const PAGE_SIZE = 15
 const RULES = 'community-rules@1'
@@ -202,7 +203,7 @@ function CommunityPhoto({ questionId, solutionId, label = 'Soru görseli', compa
   </div>
 }
 
-function PhotoPicker({ photo, onPhoto, disabled, onProcessing, question = false }) {
+function PhotoPicker({ photo, onPhoto, disabled, onProcessing, question = false, solution = false }) {
   const [error, setError] = useState('')
   const [processing, setProcessing] = useState(false)
   const camera=useRef(null), gallery=useRef(null)
@@ -213,6 +214,11 @@ function PhotoPicker({ photo, onPhoto, disabled, onProcessing, question = false 
     setProcessing(true);onProcessing(true);setError('')
     try{onPhoto(await prepareCommunityPhoto(file))}catch(e){setError(e.message)}finally{setProcessing(false);onProcessing(false)}
   }
+  if (solution) return <>
+    <SolutionPhotoActions image={photo && 'data:image/jpeg;base64,' + photo} onChange={choose}
+      disabled={disabled || processing} processing={processing} onRemove={() => { onPhoto(null); setError('') }} />
+    <ErrorMessage message={error} />
+  </>
   return <div className="cd-composer-upload" aria-busy={processing}>
     <input ref={camera} type="file" accept="image/*" capture="environment" hidden disabled={disabled||processing} onChange={choose}/>
     <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={disabled||processing} onChange={choose}/>
@@ -265,7 +271,7 @@ function QuestionHeader({ onClose, mediaEnabled }) {
   </header>
 }
 
-function Composer({ catalog, status, questionId, solutionId, pointBalance, reward = 0, onDone, onClose }) {
+function Composer({ catalog, status, questionId, solutionId, pointBalance, field, onDone, onClose }) {
   const attachOnly = Boolean(questionId && solutionId === 'question') || Boolean(solutionId && solutionId !== 'question')
   const solution = Boolean(questionId && !attachOnly)
   const question = !attachOnly && !solution
@@ -300,6 +306,7 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, rewar
   const readyToSubmit = !processing && (attachOnly ? photo : (body.trim() || selectedPhoto) && (solution || (topicId && (createdId || pointBalance >= rewardPoints))))
   function submit(event) {
     event.preventDefault()
+    if (!readyToSubmit) return
     action.run(async () => {
       let id = createdId
       const payload = solution
@@ -317,8 +324,11 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, rewar
       return id
     }, onDone)
   }
+  if (solution) return <SolutionEditor field={field} text={body} setText={setBody} anonymous={anonymous} setAnonymous={setAnonymous}
+    onSubmit={submit} onClose={() => createdId ? onDone() : onClose()} ready={readyToSubmit} busy={action.busy} created={!!createdId} error={action.error}>
+    {status.mediaEnabled && <PhotoPicker solution photo={photo} onPhoto={setPhoto} onProcessing={setProcessing} disabled={action.busy || !!createdId} />}
+  </SolutionEditor>
   return <form className="cd-form cd-composer cd-hybrid-composer" onSubmit={submit}>
-    {solution && <label className="cd-hybrid-main-field">Çözümün<textarea rows={4} value={body} maxLength={3000} disabled={!!createdId} onChange={e=>setBody(e.target.value)} placeholder="Çözüm adımlarını anlat…"/></label>}
     {question && <div className="cd-share-editor">
       <div className="cd-share-heading">
         <label htmlFor="share-question">Soru ekle</label>
@@ -331,7 +341,7 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, rewar
         <label>Nerede takıldın?<textarea rows={2} maxLength={1000} value={caption} disabled={!!createdId} onChange={e=>setCaption(e.target.value)} placeholder="Anlamakta zorlandığın adım…"/></label>
       </div>
     </div>}
-    {status.mediaEnabled && <PhotoPicker question={question} photo={photo} onPhoto={setPhoto} onProcessing={setProcessing} disabled={action.busy || (createdId && !attachOnly)} />}
+    {status.mediaEnabled && <PhotoPicker question={question} solution={attachOnly && solutionId !== 'question'} photo={photo} onPhoto={setPhoto} onProcessing={setProcessing} disabled={action.busy || (createdId && !attachOnly)} />}
     {question&&<fieldset className="cd-composer-details"><legend className="sr-only">Soru bilgileri · {gradeName(status.grade)}</legend><div className="cd-composer-detail-grid">
       <label>Sınav / düzey<span className="cd-filter-select"><select value={context} disabled={!!createdId} onChange={e=>{setContext(e.target.value);setSubject('');setTopicId('')}}>{contexts.map(item=><option key={item}>{item}</option>)}</select><ChevronDown size={16}/></span></label>
       <label>Ders<span className="cd-filter-select"><select value={subject} disabled={!!createdId} required onChange={e=>{setSubject(e.target.value);setTopicId('')}}><option value="">Ders seç</option>{subjects.map(item=><option key={item}>{item}</option>)}</select><ChevronDown size={16}/></span></label>
@@ -342,8 +352,7 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, rewar
       <span><QuestionPoint size={21}/>{num(pointBalance)} soru puanı</span>
       <strong>{pointBalance>=rewardPoints ? 'Kalan ' + num(pointBalance-rewardPoints) + ' soru puanı' : 'En az 5 soru puanı gerekir.'}</strong>
     </div>}
-    {solution&&reward>0&&<div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23}/></span><div><strong>+{reward} soru puanı</strong><small>İlk onaylanan çözüm ödülü kazanır.</small></div></div>}
-    {!attachOnly&&<label className="cd-toggle-row"><span><strong>Anonim paylaş</strong>{solution&&<small>Kullanıcı adın gizlenir.</small>}</span><input type="checkbox" checked={anonymous} disabled={!!createdId} onChange={e=>setAnonymous(e.target.checked)}/><span className="cd-switch" aria-hidden="true"/></label>}
+    {question&&<label className="cd-toggle-row"><span><strong>Anonim paylaş</strong></span><input type="checkbox" checked={anonymous} disabled={!!createdId} onChange={e=>setAnonymous(e.target.checked)}/><span className="cd-switch" aria-hidden="true"/></label>}
     {createdId && !attachOnly && <p className="community-live-note">Metin kaydedildi. Görsel yüklemesi tamamlanınca incelemeye hazır olacak.</p>}
     <ErrorMessage message={action.error} />
     <footer className="cd-composer-footer">
@@ -375,7 +384,7 @@ function QuestionReward({ post }) {
   return <span className="cd-question-reward" data-awarded={settled || undefined} title={label} aria-label={post.reward+' soru puanı · '+label}><Icon size={15}/>{settled?'':'+'}{post.reward} soru puanı{post.rewardRefunded?' iade':''}</span>
 }
 
-function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail = false }) {
+function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail = false, onReport }) {
   const action = useAction()
   const published = post.status === 'published'
   const StatusIcon = post.solved ? CheckCircle2 : post.solutionCount ? MessageCircle : Clock3
@@ -386,10 +395,14 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
   const operate = (name, payload) => action.run(() => communityWrite(name, { questionId: post.id, ...payload }), onChange)
   return <article className="cd-post community-live-post">
     <div className="cd-post-head"><Author post={post} onProfile={onProfile} /><QuestionReward post={post}/>{!detail && <button className="cd-icon" type="button" aria-label="Soru seçenekleri" onClick={()=>setMenu(true)}><Ellipsis size={23}/></button>}</div>
-    <div className="cd-topic-row">{detail?<span className="cd-topic-link">{post.subject} / {post.topic}</span>:<button type="button" className="cd-topic-link" onClick={open}>{post.subject}<span> · </span>{post.topic}</button>}{(detail || !published) && <span className="cd-state" data-tone={post.solved?'solved':post.solutionCount?'proposed':'waiting'}><StatusIcon size={13}/>{published ? post.solved ? 'Çözüldü' : post.solutionCount ? 'Çözüm önerildi' : 'Çözüm bekliyor' : STATES[post.status]}</span>}</div>
+    <div className="cd-topic-row">
+      {detail ? <span className="cd-topic-link">{post.subject} · {post.topic}</span>
+        : <button type="button" className="cd-topic-link" onClick={open}>{post.subject}<span> · </span>{post.topic}</button>}
+      {!published && <span className="cd-state" data-tone={post.solved?'solved':post.solutionCount?'proposed':'waiting'}><StatusIcon size={13}/>{STATES[post.status]}</span>}
+    </div>
     <div className="cd-hybrid-content" data-compact-attachment={compact||undefined} data-detail={detail||undefined}>
       {(hasText || (!detail && post.caption)) && <div className="cd-hybrid-copy">
-        {hasText && (detail ? <h1 className="cd-hybrid-question">{post.question}</h1>
+        {hasText && (detail ? <h2 className="cd-hybrid-question">{post.question}</h2>
           : <button type="button" className="cd-hybrid-question community-question-open" onClick={open}>
             <span>{post.question}</span><Maximize2 size={16} aria-hidden="true"/>
           </button>)}
@@ -398,14 +411,16 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
       {post.hasMedia&&<CommunityPhoto questionId={post.id} compact={compact}/>}
       {post.expectsMedia&&!post.hasMedia&&<p className="community-live-note">Fotoğraf henüz yüklenmedi.</p>}
       {detail && post.caption && <div className="community-question-note">
-        <h2>Paylaşanın notu</h2>
+        <h3>Paylaşanın notu</h3>
         <p className="cd-hybrid-note">{post.caption}</p>
       </div>}
     </div>
     <div className="cd-post-body cd-hybrid-post-body">
       {published && <div className="cd-actions">
         <button type="button" className={'cd-action '+(post.liked?'is-liked':'')} aria-label={post.liked?'Beğeniyi geri al':'Soruyu beğen'} aria-pressed={post.liked} disabled={post.own||action.busy||readOnly} onClick={()=>operate('like',{enabled:!post.liked})}><Heart size={22} strokeWidth={1.9} fill={post.liked?'currentColor':'none'} /><span>{num(post.likes)}</span></button>
-        {detail?<span className="cd-action"><MessageCircle size={25}/>{num(post.solutionCount)} çözüm</span>:<button type="button" className="cd-action cd-hybrid-solve" onClick={open}><MessageCircle size={22} strokeWidth={1.9} /><span>{post.solutionCount?`${num(post.solutionCount)} çözüm`:'Çözüm ekle'}</span></button>}
+        {detail ? <SolutionStatus solved={post.solved} count={post.solutionCount} />
+          : <button type="button" className="cd-action cd-hybrid-solve" onClick={open}><MessageCircle size={22} strokeWidth={1.9} /><span>{post.solutionCount?`${num(post.solutionCount)} çözüm`:'Çözüm ekle'}</span></button>}
+        {detail && !post.own && !readOnly && <button type="button" className="cd-icon cd-report-question" onClick={onReport} aria-label="Soruyu bildir" title="Soruyu bildir"><Flag size={19}/></button>}
         <button type="button" className={'cd-action cd-bookmark '+(post.saved?'is-saved':'')} aria-label={post.saved?'Kaydı kaldır':'Soruyu kaydet'} aria-pressed={post.saved} disabled={action.busy||readOnly} onClick={()=>operate('save',{enabled:!post.saved})}><Bookmark size={22} strokeWidth={1.9} fill={post.saved?'currentColor':'none'} /></button>
       </div>}
       <ErrorMessage message={action.error} />
@@ -516,7 +531,13 @@ function ReportForm({ onReport, onClose, message = false }) {
 function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
   const resource = useResource('community_read',{p_kind:'detail',p_id:id})
   const action = useAction()
+  const toast = useToast()
   const [modal, setModal] = useState(null)
+  const [submitted, setSubmitted] = useState(false)
+  const question = resource.data
+  const canSolve = status.writeEnabled && question?.status === 'published' && !submitted && !question.solutions?.some(s => s.own)
+  const hasSolutions = Boolean(question?.solutions?.length)
+  const reward = question && !question.own && !question.rewardAwarded && !question.rewardRefunded ? question.reward : 0
   const backButton = useRef(null)
   const close = useCallback(()=>setModal(null),[])
   useEffect(() => {
@@ -527,15 +548,23 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
   function perform(name, payload, after=changed) {
     action.run(()=>communityWrite(name,{questionId:id,...payload}),after)
   }
-  return <section className="community-question-detail" aria-label="Soru ayrıntısı">
-    <Button ref={backButton} data-swipe-back="local" className="community-question-back" variant="ghost" icon={ArrowLeft} onClick={onBack}>Sorulara dön</Button>
+  function solutionSaved(solutionId) {
+    setSubmitted(true)
+    if (solutionId) toast.success('Çözümün incelemeye gönderildi.')
+    backButton.current?.focus({ preventScroll: true })
+    changed()
+  }
+  return <section className="community-question-detail cd-composer-page cd-share-page" aria-label="Soru ayrıntısı">
+    <SolutionHeader backRef={backButton} onBack={onBack} canSolve={canSolve} hasSolutions={hasSolutions} mediaEnabled={status.mediaEnabled} reward={reward} />
     <State resource={resource} empty="Bu soru artık görünür değil.">{post=><>
-      <PostCard detail post={post} onChange={changed} onProfile={onProfile} readOnly={!status.writeEnabled}/>
-      <div className="community-detail-heading"><h2>Çözümler</h2>{status.writeEnabled&&post.status==='published'&&!post.solutions?.some(s=>s.own)&&<Button icon={Plus} onClick={()=>setModal({type:'solve'})}>Çözüm ekle</Button>}</div>
-      {!post.solutions?.length && <p className="community-live-note">
+      <PostCard detail post={post} onChange={changed} onProfile={onProfile} readOnly={!status.writeEnabled} onReport={()=>setModal({type:'report'})}/>
+      <SolutionSection canSolve={canSolve} hasSolutions={hasSolutions} renderEditor={({field, onClose}) =>
+        <Composer field={field} catalog={catalog} status={status} questionId={id} onDone={solutionSaved} onClose={onClose} />
+      }/>
+      {!hasSolutions && !canSolve && !resource.loading && <p className="community-live-note">
         {post.status === 'withdrawn'
           ? 'Bu soru geri çekildiği için yeni çözüm eklenemez'
-          : 'Henüz yayınlanmış çözüm yok.'}
+          : post.status === 'published' && !status.writeEnabled ? 'Şu anda yeni çözüm paylaşılamıyor.' : 'Henüz yayınlanmış çözüm yok.'}
       </p>}
       {post.solutions?.map(s=><article className="cd-solution community-live-solution" key={s.id}>
         <div className="community-detail-heading"><Author post={s} onProfile={onProfile}/><span className="cd-state" data-tone={s.best?'solved':'waiting'}>{s.best?'En iyi çözüm':s.status==='published'?'Topluluk çözümü':STATES[s.status]}</span></div>
@@ -553,17 +582,14 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
           {s.own&&s.status==='pending'&&s.expectsMedia&&!s.hasMedia&&status.mediaEnabled&&<Button icon={ImagePlus} variant="secondary" onClick={()=>setModal({type:'attach',solutionId:s.id})}>Eksik fotoğrafı yükle</Button>}
         </div>
       </article>)}
-      {status.writeEnabled && <div className="community-feed-chip-row">
-        {post.own && post.status!=='withdrawn' && <Button variant="ghost" onClick={()=>setModal({type:'withdraw'})}>Paylaşımı geri çek</Button>}
-        {post.own && post.status==='pending' && post.expectsMedia && !post.hasMedia && status.mediaEnabled &&
+      {status.writeEnabled && post.own && post.status !== 'withdrawn' && <div className="community-feed-chip-row">
+        <Button variant="ghost" onClick={()=>setModal({type:'withdraw'})}>Paylaşımı geri çek</Button>
+        {post.status==='pending' && post.expectsMedia && !post.hasMedia && status.mediaEnabled &&
           <Button variant="secondary" icon={ImagePlus} onClick={()=>setModal({type:'attach',solutionId:'question'})}>Eksik fotoğrafı yükle</Button>}
-        {!post.own && post.status==='published' &&
-          <Button variant="ghost" icon={Flag} onClick={()=>setModal({type:'report'})}>Soruyu bildir</Button>}
       </div>}
       <ErrorMessage message={action.error}/>
-      <Modal community open={Boolean(modal)} onClose={close} title={modal?.type==='report'?'İçeriği bildir':modal?.type==='solve'?'Çözüm paylaş':modal?.type==='attach'?'Fotoğraf yükle':'İçeriği geri çek'}>
+      <Modal community open={Boolean(modal)} onClose={close} title={modal?.type==='report'?'İçeriği bildir':modal?.type==='attach'?'Fotoğraf yükle':'İçeriği geri çek'}>
         {modal?.type==='report'&&<ReportForm onReport={reason=>communityWrite('report',{questionId:id,solutionId:modal.solutionId,reason})} onClose={()=>{close();changed()}}/>}
-        {modal?.type==='solve'&&<Composer catalog={catalog} status={status} questionId={id} reward={!post.own&&!post.rewardAwarded&&!post.rewardRefunded?post.reward:0} onDone={()=>{close();changed()}} onClose={close}/>}
         {modal?.type==='attach'&&<Composer catalog={catalog} status={status} questionId={id} solutionId={modal.solutionId} onDone={()=>{close();changed()}} onClose={close}/>}
         {['withdraw','withdrawSolution'].includes(modal?.type)&&<div className="community-confirm">
           <p>İçerik topluluk görünümünden kaldırılır ve kendi kayıt geçmişinde saklanır.</p>

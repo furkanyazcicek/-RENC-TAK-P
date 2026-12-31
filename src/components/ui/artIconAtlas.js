@@ -1,5 +1,8 @@
-// ImageGen çıktılarından ayrılan 72 piksel hücreler, iki görselde paketlenir.
+// ImageGen görselleri, ArtIcon içinde 72 birimlik hücrelerle gösterilir.
 const sheets = [
+  { file: 'cozum.webp', columns: 2, rows: 2, names: [
+    'solution-write', 'solution-camera', 'solution-gallery', 'solution-privacy',
+  ] },
   { file: 'sheet-line.webp', columns: 12, rows: 11, names: [
     'line-account', 'line-add', 'line-archive', 'line-arrow-down', 'line-arrow-up', 'line-attachment', 'line-back', 'line-bar-chart',
     'line-bell', 'line-book', 'line-book-check', 'line-bookmark', 'line-calculator', 'line-calendar', 'line-calendar-clock', 'line-camera',
