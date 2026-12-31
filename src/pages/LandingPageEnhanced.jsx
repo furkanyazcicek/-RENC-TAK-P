@@ -230,7 +230,7 @@ function Ranking() {
             <span>{rank}</span>
             <img src={'/images/deniz/ogrenci-' + portraits[id] + '.webp'} alt="" width="38" height="38" />
             <div><b>{names[portraits[id] - 1]}</b><small>{subject}</small></div>
-            <strong>{points} <small>puan</small></strong>
+            <strong>{points} <small>soru puanı</small></strong>
           </li>
         ))}
       </ol>

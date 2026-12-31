@@ -41,8 +41,10 @@ export default function Navbar({ title, action, compact = false, appearanceActio
   useEffect(() => {
     function handleShortcut(event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        const hasToggle = compact && searchButtonRef.current?.getClientRects().length
+        if (compact && !hasToggle && !inputRef.current?.getClientRects().length) return
         event.preventDefault()
-        if (compact && searchButtonRef.current?.getClientRects().length) setMobileSearch(true)
+        if (hasToggle) setMobileSearch(true)
         else inputRef.current?.focus()
       }
     }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Clock3, Coins, Experience, Heart, MessageCircleQuestion, Trophy } from '../../components/ui/ArtIcon.js'
+import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Clock3, Experience, Heart, MessageCircleQuestion, QuestionPoint, Trophy } from '../../components/ui/ArtIcon.js'
 import { communityBadges } from '../../lib/communityBadges'
 import AchievementMark from '../../components/ui/AchievementMark'
 import { pointLevel } from '../../lib/communityPoints'
@@ -10,7 +10,7 @@ const number = value => Number(value || 0).toLocaleString('tr-TR')
 export function CommunityProfileHero({ avatar, name, username, subtitle, featuredBadges, socialActions, socialHint, stats, earnedPoints = 0, pointBalance }) {
   const level = pointLevel(earnedPoints)
   const metrics = stats && [
-    { label: 'Kazanılan puan', value: earnedPoints, Icon: Coins, tone: 'points' },
+    { label: 'Kazanılan soru puanı', value: earnedPoints, Icon: QuestionPoint, tone: 'points' },
     { label: 'Çözülen soru', value: stats.solutions, Icon: CheckCircle2 },
     { label: 'En iyi çözüm', value: stats.best, Icon: Trophy },
     { label: 'Faydalı oy', value: stats.helpful, Icon: Heart },
@@ -31,13 +31,13 @@ export function CommunityProfileHero({ avatar, name, username, subtitle, feature
         {metrics.map(({ label, value, Icon, tone }) => <div key={label} data-tone={tone}><Icon size={18} strokeWidth={1.8} aria-hidden="true" /><strong>{number(value)}</strong><span>{label}</span></div>)}
       </div>
       {level.next ? <div className="cd-community-level-progress">
-        <div><span>Sonraki seviye <strong>{level.next.name}</strong></span><span>{number(level.next.minimum - earnedPoints)} puan kaldı</span></div>
+        <div><span>Sonraki seviye <strong>{level.next.name}</strong></span><span>{number(level.next.minimum - earnedPoints)} soru puanı kaldı</span></div>
         <div className="cd-community-level-track" role="progressbar" aria-label={`${level.next.name} seviyesine ilerleme`} aria-valuemin={level.minimum} aria-valuemax={level.next.minimum} aria-valuenow={earnedPoints}><span style={{ width: `${level.progress}%` }} /></div>
       </div> : <p className="cd-community-profile-hint">En üst topluluk seviyesine ulaştın.</p>}
       <div className="cd-community-profile-detail">
         <span><Experience size={18} /><strong>{number(stats.xp)} tecrübe</strong></span>
         <span>{number(stats.questions)} soru paylaşıldı</span>
-        {pointBalance !== undefined && <span className="cd-community-private-balance"><Coins size={16} aria-hidden="true" /><strong>{number(pointBalance)} puan</strong> kullanılabilir</span>}
+        {pointBalance !== undefined && <span className="cd-community-private-balance"><QuestionPoint size={16} aria-hidden="true" /><strong>{number(pointBalance)} soru puanı</strong> kullanılabilir</span>}
       </div>
     </>}
     {socialActions && <div className="cd-community-profile-actions">{socialActions}</div>}
@@ -68,7 +68,7 @@ export function ProfileSolutionHistory({ entries, onOpen, own = false, onWithdra
     const reward = solution.rewardEarned ?? (post?.rewardedSolutionId === solution.id ? post.reward : 0)
     return <div key={solution.id}><button type="button" disabled={!post} className="cd-profile-solution-row" onClick={() => onOpen(post.id)}>
       <span className="cd-profile-solution-icon" data-published={published || undefined}><Icon size={21} strokeWidth={1.7} aria-hidden="true" /></span>
-      <span className="cd-profile-solution-copy"><small>{post ? post.subject + ' · ' + post.topic : 'Soru görünür değil'}</small><strong>{post?.question || post?.caption || 'Soru kaydı'}</strong><span className="cd-profile-solution-excerpt">{solution.text || 'Görsel çözüm'}</span><span className="cd-profile-solution-meta">{!published && <span><Clock3 size={13} />{({pending:"İncelemede",withdrawn:"Geri çekildi",rejected:"Reddedildi",hidden:"Gizlendi"})[solution.status] || solution.status}</span>}{published && <span><Heart size={14} />{number(solution.votes)} faydalı</span>}{solution.best && <span className="cd-profile-solution-earned"><Trophy size={14} />En iyi çözüm</span>}{reward > 0 && <span className="cd-profile-solution-earned"><Coins size={14} />+{reward} puan</span>}</span></span><ChevronRight size={17} aria-hidden="true" />
+      <span className="cd-profile-solution-copy"><small>{post ? post.subject + ' · ' + post.topic : 'Soru görünür değil'}</small><strong>{post?.question || post?.caption || 'Soru kaydı'}</strong><span className="cd-profile-solution-excerpt">{solution.text || 'Görsel çözüm'}</span><span className="cd-profile-solution-meta">{!published && <span><Clock3 size={13} />{({pending:"İncelemede",withdrawn:"Geri çekildi",rejected:"Reddedildi",hidden:"Gizlendi"})[solution.status] || solution.status}</span>}{published && <span><Heart size={14} />{number(solution.votes)} faydalı</span>}{solution.best && <span className="cd-profile-solution-earned"><Trophy size={14} />En iyi çözüm</span>}{reward > 0 && <span className="cd-profile-solution-earned"><QuestionPoint size={14} />+{reward} soru puanı</span>}</span></span><ChevronRight size={17} aria-hidden="true" />
     </button>{onWithdraw && solution.status !== "withdrawn" && <button type="button" className="cd-text-button" onClick={() => onWithdraw(solution.id)}>Çözümü geri çek</button>}</div>
   })}{newest.length > 3 && <button className="cd-text-button cd-profile-history-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? 'Daha az göster' : `Tüm ${newest.length} çözümü gör`}{expanded ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>}</div>
 }

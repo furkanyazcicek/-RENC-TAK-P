@@ -1,6 +1,8 @@
 import { createElement, forwardRef } from 'react'
 import { iconCells } from './artIconAtlas.js'
 
+export const APP_MARK_SRC = '/images/deniz/ucak.webp'
+
 const base = '/images/interface/'
 const selectedVariants = {
   'line-heart': 'heart-filled',
@@ -22,13 +24,12 @@ function artPath(asset) {
  * Çizgi simgeleri oluşturulan piksel maskesini kullanarak metnin rengini
  * devralır. Ders, ödül ve diğer renkli işaretlerde görselin kendi rengi kalır.
  */
-function artwork(asset) {
+function artwork(asset, source) {
   const semanticName = asset.replace(/^line-/, '').replace(/^@/, '')
-  const dataName = asset === '@point-coins' ? 'coins' : semanticName
   const Icon = forwardRef(function Art({ size = 24, className = '', style, fill, monochrome = false, strokeWidth, absoluteStrokeWidth, children, title, ...props }, ref) {
     const selectedAsset = fill === 'currentColor' && selectedVariants[asset] ? selectedVariants[asset] : asset
     const line = monochrome || selectedAsset.startsWith('line-') || ['@check', '@filter', '@photo'].includes(selectedAsset)
-    const url = artPath(selectedAsset)
+    const url = source ?? artPath(selectedAsset)
     const cell = iconCells.get(selectedAsset)
     const viewBox = !line && cell ? `${cell.column * 72} ${cell.row * 72} 72 72` : '0 0 72 72'
     const semantic = props['aria-label'] || title
@@ -49,7 +50,7 @@ function artwork(asset) {
       role: semantic ? 'img' : undefined,
       ...props,
       className: `art-icon art-icon--${line ? 'line' : 'color'} ${className}`,
-      'data-art': dataName,
+      'data-art': semanticName,
       'data-filled': fill === 'currentColor' || undefined,
       style: {
         '--art-size': typeof size === 'number' ? `${size}px` : size,
@@ -147,7 +148,6 @@ export const Cloud = artwork('cloud')
 export const CloudOff = artwork('line-cloud-off')
 export const CloudSun = artwork('cloud-sun')
 export const CloudUpload = artwork('line-cloud-upload')
-export const Coins = artwork('@point-coins')
 export const Command = artwork('line-command')
 export const Compass = artwork('compass')
 export const CornerDownLeft = artwork('corner-down-left')
@@ -256,6 +256,7 @@ export const Play = artwork('line-play')
 export const Pointer = artwork('line-hand')
 export const Presentation = artwork('line-presentation')
 export const Printer = artwork('printer')
+export const QuestionPoint = artwork('question-point', APP_MARK_SRC)
 export const Radio = artwork('radio-tower')
 export const RadioTower = artwork('radio-tower')
 export const Redo2 = artwork('line-redo')

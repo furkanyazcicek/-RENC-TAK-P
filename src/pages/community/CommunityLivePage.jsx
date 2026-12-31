@@ -2,7 +2,7 @@ import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, Info, LockKeyhole, Maximize2, MessageCircle, Pencil, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, UsersRound, X } from 'lucide-react'
-import { Coins } from '../../components/ui/ArtIcon.js'
+import { QuestionPoint } from '../../components/ui/ArtIcon.js'
 import CommunityPoints, { PointsDialog } from './CommunityPoints'
 import CommunitySubjectRail from './CommunitySubjectRail'
 import { useAuth } from '../../context/AuthContext'
@@ -148,7 +148,7 @@ function Participation({ status, refresh }) {
             <ul>
               <li>Gerçek adını, okulunu, telefonunu, e-postanı, konumunu ve sosyal medya adresini paylaşma.</li>
               <li>Sorular ve çözümler yayın öncesinde yetkili tarafından incelenir. Anonim paylaşım seçilebilir.</li>
-              <li>Katkı puanları, sıralamalar ve çalışma başarımları kendi izinlerine bağlıdır. Öğretmen ve veliye ait kişisel kayıtlar özel kalır.</li>
+              <li>Soru puanları, sıralamalar ve çalışma başarımları kendi izinlerine bağlıdır. Öğretmen ve veliye ait kişisel kayıtlar özel kalır.</li>
               <li>İstediğin zaman katılımını duraklatabilirsin.</li>
               <li>18 yaşından küçüksen velinin bilgisi ve izniyle katıl. Kurallara aykırı içerik gizlenebilir.</li>
               {!automatic && <li>Katılımın yetkili tarafından incelenir.</li>}
@@ -258,7 +258,7 @@ function QuestionHeader({ onClose, mediaEnabled }) {
         <p>Sorun yayınlanmadan önce incelenir. Kişisel bilgilerini paylaşma.</p>
         {mediaEnabled && <p>En fazla 10 MB boyutunda JPG, PNG veya WebP dosyası ekleyebilirsin.</p>}
         <p>Anonim paylaşımı seçersen kullanıcı adın gizlenir.</p>
-        <p>Ödülü, çözümü ilk onaylanan öğrenci kazanır. Ödül verilmeden sorunu geri çekersen puanın iade edilir.</p>
+        <p>Ödülü, çözümü ilk onaylanan öğrenci kazanır. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
         <button className="cd-primary" type="button" onClick={closeInfo}>Tamam</button>
       </div>
     </Modal>
@@ -336,13 +336,13 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, rewar
       <label>Sınav / düzey<span className="cd-filter-select"><select value={context} disabled={!!createdId} onChange={e=>{setContext(e.target.value);setSubject('');setTopicId('')}}>{contexts.map(item=><option key={item}>{item}</option>)}</select><ChevronDown size={16}/></span></label>
       <label>Ders<span className="cd-filter-select"><select value={subject} disabled={!!createdId} required onChange={e=>{setSubject(e.target.value);setTopicId('')}}><option value="">Ders seç</option>{subjects.map(item=><option key={item}>{item}</option>)}</select><ChevronDown size={16}/></span></label>
       <label>Konu<span className="cd-filter-select"><select value={topicId} disabled={!subject || !!createdId} required onChange={e=>setTopicId(e.target.value)}><option value="">Konu seç</option>{topics.map(item=><option key={item.id} value={item.id}>{item.topic}</option>)}</select><ChevronDown size={16}/></span></label>
-      <label>Çözüm ödülü<span className="cd-filter-select"><select value={rewardPoints} disabled={!!createdId} onChange={e=>setRewardPoints(Number(e.target.value))}>{QUESTION_REWARDS.map(item=><option key={item} value={item} disabled={item>pointBalance}>{item} puan</option>)}</select><ChevronDown size={16}/></span></label>
+      <label>Ödül (soru puanı)<span className="cd-filter-select"><select value={rewardPoints} disabled={!!createdId} onChange={e=>setRewardPoints(Number(e.target.value))}>{QUESTION_REWARDS.map(item=><option key={item} value={item} disabled={item>pointBalance}>{item}</option>)}</select><ChevronDown size={16}/></span></label>
     </div></fieldset>}
     {question && !createdId && <div className="cd-share-balance" role="status">
-      <span><Coins size={21}/>{num(pointBalance)} puan</span>
-      <strong>{pointBalance>=rewardPoints ? 'Kalan ' + num(pointBalance-rewardPoints) + ' puan' : 'En az 5 puan gerekir.'}</strong>
+      <span><QuestionPoint size={21}/>{num(pointBalance)} soru puanı</span>
+      <strong>{pointBalance>=rewardPoints ? 'Kalan ' + num(pointBalance-rewardPoints) + ' soru puanı' : 'En az 5 soru puanı gerekir.'}</strong>
     </div>}
-    {solution&&reward>0&&<div className="cd-point-reservation"><span className="cd-context-icon"><Coins size={19}/></span><div><strong>+{reward} puan çözüm ödülü</strong><small>İlk onaylanan çözüm ödülü kazanır.</small></div></div>}
+    {solution&&reward>0&&<div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23}/></span><div><strong>+{reward} soru puanı</strong><small>İlk onaylanan çözüm ödülü kazanır.</small></div></div>}
     {!attachOnly&&<label className="cd-toggle-row"><span><strong>Anonim paylaş</strong>{solution&&<small>Kullanıcı adın gizlenir.</small>}</span><input type="checkbox" checked={anonymous} disabled={!!createdId} onChange={e=>setAnonymous(e.target.checked)}/><span className="cd-switch" aria-hidden="true"/></label>}
     {createdId && !attachOnly && <p className="community-live-note">Metin kaydedildi. Görsel yüklemesi tamamlanınca incelemeye hazır olacak.</p>}
     <ErrorMessage message={action.error} />
@@ -370,9 +370,9 @@ function Author({ post, onProfile }) {
 function QuestionReward({ post }) {
   if (!post.reward) return null
   const settled = post.rewardAwarded || post.rewardRefunded
-  const Icon = settled ? CheckCircle2 : Coins
-  const label = post.rewardRefunded ? 'Puan iade edildi' : post.rewardAwarded ? 'Ödül verildi' : 'Çözüm ödülü'
-  return <span className="cd-question-reward" data-awarded={settled || undefined} title={label} aria-label={post.reward+' puan · '+label}><Icon size={15}/>{settled?'':'+'}{post.reward} puan{post.rewardRefunded?' iade':''}</span>
+  const Icon = settled ? CheckCircle2 : QuestionPoint
+  const label = post.rewardRefunded ? 'İade edildi' : post.rewardAwarded ? 'Ödül verildi' : 'Çözüm ödülü'
+  return <span className="cd-question-reward" data-awarded={settled || undefined} title={label} aria-label={post.reward+' soru puanı · '+label}><Icon size={15}/>{settled?'':'+'}{post.reward} soru puanı{post.rewardRefunded?' iade':''}</span>
 }
 
 function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail = false }) {
@@ -421,8 +421,8 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
 function ExploreHeading({ pointBalance, onRank }) {
   return <div className="cd-feed-intro cd-discover-intro">
     <h1>Sorular</h1>
-    {onRank && <button className="cd-level cd-discover-rank-trigger" type="button" aria-haspopup="dialog" onClick={onRank} aria-label="Puanların ve sıralama">
-      <Coins size={18} />{pointBalance == null ? 'Puanlar' : num(pointBalance) + ' puan'}
+    {onRank && <button className="cd-level cd-discover-rank-trigger" type="button" aria-haspopup="dialog" onClick={onRank} aria-label={pointBalance == null ? 'Soru puanın ve sıralama' : num(pointBalance) + ' soru puanı ve sıralama'}>
+      <QuestionPoint size={20} />{pointBalance == null ? 'Soru puanı' : num(pointBalance) + ' soru puanı'}
     </button>}
   </div>
 }
@@ -539,7 +539,7 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
       </p>}
       {post.solutions?.map(s=><article className="cd-solution community-live-solution" key={s.id}>
         <div className="community-detail-heading"><Author post={s} onProfile={onProfile}/><span className="cd-state" data-tone={s.best?'solved':'waiting'}>{s.best?'En iyi çözüm':s.status==='published'?'Topluluk çözümü':STATES[s.status]}</span></div>
-        {s.rewardEarned>0&&<p className="cd-solution-reward"><Coins size={16}/>+{s.rewardEarned} puan kazanıldı</p>}
+        {s.rewardEarned>0&&<p className="cd-solution-reward"><QuestionPoint size={16}/>+{s.rewardEarned} soru puanı kazanıldı</p>}
         {s.verified && <p className="community-verified"><ShieldCheck size={16}/> Akademik olarak doğrulandı</p>}
         {s.hasMedia&&<CommunityPhoto questionId={id} solutionId={s.id} label="Çözüm görseli"/>}
         {s.text && <p className="community-solution-text">{s.text}</p>}
@@ -611,7 +611,7 @@ function Friends({ status, onProfile, onMessage, initialSearch = '', requests = 
 }
 
 function ContributionOverview({ summary, ...props }) {
-  if (!summary.data) return <State resource={summary} empty="Puanların henüz yüklenemedi.">{()=>null}</State>
+  if (!summary.data) return <State resource={summary} empty="Soru puanın henüz yüklenemedi.">{()=>null}</State>
   return <CommunityPoints summary={summary.data} {...props} />
 }
 
@@ -732,7 +732,7 @@ function ProfileSettings({ settings,status,onSaved,onClose }) {
     <label>Kullanıcı adı<input value={draft.username} onChange={e=>update('username',e.target.value.toLowerCase())} pattern="[a-zA-Z0-9_]{3,24}" maxLength={24} required/></label>
     <label className="community-check"><input type="checkbox" checked={draft.discoverable} onChange={e=>update('discoverable',e.target.checked)}/><span>Kullanıcı adım toplulukta görünür olsun</span></label>
     <label>Topluluk başarımlarımı kimler görebilir?<select value={draft.visibility} onChange={e=>update('visibility',e.target.value)}><option value="private">Yalnızca ben</option>{(COMMUNITY_CONNECTIONS || settings.visibility==='friends') && <option value="friends">Mevcut arkadaşlarım</option>}<option value="community">Topluluktaki öğrenciler</option></select></label>
-    <p className="community-live-note">Kullanıcı adın görünürse ve topluluk başarımların öğrencilere görünürse haftalık ve aylık puan sıralamasında yer alabilirsin. Anonim çözümlerin yalnız kendi puan toplamına yansır.</p>
+    <p className="community-live-note">Kullanıcı adın görünürse ve topluluk başarımların öğrencilere görünürse haftalık ve aylık soru puanı sıralamasında yer alabilirsin. Anonim çözümlerin yalnız kendi soru puanı toplamına yansır.</p>
     <label>Çalışma başarımlarımı kimler görebilir?<select value={draft.studyVisibility} onChange={e=>update('studyVisibility',e.target.value)}><option value="private">Yalnızca ben</option>{(COMMUNITY_CONNECTIONS || settings.studyVisibility==='friends') && <option value="friends">Mevcut arkadaşlarım</option>}<option value="community">Topluluktaki öğrenciler</option></select></label>
     <ErrorMessage message={action.error}/>
     {!status.writeEnabled && <p className="community-live-note">Gizlilik ayarların şu anda salt okunur.</p>}
@@ -888,6 +888,8 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   const changed=()=>{setVersion(v=>v+1);refreshPoints()}
   const feedView = ['feed','mine','saved'].includes(view)
   const showFeed = feedView && !thread && !peer && !detailOrigin
+  // Soru açıldığında akış, dönüşte kaydırma konumunu korumak için sayfada kalır.
+  const isHomeFeed = view === 'feed' && !detail && !composeRequested
   const showProfile = view === 'profile' && !thread && !peer && !detailOrigin
   const open=(id,trigger)=>{
     feedPosition.current = showFeed || showProfile ? { top:window.scrollY, trigger } : null
@@ -923,14 +925,14 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   const showComposer = params.get('bolum')==='paylas' && status.writeEnabled
   const openCompose = ()=>{setParams({paylas:'1'})}
   if(showComposer)return <section className="cd-composer-page cd-share-page"><QuestionHeader onClose={closeCompose} mediaEnabled={status.mediaEnabled}/>
-    <State resource={catalog} empty="Konu kataloğu bulunamadı.">{topics=><State resource={summary} empty="Puan bakiyesi bulunamadı.">{points=><Composer catalog={topics} status={status} pointBalance={points.pointBalance} onClose={closeCompose} onDone={()=>{closeCompose();changeView('mine');changed();setNotice('Sorun inceleme kuyruğuna gönderildi.')}}/>}</State>}</State></section>
+    <State resource={catalog} empty="Konu kataloğu bulunamadı.">{topics=><State resource={summary} empty="Soru puanı bakiyesi bulunamadı.">{points=><Composer catalog={topics} status={status} pointBalance={points.pointBalance} onClose={closeCompose} onDone={()=>{closeCompose();changeView('mine');changed();setNotice('Sorun inceleme kuyruğuna gönderildi.')}}/>}</State>}</State></section>
   return <>
     {view!=='feed'&&view!=='profile'&&!detail&&!peer&&!thread&&<nav className="community-live-tabs" aria-label="Topluluk gezinme">{tabs.map(([id,label])=><button type="button" key={id} aria-current={view===id?'page':undefined} onClick={()=>changeView(id)}>{label}</button>)}</nav>}
     {notice&&view==='mine'&&<div className="community-status" role="status"><Check size={18}/>{notice}<button aria-label="Bildirimi kapat" onClick={()=>setNotice('')}>×</button></div>}
     {params.get('paylas')==='1'&&!status.writeEnabled&&<p className="community-live-note" role="status">Şu anda topluluğa soru paylaşımı kapalı.</p>}
     {COMMUNITY_CONNECTIONS && !status.socialEnabled&&['friends','inbox'].includes(requestedView)&&<p className="community-live-note">Arkadaşlık ve mesajlaşma şu anda kullanılamıyor.</p>}
     
-    {showFeed && <div hidden={Boolean(detail)}>
+    {showFeed && <div hidden={Boolean(detail)} data-home-feed={isHomeFeed || undefined}>
       <State resource={catalog} empty="Konu kataloğu henüz hazır değil.">{topics=><Feed key={view+':'+(params.get('ara')||'')} kind={view} status={status} catalog={topics} version={version} onOpen={open} onChange={changed} onProfile={onProfile} onCompose={openCompose} initialSearch={params.get('ara')||''} pointBalance={summary.data?.pointBalance} onRank={onRank}/>}</State>
     </div>}
     {showProfile && <div className="cd-own-profile" hidden={Boolean(detail)}>
@@ -953,6 +955,7 @@ function CommunityForAccount() {
   const [period,setPeriod]=useState('weekly')
   const [rankOpen,setRankOpen]=useState(false)
   const active=role==='student'&&status.data?.status==='active'&&status.data?.readEnabled
+  const homeFallback = role === 'student' && !active && !params.get('bolum') && params.get('paylas') !== '1'
   const summary=useResource('community_own_summary',{},active)
   const board=useResource('community_point_board',{p_period:period},active)
   const refreshPoints=()=>{summary.refresh();board.refresh()}
@@ -966,7 +969,7 @@ function CommunityForAccount() {
   const rankProps={summary,board,period,onPeriod:setPeriod,onSeeAll:()=>setRankOpen(true),onOwnProfile:()=>{setRankOpen(false);setParams({bolum:'profil'})},onProfile:alias=>{setRankOpen(false);setParams({bolum:'profil',uye:alias})}}
   if(role==='student'&&params.get('bolum')==='profil'&&!status.loading&&(!status.data||status.data.status!=='active'||!status.data.readEnabled))return <Navigate to="/profil" replace/>
   return <AppShell title={role==='teacher'?'Topluluk moderasyonu':'Öğrenme topluluğu'} showPageIntro={false} width={role==='teacher'?'default':'narrow'} contextContent={active&&<ContributionOverview {...rankProps}/>}>
-    <div className={role==='teacher'?'community-design community-moderation community-live':'community-live'}>
+    <div className={role==='teacher'?'community-design community-moderation community-live':'community-live'} data-home-feed={homeFallback || undefined}>
       {role==='student'&&(status.loading||status.error||!status.data||status.data.status!=='active'||!status.data.readEnabled)&&<><ExploreHeading/><div className="community-access-links"><Link className="cd-secondary" to="/gunluk-takip">Çalışmalarım</Link><Link className="cd-secondary" to="/profil">Profilim</Link></div></>}
       <State resource={status} empty="Topluluk erişimi şu anda kullanılamıyor.">{data=>
         role==='teacher'?<Moderation status={data}/>

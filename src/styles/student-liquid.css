@@ -70,26 +70,13 @@
 .liquid-work-links a:hover { background-color:var(--cd-recess); }
 .liquid-work-links a :is(svg,.art-icon) { flex:none; color:var(--cd-accent); }
 @media (max-width: 760px) {
+  /* Ayrıntı sayfalarında yalnızca sayfaya özgü işlem (ör. Analize dön) kalır. */
   .student-liquid-shell .liquid-main > .panel-topbar,
-  .student-social-shell:not(.community-discover) .liquid-main > .cd-topbar {
-    top: 0;
-    padding-top: var(--safe-area-inset-top);
-    border: 0;
-    border-radius: 0;
-    border-bottom: 1px solid var(--cd-line);
-  }
-  .student-social-shell:not(.community-discover) .cd-topbar-inner { padding: 0 8px 0 12px; }
-  .student-liquid-shell .panel-topbar-row { min-height:56px; padding:4px 7px; gap:2px; }
-  .student-liquid-shell .liquid-main .liquid-theme-button { display:grid; width:36px;height:40px; }
-  .student-liquid-shell .panel-account-actions { gap:0; }
-  .student-liquid-shell .student-search-toggle { width:36px; }
+  .student-liquid-shell .panel-topbar-row { display: contents; }
+  .student-liquid-shell .panel-topbar-row > :not(.student-top-action) { display: none; }
+  .student-liquid-shell .student-top-action { padding: 8px 14px 0; }
   .student-liquid-shell .liquid-content { padding:24px 14px calc(120px + var(--safe-area-inset-bottom)); gap:18px; }
   .student-liquid-shell .liquid-work-links a { flex-direction:column; justify-content:center; gap:5px; padding:9px 2px; font-size:12px; }
-}
-@media (max-width: 500px) {
-  .student-liquid-shell .panel-topbar .panel-title > span:last-child { display: none; }
-  .student-liquid-shell .panel-topbar .panel-title { gap:3px; }
-  .student-liquid-shell .panel-account-actions > :last-child button { padding-inline:2px; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .student-liquid-shell .liquid-main > .panel-topbar,

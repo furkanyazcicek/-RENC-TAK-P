@@ -31,18 +31,13 @@
 .cd-question-reward[data-awarded] { color: var(--cd-muted); background: var(--cd-recess); border-color: var(--cd-line); font-weight: 650; }
 .cd-detail-reward-status { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
 .cd-point-wallet { display: flex; align-items: center; gap: 8px; padding: 4px 1px 12px; min-height: 44px; border-bottom: 1px solid var(--cd-line); }
-.cd-point-wallet > .cd-context-icon, .cd-point-reservation > .cd-context-icon { color: var(--cd-point-ink); background: var(--cd-point-surface); border: 1px solid var(--cd-point-line); }
-.cd-point-wallet > .cd-context-icon:has([data-art="coins"]) { background: transparent; border: 0; }
-.cd-point-wallet [data-art="coins"] { width: 28px; height: 28px; }
-.community-design .cd-question-reward [data-art="coins"] { width: 16px; height: 16px; }
-.community-design [data-art="coins"] { color: #b6680b; }
-.community-design[data-theme="dark"] [data-art="coins"] { color: #ffc36c; }
+.cd-point-wallet > .cd-context-icon, .cd-point-reservation > .cd-context-icon { background: transparent; }
+.community-design .cd-question-reward [data-art="question-point"] { width: 17px; height: 17px; }
 .cd-point-wallet .cd-wallet-label { flex: 1; text-align: left; font-size: 15px; font-weight: 740; letter-spacing: -.025em; }
 .cd-point-wallet:hover .cd-wallet-label { color: var(--cd-accent); }
 .cd-point-reservation > div { min-width: 0; flex: 1; }
 .cd-point-wallet small, .cd-point-reservation small { display: block; color: var(--cd-muted); font-size: 11px; line-height: 1.4; margin-top: 3px; }
 .cd-point-wallet > strong { flex: none; color: var(--cd-point-ink); font-size: 24px; font-weight: 780; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cd-point-wallet > strong span { font-size: 10px; letter-spacing: 0; }
 .cd-point-reservation { display: flex; align-items: center; gap: 9px; min-width: 0; border: 1px solid var(--cd-point-line); border-radius: 13px; padding: 9px 11px; background: color-mix(in srgb,var(--cd-point-surface) 42%,var(--cd-surface)); }
 .cd-point-reservation strong { font-size: 13px; font-weight: 710; }
 .cd-point-cost { white-space: nowrap; color: var(--cd-point-ink); font-size: 13px; font-weight: 750; }

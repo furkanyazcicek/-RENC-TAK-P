@@ -439,7 +439,10 @@
   .community-design .cd-sidebar, .community-design .cd-context { display: none; }
   .community-design .cd-shell { display: block; max-width: 560px; padding: 0; }
   .community-discover .cd-main { --gutter: 16px; border-radius: 0; min-height: 100dvh; }
-  .community-design .cd-topbar { position: relative; top: auto; padding: var(--safe-area-inset-top) 8px 0 12px; border-radius: 0; }
+  /* Güvenli alan, üst çubuk görünmediğinde de içerikten önce kalır. */
+  .community-design .cd-main { padding-top: var(--safe-area-inset-top); }
+  .community-design .cd-main:not(:has([data-home-feed])) > .cd-topbar { display: none; }
+  .community-design .cd-topbar { position: relative; top: auto; padding: 0 8px 0 12px; border-radius: 0; }
   .cd-topbar-inner { min-height: 60px; gap: 6px; }
   .cd-topbar-inner .cd-top-buttons { gap: 1px; }
   .community-discover .cd-content { padding-top: 14px; }

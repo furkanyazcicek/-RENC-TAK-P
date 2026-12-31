@@ -2,7 +2,7 @@ import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Bell, Bookmark, Camera, ChartNoAxesCombined, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, Heart, Home, ImagePlus, Layers3, MessageCircle, Moon, NotebookPen, Plus, Search, ShieldCheck, UsersRound, SlidersHorizontal, Sun, UserRound, X } from 'lucide-react'
-import { Coins, Trophy } from '../../components/ui/ArtIcon.js'
+import { QuestionPoint, Trophy } from '../../components/ui/ArtIcon.js'
 import CommunityPoints, { PointsDialog } from './CommunityPoints'
 import CommunitySubjectRail from './CommunitySubjectRail'
 import Logo from '../../components/ui/Logo'
@@ -107,10 +107,10 @@ function questionPointBalance(posts) {
 function QuestionReward({ post }) {
   if (!post.reward) return null
   const awarded = Boolean(post.rewardedSolutionId)
-  if (post.status === 'hidden' && !awarded) return <span className="cd-question-reward" data-awarded="true"><CheckCircle2 size={15} aria-hidden="true" />{post.reward} puan iade</span>
-  const Icon = awarded ? CheckCircle2 : Coins
-  const label = awarded ? `${post.reward} puan ödül verildi` : `${post.reward} puan çözüm ödülü`
-  return <span className="cd-question-reward" data-awarded={awarded || undefined} aria-label={label} title={label}><Icon size={15} aria-hidden="true" />{awarded ? '' : '+'}{post.reward} <span>puan</span></span>
+  if (post.status === 'hidden' && !awarded) return <span className="cd-question-reward" data-awarded="true"><CheckCircle2 size={15} aria-hidden="true" />{post.reward} soru puanı iade</span>
+  const Icon = awarded ? CheckCircle2 : QuestionPoint
+  const label = awarded ? `${post.reward} soru puanı ödül olarak verildi` : `Çözüm ödülü · ${post.reward} soru puanı`
+  return <span className="cd-question-reward" data-awarded={awarded || undefined} aria-label={label} title={label}><Icon size={15} aria-hidden="true" />{awarded ? '' : '+'}{post.reward} soru puanı</span>
 }
 
 function ContributionOverview({ posts, social, pointBalance, pointStats, period, ...props }) {
@@ -363,13 +363,13 @@ function Composer({ onPublish, onClose, solution = false, pointBalance = 0, rewa
           <GlassSelect label="Ders" value={subject} options={Object.keys(SUBJECTS)} onChange={value => { setSubject(value); setTopic(SUBJECTS[value][0]) }} />
           <GlassSelect label="Konu" value={topic} options={SUBJECTS[subject]} onChange={setTopic} />
           <GlassSelect label="Sınıf" value={grade} options={CLASS_LEVELS} onChange={setGrade} />
-          <label>Çözüm ödülü<span className="cd-filter-select"><select value={rewardPoints} onChange={event => { setRewardPoints(Number(event.target.value)); setError('') }}>{QUESTION_REWARDS.map(points => <option key={points} value={points} disabled={points > pointBalance}>{points} puan</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label>
+          <label>Ödül (soru puanı)<span className="cd-filter-select"><select value={rewardPoints} onChange={event => { setRewardPoints(Number(event.target.value)); setError('') }}>{QUESTION_REWARDS.map(points => <option key={points} value={points} disabled={points > pointBalance}>{points}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label>
         </div>
       </fieldset>
-      <div className="cd-point-reservation"><span className="cd-context-icon"><Coins size={19} /></span><div><strong>{pointBalance} puanın var</strong><small>{pointBalance >= rewardPoints ? `Ödül ayrılınca ${pointBalance - rewardPoints} puanın kalacak.` : 'Ödül için en az 5 puan gerekir.'}</small></div><span className="cd-point-cost">−{rewardPoints} puan</span></div>
-      <p className="cd-point-hint">Ödül ilk onaylanmış çözüme verilir. Ödül verilmeden sorunu geri çekersen puanların iade edilir.</p>
+      <div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23} /></span><div><strong>{pointBalance} soru puanın var</strong><small>{pointBalance >= rewardPoints ? `Ödül ayrılınca ${pointBalance - rewardPoints} soru puanın kalacak.` : 'Ödül için en az 5 soru puanı gerekir.'}</small></div><span className="cd-point-cost">−{rewardPoints} soru puanı</span></div>
+      <p className="cd-point-hint">Ödül ilk onaylanmış çözüme verilir. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
     </>}
-    {solution && reward > 0 && <div className="cd-point-reservation"><span className="cd-context-icon"><Coins size={19} /></span><div><strong>+{reward} puan çözüm ödülü</strong><small>İlk onaylanan çözüm ödülü kazanır.</small></div></div>}
+    {solution && reward > 0 && <div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23} /></span><div><strong>+{reward} soru puanı</strong><small>İlk onaylanan çözüm ödülü kazanır.</small></div></div>}
     <label className="cd-toggle-row"><span><strong>Anonim paylaş</strong><small>Kullanıcı adın gizlenir.</small></span><input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} /><span className="cd-switch" aria-hidden="true" /></label>
     <footer className="cd-composer-footer">
       <p className="cd-form-hint"><ShieldCheck size={17} /> Görsel ve metinde kişisel bilgi bulunmasın.</p>
@@ -383,7 +383,7 @@ function SolutionCard({ solution, post, onVote, onBest, onNotebook, onMenu, user
   return <article className="cd-solution">
     <div className="cd-solution-head"><AuthorIdentity actor={solution} subject={post.subject} subtitle="Topluluk çözümü" username={username} onProfile={onProfile} level={authorLevels[solution.authorKey]} />{solution.best && <span className="cd-award"><Trophy size={15} />En iyi çözüm</span>}{!solution.own && <IconButton icon={Ellipsis} label="Çözüm seçenekleri" onClick={onMenu} />}</div>
     {solution.verified && <span className="cd-verification"><ShieldCheck size={15} /> Akademik olarak incelendi</span>}
-    {post.rewardedSolutionId === solution.id && <span className="cd-solution-reward"><Coins size={16} /> +{post.reward} puan kazanıldı</span>}
+    {post.rewardedSolutionId === solution.id && <span className="cd-solution-reward"><QuestionPoint size={16} /> +{post.reward} soru puanı kazanıldı</span>}
     {solution.text && <p>{solution.text}</p>}
     {solution.image && <img className="cd-solution-img" src={solution.image} alt="Çözüm görseli" />}
     <div className="cd-solution-actions">
@@ -569,10 +569,10 @@ export default function CommunityDesignPreview() {
   const zoom = post => { setZoomPost(post); setSheet('image') }
   const addQuestion = values => {
     if (!QUESTION_REWARDS.includes(values.reward) || values.reward > pointBalance) {
-      setToast('Bu soru için yeterli puanın yok.'); return
+      setToast('Bu ödül için yeterli soru puanın yok.'); return
     }
     setPosts(current => [{ ...values, id: createClientActionId(), author: values.anonymous ? 'Anonim öğrenci' : social.username, authorKey: 'me', own: true, likes: 0, solutions: [], time: 'Şimdi', status: 'pending' }, ...current])
-    go('profil'); setToast(`Sorun incelemeye gönderildi. ${values.reward} puan ödül ayrıldı.`)
+    go('profil'); setToast(`Sorun incelemeye gönderildi. Ödül olarak ${values.reward} soru puanı ayrıldı.`)
   }
   const addSolution = values => {
     changePost(selected.id, post => ({ ...post, solutions: [...post.solutions, { id: createClientActionId(), author: values.anonymous ? 'Anonim öğrenci' : social.username, authorKey: 'me', own: true, anonymous: values.anonymous, text: values.question, image: values.image, votes: 0, createdAt: Date.now(), status: 'pending' }] }))
@@ -582,7 +582,7 @@ export default function CommunityDesignPreview() {
     if (!post.own || post.status === 'hidden') return
     changePost(post.id, item => ({ ...item, status: 'hidden' }))
     setSheet(null)
-    setToast(!post.rewardedSolutionId && post.reward ? `Soru geri çekildi. ${post.reward} puan iade edildi.` : 'Soru akıştan kaldırıldı.')
+    setToast(!post.rewardedSolutionId && post.reward ? `Soru geri çekildi. ${post.reward} soru puanı iade edildi.` : 'Soru akıştan kaldırıldı.')
   }
   const vote = (postId, id) => changeSolution(postId, id, solution => solution.own ? solution : ({ ...solution, voted: !solution.voted, votes: solution.votes + (solution.voted ? -1 : 1) }))
   const chooseBest = (postId, id) => changePost(postId, post => ({ ...post, solutions: post.solutions.map(solution => ({ ...solution, best: solution.id === id && !solution.best })) }))
@@ -604,7 +604,7 @@ export default function CommunityDesignPreview() {
       rewardedAt: current.rewardedAt || awardedAt,
       solutions: current.solutions.map(item => item.id === solutionId ? { ...item, status: 'published' } : item),
     }))
-    setToast(earnsReward && solution.own ? `Çözümün yayınlandı. +${post.reward} puan kazandın!` : 'Örnek çözüm yayınlandı.')
+    setToast(earnsReward && solution.own ? `Çözümün yayınlandı. ${post.reward} soru puanı kazandın!` : 'Örnek çözüm yayınlandı.')
   }
   const openFilterPanel = event => { filterAnchor.current = event.currentTarget; setSheet('filters') }
   const applyFilterPanel = next => {
@@ -641,12 +641,12 @@ export default function CommunityDesignPreview() {
             </div>
           </div>
         </header>
-        <main className="cd-content" key={screen}>
+        <main className="cd-content" key={screen} data-home-feed={screen === 'akis' || undefined}>
           {screen === 'akis' && <>
             <div className="cd-feed-intro cd-discover-intro">
               <h1>Sorular</h1>
               <button className="cd-level cd-discover-rank-trigger" type="button" aria-haspopup="dialog" aria-label={`${pointBalance} soru puanı ve sıralama`} onClick={() => setSheet('contributions')}>
-                <Coins size={18} />{pointBalance} puan
+                <QuestionPoint size={20} />{pointBalance} soru puanı
               </button>
             </div>
             <div className="cd-discover-search-row">
@@ -682,7 +682,7 @@ export default function CommunityDesignPreview() {
           {screen === 'mesajlar' && (params.get('sohbet') ? <SocialThread key={conversation?.id} person={conversation} social={social} onBack={() => go('mesajlar')} onProfile={openProfile} onRead={markRead} onSend={sendMessage} onReport={reportMessage} /> : <SocialInbox social={social} onMessage={openMessage} onDirectory={() => openDirectory()} />)}
         </main>
       </div>
-      <aside className="cd-context" aria-label="Puanlar ve çalışma kısayolları">
+      <aside className="cd-context" aria-label="Soru puanları ve çalışma kısayolları">
         <div className="cd-context-profile">
           <MemberAvatar person={{ id: 'me', username: social.username }} />
           <span><strong>Deniz</strong><small>@{social.username}</small></span>

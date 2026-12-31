@@ -154,7 +154,7 @@ export default function StudentLiquidShell({ title, subtitle, headerAction, widt
             {children}
           </main>
         </div>
-        {socialChrome && <aside className="cd-context" aria-label="Puanlar ve çalışma kısayolları">
+        {socialChrome && <aside className="cd-context" aria-label="Soru puanları ve çalışma kısayolları">
           <div className="cd-context-profile"><span className="cd-avatar"><UserRound size={22} /></span><span><strong>{profile?.full_name || 'Öğrenci'}</strong></span><Link className="cd-text-button" to="/profil">Hesap</Link></div>
           {contextContent}
           <div className="cd-context-divider" />

@@ -36,7 +36,7 @@ export default defineConfig({
           'assets/index-*.{js,css}',
           'images/deniz/ucak.webp',
           'images/interface/social/sheet-*.webp',
-          'images/interface/{dr-koc,point-coins,subject-*,badge-*,check,filter,photo}.webp',
+          'images/interface/{dr-koc,subject-*,badge-*,check,filter,photo}.webp',
         ],
       },
       registerType: 'autoUpdate',
