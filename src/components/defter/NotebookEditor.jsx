@@ -294,7 +294,7 @@ export default function NotebookEditor({ doc, folders, onSave, root, cloud, prev
     </div>
   </div>
 
-  return <section className="defter-editor" aria-label="Not düzenleyici">
+  return <section className="defter-editor" data-no-swipe-back={recordingActive || busy ? '' : undefined} aria-label="Not düzenleyici">
     <div ref={chrome} className="defter-chrome">
       <NotebookToolbar allowLibrary={allowLibrary}
         backTo={root} onBack={e => { if (recordingActive) { e.preventDefault(); recording.stop(); setAudioOpen(true) } }}

@@ -16,6 +16,7 @@ export default function LibraryReturnButton({ kind = 'notes', onClick }) {
       size="md"
       icon={ArrowLeft}
       onClick={onClick}
+      data-swipe-back="fallback"
       aria-label={label}
       className="shrink-0 px-3 sm:px-4"
     >

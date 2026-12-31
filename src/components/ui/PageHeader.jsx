@@ -43,6 +43,7 @@ export default function PageHeader({
           <IconButton
             icon={ArrowLeft}
             label="Geri"
+            data-swipe-back="fallback"
             onClick={onBack}
             variant="secondary"
             className="mt-0.5 shrink-0"

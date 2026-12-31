@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import WaterFeedback from './components/WaterFeedback'
+import SwipeBack from './components/ui/SwipeBack'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { ToastProvider } from './components/ui/Toast.jsx'
 import './components/ui/art-icon.css'
@@ -77,6 +78,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <WaterFeedback />
+      <SwipeBack />
       <AuthProvider>
         <ToastProvider>
           <App />

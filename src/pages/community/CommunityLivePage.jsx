@@ -250,7 +250,7 @@ function QuestionHeader({ onClose, mediaEnabled }) {
   const [showInfo, setShowInfo] = useState(false)
   const closeInfo = useCallback(() => setShowInfo(false), [])
   return <header className="cd-page-title">
-    <button className="cd-icon" type="button" aria-label="Geri dön" onClick={onClose}><ArrowLeft size={23}/></button>
+    <button className="cd-icon" type="button" aria-label="Geri dön" data-swipe-back="fallback" onClick={onClose}><ArrowLeft size={23}/></button>
     <h1>Soru paylaş</h1>
     <button className="cd-icon" type="button" aria-label="Paylaşım bilgileri" aria-haspopup="dialog" onClick={()=>setShowInfo(true)}><Info size={21}/></button>
     <Modal community open={showInfo} title="Paylaşım bilgileri" onClose={closeInfo}>
@@ -361,7 +361,7 @@ function Author({ post, onProfile }) {
     <span className="cd-avatar" data-subject={post.subject} aria-hidden="true">{post.anonymous ? <GraduationCap size={22} strokeWidth={1.6} /> : post.author.slice(0,2).toUpperCase()}</span>
     <span className="cd-post-author">
       {post.anonymous || post.own ? <strong>{post.anonymous ? 'Anonim öğrenci' : '@'+post.author}{post.own ? ' · Sen' : ''}</strong>
-        : <button className="community-author-link" onClick={() => onProfile(post.author)}>@{post.author}</button>}
+        : <button className="community-author-link" onClick={event => onProfile(post.author, event.currentTarget)}>@{post.author}</button>}
       <span title={formatted(post.createdAt)}>{relativeDate(post.createdAt)}</span>
     </span>
   </div>
@@ -528,7 +528,7 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
     action.run(()=>communityWrite(name,{questionId:id,...payload}),after)
   }
   return <section className="community-question-detail" aria-label="Soru ayrıntısı">
-    <Button ref={backButton} className="community-question-back" variant="ghost" icon={ArrowLeft} onClick={onBack}>Sorulara dön</Button>
+    <Button ref={backButton} data-swipe-back="local" className="community-question-back" variant="ghost" icon={ArrowLeft} onClick={onBack}>Sorulara dön</Button>
     <State resource={resource} empty="Bu soru artık görünür değil.">{post=><>
       <PostCard detail post={post} onChange={changed} onProfile={onProfile} readOnly={!status.writeEnabled}/>
       <div className="community-detail-heading"><h2>Çözümler</h2>{status.writeEnabled&&post.status==='published'&&!post.solutions?.some(s=>s.own)&&<Button icon={Plus} onClick={()=>setModal({type:'solve'})}>Çözüm ekle</Button>}</div>
@@ -656,11 +656,11 @@ function ProfileHistory({ own, entries, questions, saved, onOpen, onWithdraw, st
   </section>
 }
 
-function PeerProfile({ alias, status, onBack, onMessage, onOpen }) {
+function PeerProfile({ alias, status, routed, onBack, onMessage, onOpen }) {
   const resource=useResource('community_social_read',{p_kind:'profile',p_alias:alias})
   const history=useResource('community_member_history',{p_alias:alias},Boolean(resource.data?.stats))
   const action=useAction()
-  return <><Button icon={ArrowLeft} variant="ghost" onClick={onBack}>Geri dön</Button>
+  return <><Button icon={ArrowLeft} variant="ghost" data-swipe-back={routed ? 'fallback' : 'local'} onClick={onBack}>Geri dön</Button>
     <State resource={resource} empty="Bu profil görünür değil.">{person=><>
       <CommunityProfileHero avatar={<span className="cd-avatar large">{person.username.slice(0,2).toUpperCase()}</span>} name={'@'+person.username} stats={person.stats} earnedPoints={person.stats?.earnedPoints||0} socialActions={COMMUNITY_CONNECTIONS && <RelationshipButtons person={person} onMessage={onMessage} onAction={(username,name)=>action.run(()=>socialWrite(name,{username}),()=>{resource.refresh();history.refresh()})} readOnly={!status.writeEnabled||action.busy}/>}/>
       <ErrorMessage message={action.error}/>
@@ -703,7 +703,7 @@ function Thread({ alias,status,onBack }) {
     if(request.current.text!==body)request.current={text:body,id:crypto.randomUUID()}
     action.run(()=>socialWrite('send',{username:alias,text:body},request.current.id),()=>{setText('');request.current={text:'',id:null};load()})
   }
-  return <><div className="community-detail-heading"><Button variant="ghost" icon={ArrowLeft} onClick={onBack}>Mesajlar</Button><strong>@{alias}</strong><Button variant="ghost" icon={RefreshCw} onClick={load} aria-label="Sohbeti yenile"/></div>
+  return <><div className="community-detail-heading"><Button variant="ghost" icon={ArrowLeft} data-swipe-back="local" onClick={onBack}>Mesajlar</Button><strong>@{alias}</strong><Button variant="ghost" icon={RefreshCw} onClick={load} aria-label="Sohbeti yenile"/></div>
     <p className="community-live-note">Bu sohbet karşılıklı arkadaşlık ile açılır. Kişisel iletişim bilgisi paylaşma.</p>
     <ErrorMessage message={error}/>
     <div className="cd-section community-thread" ref={scrollRef} aria-label="Sohbet mesajları">
@@ -867,13 +867,15 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   const [params,setParams]=useSearchParams()
   const requestedView = COMMUNITY_VIEWS[params.get('bolum')] || 'feed'
   const view = (!COMMUNITY_CONNECTIONS || !status.socialEnabled)&&['friends','inbox'].includes(requestedView) ? 'profile' : requestedView
-  const [detail,setDetail]=useState(null)
-  const [peer,setPeer]=useState(null)
-  const [detailOrigin,setDetailOrigin]=useState(null)
-  const [thread,setThread]=useState(null)
+  // Adres değişmeden açılan soru ve üye ekranlarını açılış sırasıyla geri al.
+  const [panels,setPanels]=useState([])
+  const current=panels.at(-1)
+  const routedPeer=status.socialEnabled && params.get('uye')
+  const detail=current?.detail
+  const peer=current ? current.peer : routedPeer
+  const thread=current?.thread
   const [version,setVersion]=useState(0)
   const [notice,setNotice]=useState('')
-  const feedPosition=useRef(null)
   const catalog=useResource('community_catalog')
   useEffect(() => {
     if (status.writeEnabled && !params.size && readGuestDraft()) {
@@ -887,32 +889,28 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   },[setParams])
   const changed=()=>{setVersion(v=>v+1);refreshPoints()}
   const feedView = ['feed','mine','saved'].includes(view)
-  const showFeed = feedView && !thread && !peer && !detailOrigin
-  // Soru açıldığında akış, dönüşte kaydırma konumunu korumak için sayfada kalır.
-  const isHomeFeed = view === 'feed' && !detail && !composeRequested
-  const showProfile = view === 'profile' && !thread && !peer && !detailOrigin
-  const open=(id,trigger)=>{
-    feedPosition.current = showFeed || showProfile ? { top:window.scrollY, trigger } : null
-    setDetailOrigin(peer)
-    setDetail(id)
-    setPeer(null)
-    setThread(null)
+  // Alttaki listeyi koru. Dönüşte filtreler, kaydırma konumu ve odak kaybolmasın.
+  const showFeed = feedView && !routedPeer
+  const isHomeFeed = view === 'feed' && !current && !composeRequested
+  const showProfile = view === 'profile' && !routedPeer
+  const pushPanel=(panel,trigger)=>{
+    const top = window.scrollY
+    setPanels(previous=>[...previous,{...panel,top,trigger}])
+    window.scrollTo({top:0,behavior:'instant'})
   }
-  const closeDetail=()=>{
-    const previous = feedPosition.current
-    feedPosition.current = null
-    setDetail(null)
-    setPeer(detailOrigin)
-    setDetailOrigin(null)
-    if (previous) requestAnimationFrame(() => {
-      window.scrollTo({ top:previous.top, behavior:'instant' })
-      previous.trigger?.focus({ preventScroll:true })
+  const open=(detail,trigger)=>pushPanel({detail},trigger)
+  const onProfile=(peer,trigger)=>pushPanel({peer},trigger)
+  const onMessage=thread=>pushPanel({thread})
+  const changeView=next=>{setParams(VIEW_QUERY[next]?{bolum:VIEW_QUERY[next]}:{});setNotice('')}
+  const back=()=>{
+    if (!current) return changeView('feed')
+    setPanels(previous=>previous.slice(0,-1))
+    requestAnimationFrame(()=>{
+      window.scrollTo({top:current.top,behavior:'instant'})
+      current.trigger?.focus({preventScroll:true})
     })
   }
-  const onProfile=(name)=>{setPeer(name);setDetail(null);setThread(null);window.scrollTo({top:0})}
-  const onMessage=(name)=>{setThread(name);setPeer(null);window.scrollTo({top:0})}
-  const changeView=(next)=>{setParams(VIEW_QUERY[next]?{bolum:VIEW_QUERY[next]}:{});setDetail(null);setPeer(null);setThread(null);setNotice('');window.scrollTo({top:0})}
-  useEffect(()=>{setDetail(null);setPeer(status.socialEnabled?params.get('uye'):null);setThread(null);setDetailOrigin(null);window.scrollTo({top:0})},[locationKey,status.socialEnabled])
+  useEffect(()=>{setPanels([]);window.scrollTo({top:0})},[locationKey,status.socialEnabled])
   useEffect(()=>{
     if(!composeRequested||!status.writeEnabled)return
     const next = new URLSearchParams(params)
@@ -932,15 +930,15 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
     {params.get('paylas')==='1'&&!status.writeEnabled&&<p className="community-live-note" role="status">Şu anda topluluğa soru paylaşımı kapalı.</p>}
     {COMMUNITY_CONNECTIONS && !status.socialEnabled&&['friends','inbox'].includes(requestedView)&&<p className="community-live-note">Arkadaşlık ve mesajlaşma şu anda kullanılamıyor.</p>}
     
-    {showFeed && <div hidden={Boolean(detail)} data-home-feed={isHomeFeed || undefined}>
+    {showFeed && <div hidden={Boolean(current)} data-home-feed={isHomeFeed || undefined}>
       <State resource={catalog} empty="Konu kataloğu henüz hazır değil.">{topics=><Feed key={view+':'+(params.get('ara')||'')} kind={view} status={status} catalog={topics} version={version} onOpen={open} onChange={changed} onProfile={onProfile} onCompose={openCompose} initialSearch={params.get('ara')||''} pointBalance={summary.data?.pointBalance} onRank={onRank}/>}</State>
     </div>}
-    {showProfile && <div className="cd-own-profile" hidden={Boolean(detail)}>
+    {showProfile && <div className="cd-own-profile" hidden={Boolean(current)}>
       <OwnProfile status={status} refresh={refreshStatus} onOpen={open} summary={summary} onChanged={changed} version={version}/>
     </div>}
-    {thread?<Thread key={thread} alias={thread} status={status} onBack={()=>{setThread(null);changeView('inbox')}}/>
-      :peer?<PeerProfile key={peer} alias={peer} status={status} onBack={()=>{setPeer(null);if(params.has('uye'))changeView('feed');refreshPoints()}} onMessage={onMessage} onOpen={open}/>
-      :detail?<QuestionDetail key={detail} id={detail} status={status} catalog={catalog.data||[]} onBack={closeDetail} onProfile={onProfile} onChanged={changed}/>
+    {thread?<Thread key={thread} alias={thread} status={status} onBack={back}/>
+      :peer?<PeerProfile key={peer} alias={peer} status={status} routed={!current} onBack={()=>{back();refreshPoints()}} onMessage={onMessage} onOpen={open}/>
+      :detail?<QuestionDetail key={detail} id={detail} status={status} catalog={catalog.data||[]} onBack={back} onProfile={onProfile} onChanged={changed}/>
       :feedView?null
         :view==='friends'?<Friends key={(params.get('ara')||'')+':'+params.get('istek')} status={status} onProfile={onProfile} onMessage={onMessage} initialSearch={params.get('ara')||''} requests={params.get('istek')==='1'}/>
           :view==='inbox'?<Inbox onOpen={onMessage}/>

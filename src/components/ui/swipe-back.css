@@ -1,0 +1,32 @@
+.swipe-back-indicator {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  left: max(12px, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+  box-shadow: 0 2px 12px rgb(var(--c-shadow) / .2);
+  opacity: 0;
+  transform: translate(-60px, -50%);
+  transition: transform 160ms ease-out, opacity 120ms ease-out;
+}
+
+.swipe-back-indicator[data-active] {
+  opacity: 1;
+  transform: translate(calc((var(--pull) - 1) * 48px), -50%);
+  transition: none;
+}
+
+.swipe-back-indicator[data-ready] {
+  background: var(--action-fill);
+  color: white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-back-indicator { transition: none; }
+}

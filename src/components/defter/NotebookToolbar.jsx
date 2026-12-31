@@ -32,7 +32,7 @@ export default function NotebookToolbar({ allowLibrary = false,
   const isShape = SHAPE_IDS.has(tool)
   const inkRow = tool === 'pen' || tool === 'hl' || isShape
   return <div className="defter-bar">
-    <Link to={backTo} onClick={onBack} className="defter-bar-back" aria-label="Notlarıma dön" title="Notlarıma dön"><ArrowLeft size={22} aria-hidden="true"/></Link>
+    <Link to={backTo} onClick={onBack} className="defter-bar-back" data-swipe-back="fallback" aria-label="Notlarıma dön" title="Notlarıma dön"><ArrowLeft size={22} aria-hidden="true"/></Link>
 
     <div className="defter-bar-tools" role="toolbar" aria-label="Yazı ve çizim araçları">
       <div className="defter-tool-row">
