@@ -2,6 +2,14 @@
 
 **20 Aralık 2026 · Ürün sahibi mimariyi onayladı, yeni sosyal deneyim tasarım yönüyle yerel geliştirme başladı.**
 
+## Güncel karar — doğrudan yayın ve bildirimle gizleme
+
+Ürün sahibinin isteğiyle soru ve çözüm için yayın öncesi manuel onay kaldırılır. Metinler gönderim işleminde yayımlanır. Fotoğraflı kayıtlar, mevcut güvenli yükleme tamamlandığında aynı işlemde yayımlanır. Kişisel iletişim bilgisi filtresi, günlük sınırlar, üyelik ve engelleme denetimleri sürer. Harici yapay zekâ veya ek moderasyon servisi kullanılmaz.
+
+Bir üyenin başka bir kullanıcıya ait soruyu veya çözümü bildirmesi, içeriği geçici olarak gizler ve yetkilinin içerik kuyruğuna gönderir. Yetkili yayımlayabilir, gizli tutabilir veya reddedebilir. Aynı kişi, daha önce bildirdiği ve yetkilinin yeniden açtığı değiştirilemez içeriği tekrar gizletemez. Mevcut bildirim kotası korunur. İlk yayımlanan uygun başkasına ait çözüm mevcut soru puanı işlemini tetikler. Görselin içeriği kendiliğinden sınıflandırılmaz, bu yüzden ilk bildirimden önce görünür olabilir.
+
+`supabase/migration_community_direct_publish.sql`, puan geçişinden sonra uygulanır. Eski inceleme kayıtları toplu olarak yayımlanmaz veya değiştirilmez. `npm run test:topluluk` metin ve fotoğraf yayını, bildirimle gizleme, yeniden açma, tekrar güvenliği ve puan akışını doğrular. Canlı veritabanı geçişi ve üretim yayını ayrıca gerçekleştirilir. Önceki tarihli pilot açıklamalarında yer alan yayın öncesi insan onayı bu karar ile güncellenmiştir.
+
 ## 20 Aralık — onay ve görsel yön güncellemesi
 
 Ürün sahibi yerel geliştirme planını onayladı. Instagram'ın içerik odaklı etkileşim düzeni ile Liquid Glass ve cam materyal kullanan özgün bir sosyal arayüz istedi. Önceki mavi mobil konsept tasarım arşividir. Güncel tasarım kararı [Tasarım Sistemi — Sosyal öğrenme](../DESIGN_SYSTEM.md#25-sosyal-öğrenme--yeni-mobil-tasarım-dili) bölümündedir.

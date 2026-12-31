@@ -31,7 +31,7 @@ export async function createCommunityFixture(tables, teacher) {
   for (const row of tables.exams) {
     await db.query('insert into public.exams values($1,$2,$3,$4,$5,$6)',[row.student_id,row.exam_date,row.duration_minutes,row.correct,row.incorrect,row.empty])
   }
-  for (const migration of ['foundation','social','pilot','automatic_admission','points']) {
+  for (const migration of ['foundation','social','pilot','automatic_admission','points','direct_publish']) {
     await db.exec(await readFile(new URL(`../supabase/migration_community_${migration}.sql`,import.meta.url),'utf8'))
   }
   await db.query('insert into community_private.moderators values($1,true,true)',[teacher])

@@ -139,5 +139,10 @@ try {
   await db.exec(pointsSql);await db.exec(pointsSql)
   eq((await db.query('select reward_points from community_private.questions where id=$1',[q.id])).rows[0].reward_points,0)
   await as(student);eq((await rpc('community_own_summary')).pointBalance,60)
+  await db.exec('reset role')
+  const previous=(await db.query('select id,visibility,published_at from community_private.questions order by id')).rows
+  const directSql=await readFile(new URL('../supabase/migration_community_direct_publish.sql',import.meta.url),'utf8')
+  await db.exec(directSql);await db.exec(directSql)
+  eq((await db.query('select id,visibility,published_at from community_private.questions order by id')).rows,previous)
   console.log(`Topluluk pilotu: ${count} katılım, erişim, moderasyon, görsel ve kayıt koruma kontrolü geçti.`)
 } finally { await db.close() }

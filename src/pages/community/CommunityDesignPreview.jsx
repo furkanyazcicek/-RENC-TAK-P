@@ -101,7 +101,7 @@ function solutionXp(solution) {
 function questionPointBalance(posts) {
   return posts.reduce((balance, post) => {
     const reward = post.reward || 0
-    const spent = post.own && (post.status !== 'hidden' || post.rewardedSolutionId) ? reward : 0
+    const spent = post.own && (!['withdrawn', 'rejected'].includes(post.status) || post.rewardedSolutionId) ? reward : 0
     const earned = !post.own && !post.rewardSettledInBalance && post.solutions.some(solution => solution.id === post.rewardedSolutionId && solution.own) ? reward : 0
     return balance - spent + earned
   }, INITIAL_QUESTION_POINTS)
@@ -110,7 +110,7 @@ function questionPointBalance(posts) {
 function QuestionReward({ post }) {
   if (!post.reward) return null
   const awarded = Boolean(post.rewardedSolutionId)
-  if (post.status === 'hidden' && !awarded) return <span className="cd-question-reward" data-awarded="true"><CheckCircle2 size={15} aria-hidden="true" />{post.reward} soru puanı iade</span>
+  if (['withdrawn', 'rejected'].includes(post.status) && !awarded) return <span className="cd-question-reward" data-awarded="true"><CheckCircle2 size={15} aria-hidden="true" />{post.reward} soru puanı iade</span>
   const Icon = awarded ? CheckCircle2 : QuestionPoint
   const label = awarded ? `${post.reward} soru puanı ödül olarak verildi` : `Çözüm ödülü · ${post.reward} soru puanı`
   return <span className="cd-question-reward" data-awarded={awarded || undefined} aria-label={label} title={label}><Icon size={15} aria-hidden="true" />{awarded ? '' : '+'}{post.reward} soru puanı</span>
@@ -132,12 +132,13 @@ function stateLabel(post, blocked) {
   const solutions = visibleSolutions(post, blocked)
   if (post.status === 'pending') return ['İncelemede', 'waiting']
   if (post.status === 'hidden') return ['Gizlendi', 'waiting']
+  if (post.status === 'withdrawn') return ['Geri çekildi', 'waiting']
   if (solutions.some(solution => solution.best)) return ['Çözüldü', 'solved']
   return solutions.length ? ['Çözüm önerildi', 'proposed'] : ['Çözüm bekliyor', 'waiting']
 }
 
-function IconButton({ icon: Icon, label, active, onClick, className = '', disabled = false, badge = 0 }) {
-  return <button className={`cd-icon ${className}`} type="button" aria-label={label} aria-pressed={active} onClick={onClick} disabled={disabled}>
+function IconButton({ icon: Icon, label, active, onClick, className = '', disabled = false, badge = 0, expanded }) {
+  return <button className={`cd-icon ${className}`} type="button" aria-label={label} aria-pressed={active} aria-expanded={expanded} onClick={onClick} disabled={disabled}>
     <Icon size={23} strokeWidth={1.7} fill={active ? 'currentColor' : 'none'} aria-hidden="true" />
     {badge > 0 && <b className="cd-icon-badge" aria-hidden="true">{badge}</b>}
   </button>
@@ -387,11 +388,11 @@ function Composer({ onPublish, onClose, solution = false, pointBalance = 0, fiel
       </div>
     </fieldset>
     <div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23} /></span><div><strong>{pointBalance} soru puanın var</strong><small>{pointBalance >= rewardPoints ? `Ödül ayrılınca ${pointBalance - rewardPoints} soru puanın kalacak.` : 'Ödül için en az 5 soru puanı gerekir.'}</small></div><span className="cd-point-cost">−{rewardPoints} soru puanı</span></div>
-    <p className="cd-point-hint">Ödül ilk onaylanmış çözüme verilir. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
+    <p className="cd-point-hint">Ödül, başka bir öğrencinin ilk yayımlanan çözümüne verilir. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
     <label className="cd-toggle-row"><span><strong>Anonim paylaş</strong><small>Kullanıcı adın gizlenir.</small></span><input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} /><span className="cd-switch" aria-hidden="true" /></label>
     <footer className="cd-composer-footer">
       <p className="cd-form-hint"><ShieldCheck size={17} /> Görsel ve metinde kişisel bilgi bulunmasın.</p>
-      <button className="cd-primary cd-submit" type="submit" disabled={reading || rewardPoints > pointBalance}>İncelemeye gönder <ArrowRight size={18} /></button>
+      <button className="cd-primary cd-submit" type="submit" disabled={reading || rewardPoints > pointBalance}>Paylaş <ArrowRight size={18} /></button>
     </footer>
   </form>
 }
@@ -402,7 +403,7 @@ function SolutionCard({ solution, post, onVote, onBest, onNotebook, onMenu, user
     author={<AuthorIdentity actor={solution} subject={post.subject} subtitle={solution.own ? 'Sen' : 'Topluluk çözümü'}
       username={username} onProfile={onProfile} level={authorLevels[solution.authorKey]} />}
     media={solution.image && <img className="cd-solution-img" src={solution.image} alt="Çözüm görseli" />}
-    stateLabel={solution.status === 'pending' && 'İncelemede'}
+    stateLabel={solution.status === 'pending' ? 'İncelemede' : solution.status === 'hidden' ? 'Gizlendi' : undefined}
     reward={post.rewardedSolutionId === solution.id ? post.reward : 0}
     onVote={published && onVote} onBest={post.own && !solution.own && onBest}>
     {published && <button type="button" onClick={onNotebook}><Bookmark size={17} />Defterime kaydet</button>}
@@ -418,7 +419,7 @@ function ProfileView({ tab, setTab, posts, saved, blocked, reports, notebookItem
   const ownEntries = posts.flatMap(post => post.solutions.filter(solution => solution.own).map(solution => ({ post, solution })))
   const published = ownEntries.filter(({ post, solution }) => post.status === 'published' && !blocked.includes(post.authorKey) && solution.status === 'published')
   const ownSolutions = published.map(({ solution }) => solution)
-  const own = posts.filter(post => post.own && ['published', 'pending'].includes(post.status))
+  const own = posts.filter(post => post.own && ['published', 'pending', 'hidden'].includes(post.status))
   const stats = {
     questions: own.filter(post => post.status === 'published').length,
     solutions: new Set(published.map(({ post }) => post.id)).size,
@@ -428,7 +429,11 @@ function ProfileView({ tab, setTab, posts, saved, blocked, reports, notebookItem
   }
   const friends = PREVIEW_MEMBERS.filter(person => relationshipFor(social, person.id) === 'friend').length
   const incoming = PREVIEW_MEMBERS.filter(person => relationshipFor(social, person.id) === 'incoming').length
-  const pending = posts.flatMap(post => post.status === 'pending' ? [{ post, solution: null }] : post.status === 'published' ? post.solutions.filter(solution => solution.status === 'pending').map(solution => ({ post, solution })) : [])
+  const pending = posts.flatMap(post => {
+    const reported = solutionId => reports.some(report => report.id === post.id && report.solutionId === solutionId)
+    return post.status === 'pending' || post.status === 'hidden' && reported(undefined) ? [{ post, solution: null }]
+      : post.status === 'published' ? post.solutions.filter(solution => solution.status === 'pending' || solution.status === 'hidden' && reported(solution.id)).map(solution => ({ post, solution })) : []
+  })
   return <>
     <ProfileSettingsMenu
       account={close => <SocialProfileSettings account social={social} onSave={onSaveProfile} onClose={close} />}
@@ -591,16 +596,23 @@ export default function CommunityDesignPreview() {
     if (!QUESTION_REWARDS.includes(values.reward) || values.reward > pointBalance) {
       setToast('Bu ödül için yeterli soru puanın yok.'); return
     }
-    setPosts(current => [{ ...values, id: createClientActionId(), author: values.anonymous ? 'Anonim öğrenci' : social.username, authorKey: 'me', own: true, likes: 0, solutions: [], time: 'Şimdi', status: 'pending' }, ...current])
-    go('profil'); setToast(`Sorun incelemeye gönderildi. Ödül olarak ${values.reward} soru puanı ayrıldı.`)
+    setPosts(current => [{ ...values, id: createClientActionId(), author: values.anonymous ? 'Anonim öğrenci' : social.username, authorKey: 'me', own: true, likes: 0, solutions: [], time: 'Şimdi', status: 'published' }, ...current])
+    go('profil'); setToast(`Sorun paylaşıldı. Ödül olarak ${values.reward} soru puanı ayrıldı.`)
   }
   const addSolution = values => {
-    changePost(selected.id, post => ({ ...post, solutions: [...post.solutions, { id: createClientActionId(), author: values.anonymous ? 'Anonim öğrenci' : social.username, authorKey: 'me', own: true, anonymous: values.anonymous, text: values.question, image: values.image, votes: 0, createdAt: Date.now(), status: 'pending' }] }))
-    setSheet(null); setToast('Çözümün incelemeye gönderildi.')
+    const id = createClientActionId()
+    const createdAt = Date.now()
+    const earnsReward = selected.reward && !selected.rewardedSolutionId && selected.authorKey !== 'me'
+    changePost(selected.id, post => ({ ...post,
+      rewardedSolutionId: post.rewardedSolutionId || (earnsReward ? id : undefined),
+      rewardedAt: post.rewardedAt || (earnsReward ? createdAt : undefined),
+      solutions: [...post.solutions, { id, author: values.anonymous ? 'Anonim öğrenci' : social.username, authorKey: 'me', own: true, anonymous: values.anonymous, text: values.question, image: values.image, votes: 0, createdAt, status: 'published' }],
+    }))
+    setSheet(null); setToast(earnsReward ? `Çözümün paylaşıldı. ${selected.reward} soru puanı kazandın!` : 'Çözümün paylaşıldı.')
   }
   const withdrawQuestion = post => {
-    if (!post.own || post.status === 'hidden') return
-    changePost(post.id, item => ({ ...item, status: 'hidden' }))
+    if (!post.own || post.status === 'withdrawn') return
+    changePost(post.id, item => ({ ...item, status: 'withdrawn' }))
     setSheet(null)
     setToast(!post.rewardedSolutionId && post.reward ? `Soru geri çekildi. ${post.reward} soru puanı iade edildi.` : 'Soru akıştan kaldırıldı.')
   }
@@ -615,7 +627,7 @@ export default function CommunityDesignPreview() {
     }
     const post = posts.find(item => item.id === postId)
     const solution = post?.solutions.find(item => item.id === solutionId)
-    if (!post || !solution || solution.status !== 'pending' || post.status !== 'published') return
+    if (!post || !solution || !['pending', 'hidden'].includes(solution.status) || post.status !== 'published') return
     const earnsReward = Boolean(post.reward && !post.rewardedSolutionId && post.authorKey !== solution.authorKey)
     const awardedAt = earnsReward ? Date.now() : undefined
     changePost(postId, current => ({
@@ -638,6 +650,18 @@ export default function CommunityDesignPreview() {
   const closeSheet = () => setSheet(null)
   const menuTarget = posts.find(post => post.id === menuPost)
   const menuSolutionTarget = menuTarget?.solutions.find(solution => solution.id === menuSolution)
+  const reportContent = event => {
+    event.preventDefault()
+    if (!reportReason || !menuTarget) return
+    const solutionId = menuSolutionTarget?.id
+    if (reports.some(report => report.id === menuTarget.id && report.solutionId === solutionId)) {
+      closeSheet(); setToast('Bu içeriği daha önce bildirdin.'); return
+    }
+    setReports(current => [...current, { id: menuTarget.id, solutionId, reason: reportReason }])
+    if (solutionId) changeSolution(menuTarget.id, solutionId, solution => ({ ...solution, status: 'hidden', best: false, verified: false }))
+    else { changePost(menuTarget.id, post => ({ ...post, status: 'hidden' })); go('akis') }
+    closeSheet(); setToast('İçerik inceleme için gizlendi.')
+  }
   const menuActor = menuSolutionTarget || menuTarget
   const activeNav = ['uye','arkadaslar','mesajlar'].includes(screen) ? 'profil' : screen === 'cozumler' ? 'akis' : screen
   const renderNav = () => <>{NAV.map(({ id, name, Icon }) => <button key={id} type="button" className={`cd-nav-item ${id === 'paylas' ? 'cd-nav-plus' : ''}`} aria-label={name} aria-current={activeNav === id ? 'page' : undefined} onClick={() => go(id)}><span><Icon size={24} strokeWidth={activeNav === id ? 2.4 : 1.8} /></span><small>{name}</small></button>)}</>
@@ -698,7 +722,7 @@ export default function CommunityDesignPreview() {
                 onVote={() => vote(selected.id, solution.id)} onBest={() => chooseBest(selected.id, solution.id)}
                 onNotebook={() => addNotebook(selected, solution)} onMenu={() => chooseMenu(selected.id, solution.id)}
                 username={social.username} onProfile={openProfile} authorLevels={authorLevels} />)}
-              {selected.own && selected.status !== 'hidden' && <button className="cd-secondary cd-withdraw-question" type="button" onClick={() => withdrawQuestion(selected)}><X size={17} />Paylaşımı geri çek</button>}
+              {selected.own && selected.status !== 'withdrawn' && <button className="cd-secondary cd-withdraw-question" type="button" onClick={() => withdrawQuestion(selected)}><X size={17} />Paylaşımı geri çek</button>}
             </section>}
           {screen === 'cozumler' && (!selected || (!selected.own && (selected.status !== 'published' || blocked.includes(selected.authorKey)))) && <Empty title="Soru gösterilemiyor" action="Geri dön" onAction={backFromQuestion} />}
           {screen === 'analiz' && <AnalysisView data={studyData} initialTab={{ kiyasla: 'comparison', konular: 'topics' }[params.get('analiz')] || 'study'} />}
@@ -733,7 +757,7 @@ export default function CommunityDesignPreview() {
     {sheet === 'search' && <Sheet title="Ara" onClose={closeSheet}><form className="cd-form" onSubmit={event => { event.preventDefault(); go('akis') }}><label>Ders, konu veya soru<input value={search} onChange={event => setSearch(event.target.value)} placeholder="Örneğin fonksiyonlar" autoFocus /></label><button className="cd-primary" type="submit"><Search size={19} />Soru ara</button></form>{COMMUNITY_CONNECTIONS && <button className="cd-social-directory-link cd-secondary" onClick={() => openDirectory()}><UsersRound size={19} />Kullanıcı adı ile öğrenci bul <ChevronRight size={18} /></button>}</Sheet>}
     {sheet === 'notifications' && <Sheet title="Bildirimler" onClose={closeSheet}>{incomingRequests > 0 && <div className="cd-notification"><span className="cd-context-icon"><UsersRound size={20} /></span><div><strong>{incomingRequests} arkadaşlık isteği</strong><p>İsteklerini incele.</p></div><button className="cd-text-button" onClick={() => openDirectory('requests')}>Gör</button></div>}<div className="cd-notification"><span className="cd-context-icon"><MessageCircle size={20} /></span><div><strong>Soruna bir çözüm önerildi</strong><p>Matematik · Denklemler</p></div><button className="cd-text-button" onClick={() => { closeSheet(); open('benim') }}>Gör</button></div></Sheet>}
     {sheet === 'menu' && menuTarget && <Sheet title={menuSolutionTarget ? 'Çözüm seçenekleri' : 'Soru seçenekleri'} onClose={closeSheet}>{!menuSolutionTarget && <button className="cd-menu-row" onClick={() => { save(menuTarget.id); closeSheet() }}><Bookmark size={21} />{menuTarget.saved ? 'Kaydı kaldır' : 'Soruyu kaydet'}</button>}{!menuActor.own && <button className="cd-menu-row" onClick={() => { setReportReason(''); setSheet('report') }}><Flag size={21} />İçeriği bildir</button>}{menuActor.own && !menuSolutionTarget && <button className="cd-menu-row" onClick={() => withdrawQuestion(menuTarget)}><X size={21} />Paylaşımı geri çek</button>}</Sheet>}
-    {sheet === 'report' && menuTarget && <Sheet title="İçeriği bildir" onClose={closeSheet}><form className="cd-form" onSubmit={event => { event.preventDefault(); if (!reportReason) return; setReports(current => [...current, { id: menuTarget.id, solutionId: menuSolutionTarget?.id, reason: reportReason }]); closeSheet(); setToast('Bildirimin inceleme kuyruğuna alındı.') }}><label>Bildirim nedeni<select value={reportReason} required onChange={event => setReportReason(event.target.value)}><option value="">Neden seç</option>{['Kişisel bilgi','Uygunsuz içerik','Zorbalık','Spam','Telif','Yanlış akademik içerik'].map(value => <option key={value}>{value}</option>)}</select></label><button type="submit" className="cd-primary">Bildirimi gönder</button></form></Sheet>}
+    {sheet === 'report' && menuTarget && <Sheet title="İçeriği bildir" onClose={closeSheet}><form className="cd-form" onSubmit={reportContent}><label>Bildirim nedeni<select value={reportReason} required onChange={event => setReportReason(event.target.value)}><option value="">Neden seç</option>{['Kişisel bilgi','Uygunsuz içerik','Zorbalık','Spam','Telif','Yanlış akademik içerik'].map(value => <option key={value}>{value}</option>)}</select></label><button type="submit" className="cd-primary">Bildirimi gönder</button></form></Sheet>}
     {sheet === 'message-report' && messageReportId && <Sheet title="Mesajı bildir" onClose={closeSheet}><form className="cd-form" onSubmit={event => { event.preventDefault(); if (!reportReason) return; setSocial(current => reportPreviewMessage(current, messageReportId, reportReason)); closeSheet(); setToast('Mesaj bildirimin kaydedildi.') }}><label>Bildirim nedeni<select value={reportReason} required onChange={event => setReportReason(event.target.value)}><option value="">Neden seç</option>{[['abuse','Zorbalık veya uygunsuz içerik'],['privacy','Kişisel bilgi'],['spam','Spam'],['safety','Güvenlik']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label><button type="submit" className="cd-primary">Bildirimi gönder</button></form></Sheet>}
     {sheet === 'image' && zoomPost && <Sheet title="Soru görseli" wide onClose={closeSheet}><img className="cd-zoom-image" src={zoomPost.image} alt={zoomPost.question || 'Soru görseli'} /></Sheet>}
   </div>

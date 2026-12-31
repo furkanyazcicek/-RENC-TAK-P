@@ -61,7 +61,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ url: signed.data.signedUrl })
   }
   // Aynı gönderinin tekrar denenmesi yeni bir görsel oluşturmaz.
-  if (access.ready) return res.status(200).json({ ready: true })
+  if (access.ready) return res.status(200).json({ ready: true, status: access.status })
   const encoded = input?.photo
   if (typeof encoded !== 'string' || encoded.length > Math.ceil(MAX_BYTES / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
     return res.status(400).json({ error: 'Geçersiz görsel.' })
@@ -78,10 +78,10 @@ export default async function handler(req, res) {
   if (attached.error) {
     // Bağlama sonrası ağ hatasında önce sunucudan sonucu doğrula.
     const check = await auth.supabase.rpc('community_media_access', { p_question: questionId, p_solution: solutionId, p_upload: true })
-    if (check.data?.path === path) return res.status(200).json({ ready: true })
+    if (check.data?.path === path) return res.status(200).json({ ready: true, status: check.data.status })
     if (!check.error) await storage.remove([path])
-    if (check.data?.ready) return res.status(200).json({ ready: true })
+    if (check.data?.ready) return res.status(200).json({ ready: true, status: check.data.status })
     return res.status(503).json({ error: 'Görsel bağlanamadı. Tekrar dene.' })
   }
-  return res.status(200).json({ ready: true })
+  return res.status(200).json({ ready: true, status: attached.data?.status })
 }

@@ -130,7 +130,7 @@ function Ranking({ board, period, onPeriod, onSeeAll, full, ...profiles }) {
         </> : full ? <div className="cd-empty" role="status">
           <MessageSquareText size={32} aria-hidden="true" />
           <h2>Henüz sıralama oluşmadı</h2>
-          <p>Bir soruda ilk onaylanan çözüm seninki olursa ödülü kazanır ve sıralamaya girersin.</p>
+          <p>Başka bir öğrencinin sorusunda ilk yayımlanan çözüm seninki olursa ödülü kazanır ve sıralamaya girersin.</p>
         </div> : <p className="cd-discover-leader-empty">Bu dönemde henüz soru puanı kazanılmadı.</p>}
       {!full && <button type="button" aria-haspopup="dialog" className="cd-text-button cd-ranking-more" onClick={onSeeAll}>Tüm sıralama <ChevronRight size={15} /></button>}
     </section>

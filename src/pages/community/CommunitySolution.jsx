@@ -29,10 +29,10 @@ export function SolutionHeader({ onBack, backRef, canSolve, hasSolutions, mediaE
     </button>}
     <Modal community open={showInfo} onClose={closeInfo} title="Çözüm paylaşma bilgileri">
       <div className="cd-share-info">
-        <p>Çözümün yayınlanmadan önce incelenir. Kişisel bilgilerini paylaşma.</p>
+        <p>Çözüm doğrudan paylaşılır. Bildirilen içerikler inceleme süresince gizlenir. Kişisel bilgilerini paylaşma.</p>
         {mediaEnabled && <p>Çözümünü yazabilir veya en fazla 10 MB boyutunda bir JPG, PNG ya da WebP fotoğrafı ekleyebilirsin.</p>}
         <p>Anonim paylaşımı seçersen kullanıcı adın gizlenir.</p>
-        {reward > 0 && <p>İlk onaylanan çözüm {reward} soru puanı kazanır.</p>}
+        {reward > 0 && <p>Soru sahibinden başka bir öğrencinin ilk yayımlanan çözümü {reward} soru puanı kazanır.</p>}
         <button type="button" className="cd-primary" onClick={closeInfo}>Tamam</button>
       </div>
     </Modal>
@@ -145,12 +145,12 @@ export function SolutionEditor({ field, text, setText, anonymous, setAnonymous, 
       <input type="checkbox" checked={anonymous} disabled={locked} onChange={e => setAnonymous(e.target.checked)} />
       <span className="cd-switch" aria-hidden="true" />
     </label>
-    {created && <p className="cd-form-hint" role="status">Çözümün kaydedildi. Fotoğraf yüklenince incelemeye gönderilecek.</p>}
+    {created && <p className="cd-form-hint" role="status">Çözümün kaydedildi. Fotoğraf yüklenince paylaşılacak.</p>}
     {error && <p role="alert" className="cd-form-error">{error}</p>}
     <footer className="cd-composer-footer">
       <button type="button" className="cd-secondary" onClick={onClose} disabled={busy}>{created ? 'Kapat' : 'Vazgeç'}</button>
       <button className="cd-primary cd-submit" type="submit" disabled={!ready || busy}>
-        {busy ? 'Gönderiliyor…' : created ? 'Yüklemeyi yeniden dene' : 'İncelemeye gönder'}<ArrowRight size={18} />
+        {busy ? 'Gönderiliyor…' : created ? 'Yüklemeyi yeniden dene' : 'Paylaş'}<ArrowRight size={18} />
       </button>
     </footer>
   </form>

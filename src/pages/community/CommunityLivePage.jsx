@@ -148,7 +148,7 @@ function Participation({ status, refresh }) {
             <h3>Katılım kuralları ve gizlilik</h3>
             <ul>
               <li>Gerçek adını, okulunu, telefonunu, e-postanı, konumunu ve sosyal medya adresini paylaşma.</li>
-              <li>Sorular ve çözümler yayın öncesinde yetkili tarafından incelenir. Anonim paylaşım seçilebilir.</li>
+              <li>Sorular ve çözümler doğrudan paylaşılır. Bildirilen içerikler gizlenir ve yetkili tarafından incelenir. Anonim paylaşım seçilebilir.</li>
               <li>Soru puanları, sıralamalar ve çalışma başarımları kendi izinlerine bağlıdır. Öğretmen ve veliye ait kişisel kayıtlar özel kalır.</li>
               <li>İstediğin zaman katılımını duraklatabilirsin.</li>
               <li>18 yaşından küçüksen velinin bilgisi ve izniyle katıl. Kurallara aykırı içerik gizlenebilir.</li>
@@ -264,10 +264,10 @@ function QuestionHeader({ onClose, mediaEnabled }) {
     <button className="cd-icon" type="button" aria-label="Paylaşım bilgileri" aria-haspopup="dialog" onClick={()=>setShowInfo(true)}><Info size={21}/></button>
     <Modal community open={showInfo} title="Paylaşım bilgileri" onClose={closeInfo}>
       <div className="cd-share-info">
-        <p>Sorun yayınlanmadan önce incelenir. Kişisel bilgilerini paylaşma.</p>
+        <p>Soru doğrudan paylaşılır. Bildirilen içerikler inceleme süresince gizlenir. Kişisel bilgilerini paylaşma.</p>
         {mediaEnabled && <p>En fazla 10 MB boyutunda JPG, PNG veya WebP dosyası ekleyebilirsin.</p>}
         <p>Anonim paylaşımı seçersen kullanıcı adın gizlenir.</p>
-        <p>Ödülü, çözümü ilk onaylanan öğrenci kazanır. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
+        <p>Ödülü, çözümü ilk yayımlanan diğer öğrenci kazanır. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
         <button className="cd-primary" type="button" onClick={closeInfo}>Tamam</button>
       </div>
     </Modal>
@@ -312,6 +312,7 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, field
     if (!readyToSubmit) return
     action.run(async () => {
       let id = createdId
+      let visibility = 'pending'
       const payload = solution
         ? { questionId, text: body.trim()||'Fotoğraflı çözüm', anonymous, hasMedia: Boolean(selectedPhoto) }
         : { question: body.trim()||'Fotoğraflı soru', caption: caption.trim(), topicId, anonymous, reward: rewardPoints, hasMedia: Boolean(selectedPhoto) }
@@ -321,10 +322,14 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, field
         fingerprint.current = next
         const result = await communityWrite(solution ? 'create_solution' : 'create_question', payload, request.current)
         id = result.id
-        setCreatedId(id)
+        visibility = result.status
+        if (selectedPhoto) setCreatedId(id)
       }
-      if (selectedPhoto) await uploadCommunityPhoto(solution || attachOnly ? questionId : id, solution ? id : attachOnly && solutionId !== 'question' ? id : null, selectedPhoto)
-      return id
+      if (selectedPhoto) {
+        const attachment = await uploadCommunityPhoto(solution || attachOnly ? questionId : id, solution ? id : attachOnly && solutionId !== 'question' ? id : null, selectedPhoto)
+        visibility = attachment.status || visibility
+      }
+      return { id, status: visibility }
     }, onDone)
   }
   if (solution) return <SolutionEditor field={field} text={body} setText={setBody} anonymous={anonymous} setAnonymous={setAnonymous}
@@ -356,13 +361,13 @@ function Composer({ catalog, status, questionId, solutionId, pointBalance, field
       <strong>{pointBalance>=rewardPoints ? 'Kalan ' + num(pointBalance-rewardPoints) + ' soru puanı' : 'En az 5 soru puanı gerekir.'}</strong>
     </div>}
     {question&&<label className="cd-toggle-row"><span><strong>Anonim paylaş</strong></span><input type="checkbox" checked={anonymous} disabled={!!createdId} onChange={e=>setAnonymous(e.target.checked)}/><span className="cd-switch" aria-hidden="true"/></label>}
-    {createdId && !attachOnly && <p className="community-live-note">Metin kaydedildi. Görsel yüklemesi tamamlanınca incelemeye hazır olacak.</p>}
+    {createdId && !attachOnly && <p className="community-live-note">Metin kaydedildi. Fotoğraf yüklenince sorun paylaşılacak.</p>}
     <ErrorMessage message={action.error} />
     <footer className="cd-composer-footer">
       {question
         ? <button type="button" className="cd-secondary" onClick={onClose} disabled={action.busy}>Vazgeç</button>
         : <p className="cd-form-hint"><ShieldCheck size={17}/>Görsel ve metinde kişisel bilgi bulunmasın.</p>}
-      <button className="cd-primary cd-submit" type="submit" disabled={!readyToSubmit||action.busy}>{action.busy?'Gönderiliyor…':attachOnly?'Görseli yükle':createdId?'Yüklemeyi yeniden dene':'İncelemeye gönder'}<ArrowRight size={18}/></button>
+      <button className="cd-primary cd-submit" type="submit" disabled={!readyToSubmit||action.busy}>{action.busy?'Gönderiliyor…':attachOnly?'Görseli yükle':createdId?'Yüklemeyi yeniden dene':'Paylaş'}<ArrowRight size={18}/></button>
     </footer>
     {!question&&<Button variant="secondary" onClick={onClose} disabled={action.busy}>Vazgeç</Button>}
   </form>
@@ -401,7 +406,7 @@ function PostCard({ post, onOpen, onChange, onProfile, readOnly = false, detail 
     <div className="cd-topic-row">
       {detail ? <span className="cd-topic-link">{post.subject} · {post.topic}</span>
         : <button type="button" className="cd-topic-link" onClick={open}>{post.subject}<span> · </span>{post.topic}</button>}
-      {!published && <span className="cd-state" data-tone={post.solved?'solved':post.solutionCount?'proposed':'waiting'}><StatusIcon size={13}/>{STATES[post.status]}</span>}
+      {!published && <span className="cd-state" data-tone={post.solved?'solved':post.solutionCount?'proposed':'waiting'}><StatusIcon size={13}/>{post.status==='pending'&&post.expectsMedia&&!post.hasMedia?'Fotoğraf bekleniyor':STATES[post.status]}</span>}
     </div>
     <div className="cd-hybrid-content" data-compact-attachment={compact||undefined} data-detail={detail||undefined}>
       {(hasText || (!detail && post.caption)) && <div className="cd-hybrid-copy">
@@ -520,12 +525,12 @@ function Feed({ kind, status, catalog, version, onOpen, onChange, onProfile, onC
   </>
 }
 
-function ReportForm({ onReport, onClose, message = false }) {
+function ReportForm({ onReport, onClose, onReported = onClose, message = false }) {
   const [reason, setReason] = useState('safety')
   const action = useAction()
-  return <form className="cd-form community-inline-form" onSubmit={e=>{e.preventDefault();action.run(()=>onReport(reason),onClose)}}>
+  return <form className="cd-form community-inline-form" onSubmit={e=>{e.preventDefault();action.run(()=>onReport(reason),onReported)}}>
     <label>Bildirme nedeni<select value={reason} onChange={e=>setReason(e.target.value)}>{Object.entries(REASONS).filter(([id])=>!message||['privacy','abuse','spam','safety'].includes(id)).map(([id,text])=><option key={id} value={id}>{text}</option>)}</select></label>
-    <p className="community-live-note">Bildirim yalnız yetkili moderatörün inceleme alanına gönderilir.</p>
+    <p className="community-live-note">{message ? 'Bildirim yalnız yetkili moderatörün inceleme alanına gönderilir.' : 'Bildirilen içerik geçici olarak gizlenir ve yetkili tarafından incelenir.'}</p>
     <ErrorMessage message={action.error}/>
     <Button loading={action.busy} type="submit">Bildir</Button><Button variant="secondary" onClick={onClose}>Vazgeç</Button>
   </form>
@@ -551,9 +556,10 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
   function perform(name, payload, after=changed) {
     action.run(()=>communityWrite(name,{questionId:id,...payload}),after)
   }
-  function solutionSaved(solutionId) {
+  function solutionSaved(result) {
     setSubmitted(true)
-    if (solutionId) toast.success('Çözümün incelemeye gönderildi.')
+    if (result?.status === 'published') toast.success('Çözümün paylaşıldı.')
+    else if (result?.id) toast.success('Çözümün kaydedildi.')
     backButton.current?.focus({ preventScroll: true })
     changed()
   }
@@ -574,7 +580,7 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
         return <SolutionReply key={s.id} solution={s} busy={action.busy} reward={s.rewardEarned}
           author={<Author post={s} onProfile={onProfile} />}
           media={s.hasMedia && <CommunityPhoto questionId={id} solutionId={s.id} label="Çözüm görseli" />}
-          stateLabel={s.status !== 'published' && STATES[s.status]}
+          stateLabel={s.status !== 'published' && (s.status==='pending'&&s.expectsMedia&&!s.hasMedia?'Fotoğraf bekleniyor':STATES[s.status])}
           onVote={interactive && (() => perform('vote', { solutionId: s.id, enabled: !s.voted }))}
           onBest={interactive && post.own && !s.own && (() => perform(s.best ? 'unaccept' : 'accept', s.best ? {} : { solutionId: s.id }))}>
           {interactive && !s.own && <button type="button" className="cd-reply-report" aria-label="Çözümü bildir"
@@ -594,7 +600,14 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
       </div>}
       <ErrorMessage message={action.error}/>
       <Modal community open={Boolean(modal)} onClose={close} title={modal?.type==='report'?'İçeriği bildir':modal?.type==='attach'?'Fotoğraf yükle':'İçeriği geri çek'}>
-        {modal?.type==='report'&&<ReportForm onReport={reason=>communityWrite('report',{questionId:id,solutionId:modal.solutionId,reason})} onClose={()=>{close();changed()}}/>}
+        {modal?.type==='report'&&<ReportForm onReport={reason=>communityWrite('report',{questionId:id,solutionId:modal.solutionId,reason})} onClose={close} onReported={result=>{
+          close();changed()
+          if(result?.status==='hidden'){
+            toast.success('İçerik inceleme için gizlendi.')
+            if(!modal.solutionId)onBack()
+          }else if(result?.status==='already_reported')toast.success('Bu içeriği daha önce bildirdin.')
+          else toast.success('Bildirimin alındı.')
+        }}/>}
         {modal?.type==='attach'&&<Composer catalog={catalog} status={status} questionId={id} solutionId={modal.solutionId} onDone={()=>{close();changed()}} onClose={close}/>}
         {['withdraw','withdrawSolution'].includes(modal?.type)&&<div className="community-confirm">
           <p>İçerik topluluk görünümünden kaldırılır ve kendi kayıt geçmişinde saklanır.</p>
@@ -664,7 +677,7 @@ function SharedQuestion({ post, onOpen }) {
 
 function SharedQuestions({ onOpen, version }) {
   const { rows, cursor, more, loading, error, load } = useQuestionPages('mine', version)
-  const posts = rows.filter(post => post.own && ['published', 'pending'].includes(post.status))
+  const posts = rows.filter(post => post.own && ['published', 'pending', 'hidden', 'rejected'].includes(post.status))
   return <div className="cd-my-questions">
     {posts.map(post => <SharedQuestion key={post.id} post={post} onOpen={onOpen} />)}
     {loading && <p role="status" className="community-live-note">Sorular yükleniyor…</p>}
@@ -954,7 +967,7 @@ function ActiveCommunity({ status,refreshStatus,summary,refreshPoints,onRank }) 
   const showComposer = params.get('bolum')==='paylas' && status.writeEnabled
   const openCompose = ()=>{setParams({paylas:'1'})}
   if(showComposer)return <section className="cd-composer-page cd-share-page"><QuestionHeader onClose={closeCompose} mediaEnabled={status.mediaEnabled}/>
-    <State resource={catalog} empty="Konu kataloğu bulunamadı.">{topics=><State resource={summary} empty="Soru puanı bakiyesi bulunamadı.">{points=><Composer catalog={topics} status={status} pointBalance={points.pointBalance} onClose={closeCompose} onDone={()=>{closeCompose();changeView('mine');changed();setNotice('Sorun inceleme kuyruğuna gönderildi.')}}/>}</State>}</State></section>
+    <State resource={catalog} empty="Konu kataloğu bulunamadı.">{topics=><State resource={summary} empty="Soru puanı bakiyesi bulunamadı.">{points=><Composer catalog={topics} status={status} pointBalance={points.pointBalance} onClose={closeCompose} onDone={result=>{closeCompose();changeView('mine');changed();setNotice(result?.status==='published'?'Sorun paylaşıldı.':'Sorun kaydedildi.')}}/>}</State>}</State></section>
   return <>
     {view!=='feed'&&view!=='profile'&&!detail&&!peer&&!thread&&<nav className="community-live-tabs" aria-label="Topluluk gezinme">{tabs.map(([id,label])=><button type="button" key={id} aria-current={view===id?'page':undefined} onClick={()=>changeView(id)}>{label}</button>)}</nav>}
     {notice&&view==='mine'&&<div className="community-status" role="status"><Check size={18}/>{notice}<button aria-label="Bildirimi kapat" onClick={()=>setNotice('')}>×</button></div>}

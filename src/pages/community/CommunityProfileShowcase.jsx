@@ -77,12 +77,13 @@ export function ProfileSolutionHistory({ entries, onOpen, own = false, onWithdra
 export function ProfileQuestion({ post, onOpen, solutions = [], Photo, children }) {
   const replies = solutions.filter(s => s.status === 'published' && !s.own)
     .sort((a, b) => Number(Boolean(b.best)) - Number(Boolean(a.best)))
-  const pending = post.status === 'pending'
+  const published = post.status === 'published'
+  const stateMessage = { pending: post.expectsMedia && !post.hasMedia ? 'Fotoğraf yüklemesi bekleniyor.' : 'Sorun incelemede.', hidden: 'Sorun inceleme için gizlendi.', rejected: 'Sorun reddedildi.' }[post.status]
   const date = post.publishedAt || post.createdAt
   const when = date ? new Date(date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : post.time
   return <article className="cd-my-question">
     <button type="button" className="cd-profile-solution-row" onClick={event => onOpen(post.id, event.currentTarget)}>
-      <span className="cd-profile-solution-icon" data-published={!pending || undefined}><MessageCircleQuestion size={23} aria-hidden="true" /></span>
+      <span className="cd-profile-solution-icon" data-published={published || undefined}><MessageCircleQuestion size={23} aria-hidden="true" /></span>
       <span className="cd-profile-solution-copy">
         <small>{post.subject} · {post.topic}{when && <time> {when}</time>}</small>
         <strong>{post.question || 'Fotoğraflı soru'}</strong>
@@ -92,7 +93,7 @@ export function ProfileQuestion({ post, onOpen, solutions = [], Photo, children 
     </button>
     {post.hasMedia && Photo && <Photo questionId={post.id} />}
     {post.image && <img src={post.image} alt="Soru görseli" loading="lazy" />}
-    {pending ? <p className="cd-my-question-note">Sorun incelemede.</p> : children || (
+    {stateMessage ? <p className="cd-my-question-note">{stateMessage}</p> : children || (
       replies.length ? <section className="cd-my-replies" aria-label="Gelen çözümler">
         <h3><SolutionDiscussion size={24} />{number(replies.length)} çözüm</h3>
         {replies.map(reply => <div key={reply.id} className="cd-my-reply">
