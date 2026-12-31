@@ -1,7 +1,7 @@
 import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, Info, LockKeyhole, Maximize2, MessageCircle, Pencil, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, ThumbsUp, UsersRound, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bookmark, Camera, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, GraduationCap, Heart, ImagePlus, Info, LockKeyhole, Maximize2, MessageCircle, Pencil, Plus, RefreshCw, Search, ShieldCheck, SlidersHorizontal, UsersRound, X } from 'lucide-react'
 import { QuestionPoint } from '../../components/ui/ArtIcon.js'
 import CommunityPoints, { PointsDialog } from './CommunityPoints'
 import CommunitySubjectRail from './CommunitySubjectRail'
@@ -18,7 +18,7 @@ import { QUESTION_REWARDS } from '../../lib/communityPoints'
 import { CommunityProfileHero, CommunityBadgeShelf, ProfileQuestion, ProfileSolutionHistory } from './CommunityProfileShowcase'
 import '../../styles/community-live.css'
 import '../../styles/community-discover.css'
-import { SolutionEditor, SolutionHeader, SolutionPhotoActions, SolutionSection, SolutionStatus } from './CommunitySolution'
+import { SolutionEditor, SolutionHeader, SolutionPhotoActions, SolutionReply, SolutionSection, SolutionStatus } from './CommunitySolution'
 
 const PAGE_SIZE = 15
 const RULES = 'community-rules@1'
@@ -196,7 +196,10 @@ function CommunityPhoto({ questionId, solutionId, label = 'Soru görseli', compa
   return <div ref={ref} className={'community-photo'+(compact?' community-photo-compact':' cd-hybrid-photo')}>
     {url && !error ? <button className={compact?"cd-hybrid-attachment":"cd-media"} type="button" onClick={async () => {
       try { setUrl(await communityPhotoUrl(questionId, solutionId)); setZoom(true) } catch (e) { setError(e.message) }
-    }} aria-label={label + ' büyüt'}><img src={url} alt={label} loading="lazy" onError={() => setError('Görsel yüklenemedi.')} />{compact&&<span className="cd-attachment-zoom"><Search size={15}/></span>}</button>
+    }} aria-label={label + ' büyüt'}><img src={url} alt={label} loading="lazy" onError={() => setError('Görsel yüklenemedi.')} />
+      {compact && <span className="cd-attachment-zoom"><Search size={15}/></span>}
+      {!compact && solutionId && <span className="cd-media-expand"><Maximize2 size={16} /></span>}
+    </button>
       : error ? <div className="community-live-note"><ErrorMessage message={error} /><button className="cd-secondary" onClick={() => { setError(''); setRetry(v => v+1) }}>Tekrar dene</button></div>
         : <div className="community-photo-placeholder" role="status">Görsel hazırlanıyor…</div>}
     {zoom && url && <ImageLightbox items={[{src:url,label}]} index={0} onClose={() => setZoom(false)} />}
@@ -566,22 +569,24 @@ function QuestionDetail({ id, status, catalog, onBack, onProfile, onChanged }) {
           ? 'Bu soru geri çekildiği için yeni çözüm eklenemez'
           : post.status === 'published' && !status.writeEnabled ? 'Şu anda yeni çözüm paylaşılamıyor.' : 'Henüz yayınlanmış çözüm yok.'}
       </p>}
-      {post.solutions?.map(s=><article className="cd-solution community-live-solution" key={s.id}>
-        <div className="community-detail-heading"><Author post={s} onProfile={onProfile}/><span className="cd-state" data-tone={s.best?'solved':'waiting'}>{s.best?'En iyi çözüm':s.status==='published'?'Topluluk çözümü':STATES[s.status]}</span></div>
-        {s.rewardEarned>0&&<p className="cd-solution-reward"><QuestionPoint size={16}/>+{s.rewardEarned} soru puanı kazanıldı</p>}
-        {s.verified && <p className="community-verified"><ShieldCheck size={16}/> Akademik olarak doğrulandı</p>}
-        {s.hasMedia&&<CommunityPhoto questionId={id} solutionId={s.id} label="Çözüm görseli"/>}
-        {s.text && <p className="community-solution-text">{s.text}</p>}
-        <div className="community-feed-chip-row">
-          {s.status==='published'&&status.writeEnabled&&<>
-            <Button variant="secondary" icon={ThumbsUp} disabled={s.own||action.busy} aria-pressed={s.voted} onClick={()=>perform('vote',{solutionId:s.id,enabled:!s.voted})}>Faydalı · {num(s.votes)}</Button>
-            {post.own&&!s.own&&<Button variant="secondary" disabled={action.busy} onClick={()=>perform(s.best?'unaccept':'accept',s.best?{}:{solutionId:s.id})}>{s.best?'Seçimi kaldır':'En iyi çözüm seç'}</Button>}
-            {!s.own&&<Button variant="ghost" icon={Flag} onClick={()=>setModal({type:'report',solutionId:s.id})}>Bildir</Button>}
-          </>}
-          {s.own&&status.writeEnabled&&s.status!=='withdrawn'&&<Button variant="secondary" onClick={()=>setModal({type:'withdrawSolution',solutionId:s.id})}>Çözümü geri çek</Button>}
-          {s.own&&s.status==='pending'&&s.expectsMedia&&!s.hasMedia&&status.mediaEnabled&&<Button icon={ImagePlus} variant="secondary" onClick={()=>setModal({type:'attach',solutionId:s.id})}>Eksik fotoğrafı yükle</Button>}
-        </div>
-      </article>)}
+      {post.solutions?.map(s => {
+        const interactive = status.writeEnabled && s.status === 'published'
+        return <SolutionReply key={s.id} solution={s} busy={action.busy} reward={s.rewardEarned}
+          author={<Author post={s} onProfile={onProfile} />}
+          media={s.hasMedia && <CommunityPhoto questionId={id} solutionId={s.id} label="Çözüm görseli" />}
+          stateLabel={s.status !== 'published' && STATES[s.status]}
+          onVote={interactive && (() => perform('vote', { solutionId: s.id, enabled: !s.voted }))}
+          onBest={interactive && post.own && !s.own && (() => perform(s.best ? 'unaccept' : 'accept', s.best ? {} : { solutionId: s.id }))}>
+          {interactive && !s.own && <button type="button" className="cd-reply-report" aria-label="Çözümü bildir"
+            onClick={() => setModal({type:'report', solutionId:s.id})}><Flag size={17} /><span>Bildir</span></button>}
+          {s.own && s.status === 'pending' && s.expectsMedia && !s.hasMedia && status.mediaEnabled &&
+            <button type="button" className="cd-reply-attach" onClick={() => setModal({type:'attach', solutionId:s.id})}>
+              <ImagePlus size={18} />Eksik fotoğrafı yükle
+            </button>}
+          {s.own && status.writeEnabled && s.status !== 'withdrawn' && <button type="button" className="cd-reply-withdraw"
+            onClick={() => setModal({type:'withdrawSolution', solutionId:s.id})}>Çözümü geri çek</button>}
+        </SolutionReply>
+      })}
       {status.writeEnabled && post.own && post.status !== 'withdrawn' && <div className="community-feed-chip-row">
         <Button variant="ghost" onClick={()=>setModal({type:'withdraw'})}>Paylaşımı geri çek</Button>
         {post.status==='pending' && post.expectsMedia && !post.hasMedia && status.mediaEnabled &&

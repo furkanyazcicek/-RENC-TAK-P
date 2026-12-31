@@ -2,7 +2,7 @@ import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Bell, Bookmark, Camera, ChartNoAxesCombined, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, Heart, Home, ImagePlus, Layers3, MessageCircle, Moon, NotebookPen, Plus, Search, ShieldCheck, UsersRound, SlidersHorizontal, Sun, UserRound, X } from 'lucide-react'
-import { QuestionPoint, Trophy } from '../../components/ui/ArtIcon.js'
+import { QuestionPoint } from '../../components/ui/ArtIcon.js'
 import CommunityPoints, { PointsDialog } from './CommunityPoints'
 import useSheetDismiss from '../../components/ui/useSheetDismiss'
 import CommunitySubjectRail from './CommunitySubjectRail'
@@ -10,7 +10,7 @@ import Logo from '../../components/ui/Logo'
 import '../../styles/community-design.css'
 import '../../styles/community-discover.css'
 import '../../styles/community-reader.css'
-import { SolutionEditor, SolutionHeader, SolutionPhotoActions, SolutionSection, SolutionStatus } from './CommunitySolution'
+import { SolutionEditor, SolutionHeader, SolutionPhotoActions, SolutionReply, SolutionSection, SolutionStatus } from './CommunitySolution'
 import MobileGlassDock from '../../components/ui/MobileGlassDock'
 import { useColorMode } from '../../hooks/useColorMode'
 import useStudyStopwatch from '../../hooks/useStudyStopwatch'
@@ -396,18 +396,17 @@ function Composer({ onPublish, onClose, solution = false, pointBalance = 0, fiel
 }
 
 function SolutionCard({ solution, post, onVote, onBest, onNotebook, onMenu, username, onProfile, authorLevels }) {
-  return <article className="cd-solution">
-    <div className="cd-solution-head"><AuthorIdentity actor={solution} subject={post.subject} subtitle={solution.status === 'pending' ? 'İncelemede' : 'Topluluk çözümü'} username={username} onProfile={onProfile} level={authorLevels[solution.authorKey]} />{solution.best && <span className="cd-award"><Trophy size={15} />En iyi çözüm</span>}{!solution.own && <IconButton icon={Ellipsis} label="Çözüm seçenekleri" onClick={onMenu} />}</div>
-    {solution.verified && <span className="cd-verification"><ShieldCheck size={15} /> Akademik olarak incelendi</span>}
-    {post.rewardedSolutionId === solution.id && <span className="cd-solution-reward"><QuestionPoint size={16} /> +{post.reward} soru puanı kazanıldı</span>}
-    {solution.text && <p>{solution.text}</p>}
-    {solution.image && <img className="cd-solution-img" src={solution.image} alt="Çözüm görseli" />}
-    {solution.status === 'published' && <div className="cd-solution-actions">
-      <button className={`cd-secondary ${solution.voted ? 'is-selected' : ''}`} disabled={solution.own} aria-pressed={Boolean(solution.voted)} onClick={onVote}><Heart size={18} fill={solution.voted ? 'currentColor' : 'none'} />{solution.votes} Faydalı</button>
-      <button className="cd-secondary" onClick={onNotebook}><Bookmark size={18} />Defterime kaydet</button>
-    </div>}
-    {post.own && !solution.own && <button className="cd-secondary cd-best-action" onClick={onBest}><CheckCircle2 size={18} />{solution.best ? 'En iyi seçimini geri al' : 'En iyi çözüm seç'}</button>}
-  </article>
+  const published = solution.status === 'published'
+  return <SolutionReply solution={solution}
+    author={<AuthorIdentity actor={solution} subject={post.subject} subtitle={solution.own ? 'Sen' : 'Topluluk çözümü'}
+      username={username} onProfile={onProfile} level={authorLevels[solution.authorKey]} />}
+    media={solution.image && <img className="cd-solution-img" src={solution.image} alt="Çözüm görseli" />}
+    stateLabel={solution.status === 'pending' && 'İncelemede'}
+    reward={post.rewardedSolutionId === solution.id ? post.reward : 0}
+    onVote={published && onVote} onBest={post.own && !solution.own && onBest}>
+    {published && <button type="button" onClick={onNotebook}><Bookmark size={17} />Defterime kaydet</button>}
+    {!solution.own && <IconButton icon={Ellipsis} label="Çözüm seçenekleri" onClick={onMenu} />}
+  </SolutionReply>
 }
 
 function Empty({ title, onAction, action }) {

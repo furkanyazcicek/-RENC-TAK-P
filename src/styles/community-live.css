@@ -62,8 +62,7 @@
 @media (hover:hover) {
   .community-question-open:hover { color:var(--cd-accent); }
 }
-.community-solution-text,.community-review-text,.community-own-solution p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:15px; line-height:1.65; }
-.community-verified { display:flex; align-items:center; gap:7px; color:var(--cd-accent); font-size:12px; font-weight:700; }
+.community-review-text,.community-own-solution p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:15px; line-height:1.65; }
 .community-confirm { display:flex; flex-direction:column; gap:12px; line-height:1.5; }
 .community-join { display:grid; gap:15px; }
 .community-join-icon { width:64px; height:64px; display:grid; place-items:center; border-radius:22px; color:var(--cd-accent); background:var(--cd-accent-soft); box-shadow:none; }

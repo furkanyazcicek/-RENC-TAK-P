@@ -246,9 +246,10 @@
 .cd-my-question-note { margin-left: 45px; }
 .cd-my-questions img { max-width: 100%; max-height: 340px; object-fit: contain; }
 .cd-my-replies { position: relative; margin: 4px 0 0 17px; padding-left: 27px; border-left: 2px solid var(--cd-accent-soft); }
-.cd-my-replies h3 { font-size: 12px; font-weight: 700; color: var(--cd-muted); }
+.cd-my-replies h3 { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--cd-ink); }
 .cd-my-reply { position: relative; margin-top: 10px; }
 .cd-my-reply::before { content: ''; position: absolute; top: 6px; left: -31px; width: 6px; height: 6px; border-radius: 50%; background: var(--cd-accent); }
 .cd-my-reply-header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
 .cd-my-reply-header span { display: inline-flex; align-items: center; gap: 4px; color: var(--cd-point-ink); font-size: 11px; font-weight: 650; }
+.cd-my-reply-header .cd-my-verified { color: var(--cd-paid); }
 .cd-my-reply p { margin-top: 4px; font-size: 14px; white-space: pre-wrap; line-height: 1.55; }

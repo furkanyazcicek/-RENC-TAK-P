@@ -1,5 +1,8 @@
 // ImageGen görselleri, ArtIcon içinde 72 birimlik hücrelerle gösterilir.
 const sheets = [
+  { file: 'cozumler.webp', columns: 2, rows: 2, names: [
+    'solution-discussion', 'solution-best', 'solution-helpful', 'solution-verified',
+  ] },
   { file: 'cozum.webp', columns: 2, rows: 2, names: [
     'solution-write', 'solution-camera', 'solution-gallery', 'solution-privacy',
   ] },

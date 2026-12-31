@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, Info, MessageCircle, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, Info, MessageCircle, X } from 'lucide-react'
 import { Modal } from '../../components/ui'
-import { SolutionCamera, SolutionGallery, SolutionPrivacy, SolutionWrite } from '../../components/ui/ArtIcon.js'
+import {
+  QuestionPoint, SolutionBest, SolutionCamera, SolutionDiscussion, SolutionGallery,
+  SolutionHelpful, SolutionPrivacy, SolutionVerified, SolutionWrite,
+} from '../../components/ui/ArtIcon.js'
 import '../../styles/community-share.css'
 
 export function SolutionStatus({ solved, count }) {
@@ -49,12 +52,41 @@ export function SolutionSection({ hasSolutions, canSolve, renderEditor }) {
   return <div className="cd-solution-section">
     {canSolve && editing && renderEditor({ field, onClose: () => changeMode(false) })}
     {(hasSolutions || !editing) && <div className="cd-solutions-heading">
-      <h2>Çözümler</h2>
+      <h2><SolutionDiscussion size={34} />Çözümler</h2>
       {canSolve && !editing && <button type="button" className="cd-add-solution" ref={trigger} onClick={() => changeMode(true)}>
         <SolutionWrite size={30} />Çözüm ekle
       </button>}
     </div>}
   </div>
+}
+
+export function SolutionReply({ solution, author, media, reward, stateLabel, busy, onVote, onBest, children }) {
+  const { best, verified, votes, voted, own, text } = solution
+  const showText = text && !(media && text === 'Fotoğraflı çözüm')
+  return <article className="cd-solution">
+    <header className="cd-reply-heading">
+      {author}
+      {best && <span className="cd-reply-best"><SolutionBest size={24} />En iyi çözüm</span>}
+      {stateLabel && <span className="cd-state" data-tone="waiting">{stateLabel}</span>}
+    </header>
+    {showText && <p className="cd-reply-text">{text}</p>}
+    {media}
+    {(verified || reward > 0) && <div className="cd-reply-details">
+      {verified && <span className="cd-reply-verified"><SolutionVerified size={21} />Akademik olarak doğrulandı</span>}
+      {reward > 0 && <span className="cd-solution-reward"><QuestionPoint size={18} />+{reward} soru puanı<span className="sr-only"> kazanıldı</span></span>}
+    </div>}
+    <footer className="cd-reply-actions">
+      {onVote && <button type="button" className="cd-reply-vote" disabled={own || busy}
+        aria-pressed={Boolean(voted)} onClick={onVote}>
+        <SolutionHelpful size={25} />Faydalı <span>{Number(votes ?? 0).toLocaleString('tr-TR')}</span>
+        {voted && <Check size={16} aria-hidden="true" />}
+      </button>}
+      {onBest && <button type="button" className="cd-reply-choose" disabled={busy} onClick={onBest}>
+        <SolutionBest size={22} />{best ? 'Seçimi kaldır' : 'En iyi çözüm seç'}
+      </button>}
+      {children}
+    </footer>
+  </article>
 }
 
 // Fotoğraf ya da hata metni alanı büyüttüğünde gönderme düğmesini alt menünün üstünde tut.

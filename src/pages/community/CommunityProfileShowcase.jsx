@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Clock3, Experience, Heart, MessageCircleQuestion, QuestionPoint, Trophy } from '../../components/ui/ArtIcon.js'
+import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp, Clock3, Experience, Heart, MessageCircleQuestion, QuestionPoint, SolutionBest, SolutionDiscussion, SolutionVerified, Trophy } from '../../components/ui/ArtIcon.js'
 import { communityBadges } from '../../lib/communityBadges'
 import AchievementMark from '../../components/ui/AchievementMark'
 import { pointLevel } from '../../lib/communityPoints'
@@ -94,12 +94,12 @@ export function ProfileQuestion({ post, onOpen, solutions = [], Photo, children 
     {post.image && <img src={post.image} alt="Soru görseli" loading="lazy" />}
     {pending ? <p className="cd-my-question-note">Sorun incelemede.</p> : children || (
       replies.length ? <section className="cd-my-replies" aria-label="Gelen çözümler">
-        <h3>{number(replies.length)} çözüm</h3>
+        <h3><SolutionDiscussion size={24} />{number(replies.length)} çözüm</h3>
         {replies.map(reply => <div key={reply.id} className="cd-my-reply">
           <div className="cd-my-reply-header">
             <strong>{reply.anonymous ? 'Anonim öğrenci' : reply.author}</strong>
-            {reply.best && <span><Trophy size={14} aria-hidden="true" />En iyi çözüm</span>}
-            {reply.verified && <span><CheckCircle2 size={14} aria-hidden="true" />Doğrulandı</span>}
+            {reply.best && <span><SolutionBest size={20} />En iyi çözüm</span>}
+            {reply.verified && <span className="cd-my-verified"><SolutionVerified size={19} />Doğrulandı</span>}
           </div>
           {reply.text && <p>{reply.text}</p>}
           {reply.hasMedia && Photo && <Photo questionId={post.id} solutionId={reply.id} label="Çözüm görseli" />}
