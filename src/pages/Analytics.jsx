@@ -35,8 +35,6 @@ import {
   buildSubjectDistribution,
   buildSubjectTopicHierarchy,
   buildTopicStats,
-  buildCurriculumTopicOptions,
-  resolveCurriculumExamTypes,
 } from '../lib/topicHelpers'
 import { buildSubjectPerformance } from '../lib/examHelpers'
 import {
@@ -137,12 +135,10 @@ function isWithinRange(value, days) {
  * Burada kalan tek şey okumaktır: ne oldu, nasıl gidiyor, nerede zayıfım.
  */
 export default function Analytics({ initialTab = 'study' }) {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const captureMode = isProductCapture()
   const [searchParams] = useSearchParams()
   const [loadError, setLoadError] = useState(false)
-  const [librarySubjects, setLibrarySubjects] = useState([])
-  const [libraryTopics, setLibraryTopics] = useState([])
   const [dailyLogs, setDailyLogs] = useState([])
   const [mockExams, setMockExams] = useState([]) // genel denemeler (LGS/TYT/AYT/KPSS)
   const [branchExams, setBranchExams] = useState([]) // branş denemeleri (`exams` tablosu)
@@ -173,7 +169,7 @@ export default function Analytics({ initialTab = 'study' }) {
     }
     if (!user) return
     setLoadError(false)
-    const [logsRes, mockRes, branchRes, subjectsRes, topicsRes] = await Promise.all([
+    const [logsRes, mockRes, branchRes] = await Promise.all([
       readAllRows(() => supabase
         .from('daily_logs')
         .select('*')
@@ -189,12 +185,8 @@ export default function Analytics({ initialTab = 'study' }) {
         .select('*')
         .eq('student_id', user.id)
         .order('created_at', { ascending: false }).order('id')),
-      readAllRows(() => supabase.from('library_subjects').select('id, name, exam_type').order('id')),
-      readAllRows(() => supabase.from('library_topics').select('id, name, subject_id').order('id')),
     ])
     setLoadError(Boolean(logsRes.error || mockRes.error || branchRes.error))
-    setLibrarySubjects(subjectsRes.data ?? [])
-    setLibraryTopics(topicsRes.data ?? [])
     setDailyLogs(logsRes.data ?? [])
     setMockExams(mockRes.data ?? [])
     setBranchExams(branchRes.data ?? [])
@@ -373,7 +365,7 @@ export default function Analytics({ initialTab = 'study' }) {
             </Link>
           </div>
         }
-        topicOptions={buildCurriculumTopicOptions(librarySubjects, libraryTopics, resolveCurriculumExamTypes(mockExams))}
+        profile={profile}
       />
     </AppShell>
   )

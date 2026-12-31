@@ -11,7 +11,7 @@ export default function BranchExamNetChart({ exams }) {
 
   const subjects = useMemo(() => {
     const set = new Set()
-    netCapable.forEach((e) => set.add(e.topic))
+    netCapable.forEach((e) => set.add(e.subject || e.topic))
     return Array.from(set).sort()
   }, [netCapable])
 
@@ -21,7 +21,7 @@ export default function BranchExamNetChart({ exams }) {
   const data = useMemo(() => {
     if (!activeSubject) return []
     return netCapable
-      .filter((e) => e.topic === activeSubject)
+      .filter((e) => (e.subject || e.topic) === activeSubject)
       .sort((a, b) => new Date(a.exam_date) - new Date(b.exam_date))
       .map((e) => ({
         label: new Date(e.exam_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }),

@@ -63,7 +63,7 @@ export default function StudentDashboard() {
 
   // 2) Ders -> Konu hiyerarşisi, net bazlı (boşlar formülden çıkarılmaz)
   const hierarchy = useMemo(() => buildSubjectTopicHierarchy(dailyLogs), [dailyLogs])
-  const curriculumExamTypes = useMemo(() => resolveCurriculumExamTypes(mockExams), [mockExams])
+  const curriculumExamTypes = useMemo(() => resolveCurriculumExamTypes(mockExams, profile, exams), [mockExams, profile, exams])
   const topicOptions = useMemo(
     () => buildTopicOptions(dailyLogs, librarySubjects, libraryTopics, curriculumExamTypes),
     [dailyLogs, librarySubjects, libraryTopics, curriculumExamTypes]

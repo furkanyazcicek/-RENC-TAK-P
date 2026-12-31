@@ -6,6 +6,8 @@ import { calcNet, buildSubjectPerformance, COMMON_SUBJECTS, resolveBranchExamNet
 import { accuracy, combineStudyEntries, examTotalNet, splitBySource, totals, subjectBreakdown, toKey } from '../../lib/insights'
 import { offsetStudyDate, recentExamSeries, studyWindow } from '../../lib/studentHomeStats'
 import { buildTopicStats } from '../../lib/topicHelpers'
+import { studyCatalog, studyProgram } from '../../lib/curriculum/studyCatalog'
+import { normalizeIdentityLabel } from '../../lib/learning/curriculumIdentity'
 import { splitSubjectTopic, subjectOf } from '../../lib/subjectSplit'
 import { branchExamMinutes, mockExamMinutes } from '../../lib/examDuration'
 import { compareStudyPeriods, studyMetricDelta } from '../../lib/studyComparison'
@@ -618,7 +620,7 @@ function TopicNeedGraph({ rows, metric, selected, onSelect, showSubject }) {
     <div className="cd-topic-chart-axis" data-metric={metric} aria-hidden="true"><div>{netMode ? <><span>%0</span><span>%50</span><span>%75</span><span>%100</span></> : <><span>0</span><span>{number(scale)} soru</span></>}</div></div>
     <div className="cd-topic-graph" role="group" aria-label={netMode ? 'Konu net başarı grafiği' : 'Konu yanlış ve boş dağılımı'}>
       {rows.map(row => <button type="button" key={row.key} className="cd-topic-graph-row" aria-pressed={row.key === selected} onClick={() => { setOpened(row.key); onSelect(row.key) }}>
-        <span className="cd-topic-graph-name"><strong>{row.topic}</strong><small>{showSubject && `${row.subject} · `}{number(row.solved)} soru</small></span>
+        <span className="cd-topic-graph-name"><strong>{row.topic}</strong><small>{showSubject && `${row.subject} · `}{number(row.solved)} soru{row.custom && ' · Özel kayıt'}</small></span>
         <span className="cd-topic-graph-track" data-metric={metric} aria-hidden="true">
           {netMode ? row.netPct != null && <i style={{ width: `${row.netPct}%`, background: TOPIC_STATUS[row.status].color }} /> : <><i style={{ width: `${100 * row.incorrect / scale}%`, background: COLORS.incorrect }} /><i style={{ width: `${100 * row.empty / scale}%`, background: COLORS.empty }} /></>}
         </span>
@@ -669,14 +671,15 @@ function TopicNeedDetail({ row }) {
   </div>
 }
 
-function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, initialKey }) {
+function TopicNeedsView({ dailyLogs, branchExams, catalog, today, initialKey }) {
+  const [query, setQuery] = useState('')
   const [days, setDays] = useState(30)
   const [status, setStatus] = useState('all')
   const [metric, setMetric] = useState('net')
   const [selectedKey, setSelectedKey] = useState(initialKey)
-  const all = useMemo(() => buildTopicStudyNeeds({ dailyLogs, branchExams, topicOptions, today, days }), [dailyLogs, branchExams, topicOptions, today, days])
+  const all = useMemo(() => buildTopicStudyNeeds({ dailyLogs, branchExams, catalog, today, days }), [dailyLogs, branchExams, catalog, today, days])
   // Konu kısayolundan gelindiyse o dersi, aksi halde en öncelikli konunun dersini aç.
-  const [selectedSubject, setSubject] = useState(() => all.find(row => row.key === initialKey)?.subject ?? all[0]?.subject)
+  const [selectedSubject, setSubject] = useState(() => all.find(row => row.key === initialKey)?.subject ?? all.find(row => row.lastDate)?.subject ?? 'Matematik')
   const subject = selectedSubject ?? all[0]?.subject ?? ''
   const available = new Set(all.map(row => row.subject))
   if (subject) available.add(subject)
@@ -687,11 +690,16 @@ function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, initialKe
   const bySubject = subject ? all.filter(row => row.subject === subject) : all
   function changeSubject(name) {
     setSubject(name)
+    setQuery('')
     setStatus('all')
     setSelectedKey(null)
   }
-  const totalsByStatus = Object.keys(TOPIC_STATUS).map(key => [key, bySubject.filter(row => row.status === key).length])
-  const rows = bySubject.filter(row => status === 'all' || row.status === status)
+  const search = normalizeIdentityLabel(query)
+  const matches = search
+    ? bySubject.filter(row => (row.searchText || normalizeIdentityLabel(row.topic)).includes(search))
+    : bySubject
+  const totalsByStatus = Object.keys(TOPIC_STATUS).map(key => [key, matches.filter(row => row.status === key).length])
+  const rows = matches.filter(row => status === 'all' || row.status === status)
   if (metric === 'errors') rows.sort((a, b) => (b.incorrect + b.empty) - (a.incorrect + a.empty))
   const chosen = rows.find(row => row.key === selectedKey) || rows[0]
   return <section className="cd-section cd-topic-needs-card">
@@ -699,13 +707,14 @@ function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, initialKe
     {all.length > 0 ? <>
       <CommunitySubjectRail subjects={subjects} value={subject} onChange={changeSubject} />
       <div className="cd-topic-overview" role="group" aria-label="Konu çalışma önceliği filtreleri">{totalsByStatus.map(([key, count]) => <button type="button" key={key} data-status={key} aria-pressed={status === key} onClick={() => setStatus(status === key ? 'all' : key)}><strong>{count}</strong><small>{TOPIC_STATUS[key].short}</small></button>)}</div>
-      <div className="cd-topic-graph-heading"><div><h3>{metric === 'net' ? 'Konu başarı sıralaması' : 'Yanlış ve boş soru dağılımı'}</h3><p role="status">{subject || 'Tüm dersler'} · {rows.length} konu</p></div>{status !== 'all' && <button type="button" className="cd-text-button" onClick={() => setStatus('all')}>Tüm konular</button>}</div>
+      <div className="cd-topic-graph-heading"><div><h3>{metric === 'net' ? 'Konu başarı sıralaması' : 'Yanlış ve boş soru dağılımı'}</h3><p role="status">{catalog.program !== 'KPSS' && 'MEB · '}{catalog.title} · {subject || 'Tüm dersler'} · {rows.length} konu</p></div>{status !== 'all' && <button type="button" className="cd-text-button" onClick={() => setStatus('all')}>Tüm konular</button>}</div>
+      <input className="cd-topic-search" type="search" aria-label="Konu ara" placeholder="Konu ara" value={query} onChange={event => { setQuery(event.target.value); setStatus('all') }} />
       <Segmented label="Konu grafiği ölçüsü" choices={[["net", "Net başarısı"], ["errors", "Yanlış + boş"]]} value={metric} onChange={setMetric} />
       {chosen ? <>
-        <TopicNeedGraph key={subject} rows={rows} metric={metric} selected={chosen.key} onSelect={setSelectedKey} showSubject={!subject} />
+        <TopicNeedGraph key={[subject, status, search, metric].join('|')} rows={rows} metric={metric} selected={chosen.key} onSelect={setSelectedKey} showSubject={!subject} />
         <TopicNeedDetail key={chosen.key} row={chosen} />
-      </> : <p className="cd-chart-note">{bySubject.length ? 'Bu filtreye uygun konu bulunmuyor.' : `Son ${days} günde bu derse ait konu kaydı yok.`}</p>}
-      <details className="cd-topic-method"><summary>Öncelik nasıl hesaplanıyor?</summary><p>Net başarısı, netin toplam soru sayısına oranıdır (en düşük %0). En az {TOPIC_STUDY_MIN_QUESTIONS} soru ölçülen konularda %{TOPIC_STUDY_BANDS.priority} altı öncelikli, %{TOPIC_STUDY_BANDS.priority}–{TOPIC_STUDY_BANDS.review - 1} arası pekiştirme, %{TOPIC_STUDY_BANDS.review} ve üzeri güçlü olarak gösterilir. Daha az soru kaydı olan konular ölçüm bekler.</p><p>Konusu belirtilmiş günlük kayıtlar ve branş denemeleri kullanılır. ≈ işaretli süreler tahmindir.</p></details>
+      </> : <p className="cd-chart-note">{search && !matches.length ? 'Aramanla eşleşen konu bulunamadı.' : bySubject.length ? 'Bu filtreye uygun konu bulunmuyor.' : `Son ${days} günde bu derse ait konu kaydı yok.`}</p>}
+      <details className="cd-topic-method"><summary>Öncelik nasıl hesaplanıyor?</summary><p>Net başarısı, netin toplam soru sayısına oranıdır (en düşük %0). En az {TOPIC_STUDY_MIN_QUESTIONS} soru ölçülen konularda %{TOPIC_STUDY_BANDS.priority} altı öncelikli, %{TOPIC_STUDY_BANDS.priority}–{TOPIC_STUDY_BANDS.review - 1} arası pekiştirme, %{TOPIC_STUDY_BANDS.review} ve üzeri güçlü olarak gösterilir. Daha az soru kaydı olan konular ölçüm bekler.</p><p>Konusu belirtilmiş günlük kayıtlar ve branş denemeleri kullanılır. ≈ işaretli süreler tahmindir.</p><p>{catalog.program !== 'KPSS' && 'Konu listesi 2026–2027 MEB programlarına dayanır. '}Listede karşılığı bulunmayan başlıklar özel kayıt olarak ayrı değerlendirilir.</p></details>
     </> : (
       <AnalysisEmpty icon="topics">
         Son {days} günde konu kaydı yok.
@@ -714,8 +723,9 @@ function TopicNeedsView({ dailyLogs, branchExams, topicOptions, today, initialKe
   </section>
 }
 
-export function AnalysisView({ data, topicOptions = [], initialTab = 'study', actions }) {
+export function AnalysisView({ data, profile, initialTab = 'study', actions }) {
   const { dailyLogs, mockExams, branchExams } = data
+  const catalog = useMemo(() => studyCatalog(studyProgram(profile, mockExams, branchExams)), [profile, mockExams, branchExams])
   const today = toKey(new Date())
   const pageRef = useRef(null)
   const dayDetailRef = useRef(null)
@@ -762,7 +772,9 @@ export function AnalysisView({ data, topicOptions = [], initialTab = 'study', ac
   const accuracyRows = dailyRows.filter(row => row.accuracy != null)
   const subjectRows = subjectBreakdown(range).filter(row => row.solved > 0 || row.minutes > 0).map(row => ({ ...row, estimated: range.some(item => String(item.subject || subjectOf(item.topic) || 'Genel').trim() === row.subject && item.estimatedDuration && item.duration_minutes > 0) }))
   const lesson = subjectRows.find(row => row.subject === studySubject) || subjectRows[0]
-  const topics = buildTopicStats(logsInRange).filter(row => row.correct + row.incorrect + row.empty > 0)
+  const topics = buildTopicStats(logsInRange, catalog).filter(row =>
+    row.correct + row.incorrect + row.empty > 0 && topicIdentity(row.key, catalog)
+  )
   const accurate = accuracy(range)
   const dailySummary = totals(logsInRange)
   const estimated = dailyRows.some(row => row.estimated)
@@ -771,7 +783,7 @@ export function AnalysisView({ data, topicOptions = [], initialTab = 'study', ac
   const hasDailyData = tab === 'answers' ? summary.solved > 0 : range.length > 0
   const [topicKey, setTopicKey] = useState(null)
   const openTopics = label => {
-    setTopicKey(label ? topicIdentity(label)?.key : null)
+    setTopicKey(label ? topicIdentity(label, catalog)?.key : null)
     setTab('topics')
     pageRef.current?.scrollIntoView({ block: 'start' })
   }
@@ -786,7 +798,7 @@ export function AnalysisView({ data, topicOptions = [], initialTab = 'study', ac
     </header>
     <AnalysisTabs tab={tab} onChange={value => { setTopicKey(null); setTab(value) }} />
     {tab === 'comparison' && <ComparisonView entries={entries} mockExams={mockExams} today={today} />}
-    {tab === 'topics' && <TopicNeedsView dailyLogs={dailyLogs} branchExams={branchExams} topicOptions={topicOptions} today={today} initialKey={topicKey} />}
+    {tab === 'topics' && <TopicNeedsView dailyLogs={dailyLogs} branchExams={branchExams} catalog={catalog} today={today} initialKey={topicKey} />}
     {dailyTab && <section className="cd-section cd-analysis-card">
       <ChartHeader
         title={tab === 'study' ? 'Çalışma ritmi' : 'Soru dağılımı'}

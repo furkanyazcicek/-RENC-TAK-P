@@ -17,6 +17,7 @@ import useStudyStopwatch from '../../hooks/useStudyStopwatch'
 import { createClientActionId } from '../../hooks/useContentActivity'
 import StudyRecordForm from '../../components/study/StudyRecordForm'
 import { toKey } from '../../lib/insights'
+import { buildTopicOptions } from '../../lib/topicHelpers'
 import { AnalysisView, WorkView, createPreviewStudyData } from './CommunityStudyPanels'
 import { MemberAvatar, SocialDirectory, SocialInbox, SocialProfileSettings, SocialThread, StudyProfileAchievements, VisitMemberProfile } from './CommunitySocialPanels'
 import { CommunityBadgeShelf, CommunityProfileHero, ProfileQuestion, ProfileSolutionHistory } from './CommunityProfileShowcase'
@@ -483,7 +484,7 @@ export default function CommunityDesignPreview() {
   const stopwatch = useStudyStopwatch({ scope: 'community-preview', preview: true })
   const studyToday = toKey(new Date())
   const studyAchievements = useMemo(() => buildStudyAchievements(studyData, studyToday), [studyData, studyToday])
-  const topicOptions = [...new Set([...Object.entries(SUBJECTS).flatMap(([name, topics]) => topics.map(topic => `${name} - ${topic}`)), ...studyData.dailyLogs.map(log => log.topic)])]
+  const topicOptions = useMemo(() => buildTopicOptions(studyData.dailyLogs, [], [], ['TYT', 'AYT']), [studyData.dailyLogs])
   function saveStudy(payload, { actionId }) {
     const previous = studyData.dailyLogs.find(row => row.id === actionId)
     const row = { ...payload, id: actionId, previewRecord: true }
@@ -700,7 +701,7 @@ export default function CommunityDesignPreview() {
               {selected.own && selected.status !== 'hidden' && <button className="cd-secondary cd-withdraw-question" type="button" onClick={() => withdrawQuestion(selected)}><X size={17} />Paylaşımı geri çek</button>}
             </section>}
           {screen === 'cozumler' && (!selected || (!selected.own && (selected.status !== 'published' || blocked.includes(selected.authorKey)))) && <Empty title="Soru gösterilemiyor" action="Geri dön" onAction={backFromQuestion} />}
-          {screen === 'analiz' && <AnalysisView data={studyData} topicOptions={topicOptions} initialTab={{ kiyasla: 'comparison', konular: 'topics' }[params.get('analiz')] || 'study'} />}
+          {screen === 'analiz' && <AnalysisView data={studyData} initialTab={{ kiyasla: 'comparison', konular: 'topics' }[params.get('analiz')] || 'study'} />}
           {screen === 'calismalar' && <WorkView notebookItems={notebookItems} onOpen={open} logs={studyData.dailyLogs} timer={stopwatch} openManual={() => setSheet('study-manual')} openTimed={() => setSheet('study-timed')} onDiscard={() => setSheet('study-discard')} />}
           {screen === 'profil' && <ProfileView tab={profileTab} setTab={setProfileTab} posts={posts} saved={saved} blocked={blocked} reports={reports} notebookItems={notebookItems} pointBalance={pointBalance} earnedPoints={pointStats.me?.total || 0} onOpen={open} onApprove={approve} social={social} studyAchievements={studyAchievements} onSaveProfile={saveSocialProfile} onDirectory={openDirectory} onMessages={() => go('mesajlar')} />}
           {screen === 'arkadaslar' && <SocialDirectory key={params.get('bolum') || 'discover'} social={social} initialTab={params.get('bolum') || 'discover'} onProfile={openProfile} onAction={socialAction} onMessage={openMessage} onBack={() => go('profil')} />}

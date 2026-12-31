@@ -39,6 +39,7 @@
     "diagnose:solve": "node scripts/diagnose-solve.mjs",
     "test:lesson-content": "node scripts/test-lesson-content.mjs",
     "test:library-curriculum": "node scripts/test-library-curriculum.mjs",
+    "test:konu-analizi": "node scripts/test-topic-study-needs.mjs && node scripts/test-study-catalog.mjs",
     "test:question-progress": "node scripts/test-question-library-progress.mjs",
     "test:academic-client": "node --test scripts/test-academic-client-compatibility.mjs scripts/test-question-attempt-compatibility.mjs scripts/test-question-catalog-compatibility.mjs",
     "test:ai-koc-faz-1": "node scripts/test-phase-1-learning-contracts.mjs",

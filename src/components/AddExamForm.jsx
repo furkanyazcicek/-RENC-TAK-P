@@ -3,6 +3,7 @@ import { FlaskConical, Save } from './ui/ArtIcon.js'
 import { useAuth } from '../context/AuthContext'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
+import { examProgram, studyCatalog, studyProgram } from '../lib/curriculum/studyCatalog'
 import { COMMON_SUBJECTS, calcNet } from '../lib/examHelpers'
 import { toKey } from '../lib/insights'
 import { Alert, Button, Card, CardBody, CardHeader, Field, Input, Select } from './ui'
@@ -21,13 +22,17 @@ function todayStr() {
  * `bare` verilirse kendi kart çerçevesini çizmez — Modal içinde açıldığında
  * kart içinde kart görüntüsü oluşmasın diye bu kullanılır.
  */
-export default function AddExamForm({ studentId, onAdded, bare = false }) {
-  const { user } = useAuth()
+export default function AddExamForm({ studentId, onAdded, bare = false, defaultProgram }) {
+  const { user, profile } = useAuth()
   const academic = useAcademicActivity()
   const targetStudentId = studentId ?? user?.id
 
   const [subject, setSubject] = useState('')
   const [examType, setExamType] = useState('')
+  const [topic, setTopic] = useState('')
+  const catalog = studyCatalog(examProgram(examType) || defaultProgram || studyProgram(studentId ? null : profile))
+  const subjects = [...new Set([...catalog.subjects, ...COMMON_SUBJECTS])]
+  const topics = catalog.entries.filter(entry => entry.subject === subject)
   const [examDate, setExamDate] = useState(todayStr)
   const [correct, setCorrect] = useState('')
   const [incorrect, setIncorrect] = useState('')
@@ -67,7 +72,7 @@ export default function AddExamForm({ studentId, onAdded, bare = false }) {
     const response = await academic.performSensitive('branch_exam_create', {
       student_id: targetStudentId,
       subject,
-      topic: subject,
+      topic: topic || subject,
       exam_type: examType || null,
       exam_date: examDate,
       correct: correctNum,
@@ -80,6 +85,7 @@ export default function AddExamForm({ studentId, onAdded, bare = false }) {
     if (response.status !== 'saved') {
       setFeedback({ tone: response.status === 'offline_pending' ? 'warning' : 'danger', text: academicStatusMessage(response.status) })
     } else {
+      setTopic('')
       setSubject('')
       setExamType('')
       setCorrect('')
@@ -96,9 +102,9 @@ export default function AddExamForm({ studentId, onAdded, bare = false }) {
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Ders" required>
           {({ id }) => (
-            <Select id={id} required value={subject} onChange={(e) => setSubject(e.target.value)}>
+            <Select id={id} required value={subject} onChange={(e) => { setSubject(e.target.value); setTopic('') }}>
               <option value="">Ders seç</option>
-              {COMMON_SUBJECTS.map((s) => (
+              {subjects.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -109,7 +115,7 @@ export default function AddExamForm({ studentId, onAdded, bare = false }) {
 
         <Field label="Sınav Türü" hint="İsteğe bağlı">
           {({ id }) => (
-            <Select id={id} value={examType} onChange={(e) => setExamType(e.target.value)}>
+            <Select id={id} value={examType} onChange={(e) => { setExamType(e.target.value); setTopic('') }}>
               <option value="">Seçilmedi</option>
               <option value="LGS">LGS</option>
               <option value="TYT">TYT</option>
@@ -132,6 +138,17 @@ export default function AddExamForm({ studentId, onAdded, bare = false }) {
           )}
         </Field>
       </div>
+
+      {topics.length > 0 && (
+        <Field label="Konu (isteğe bağlı)" hint={catalog.title + ' · Yalnızca denemenin tamamı tek konudansa seç.'}>
+          {({ id, describedBy }) => (
+            <Select id={id} aria-describedby={describedBy} value={topic} onChange={event => setTopic(event.target.value)}>
+              <option value="">Genel branş denemesi</option>
+              {topics.map(entry => <option key={entry.key} value={entry.topic}>{entry.topic}</option>)}
+            </Select>
+          )}
+        </Field>
+      )}
 
       <div className="grid grid-cols-3 gap-3">
         <Field label="Doğru">

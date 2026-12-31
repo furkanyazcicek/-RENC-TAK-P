@@ -38,7 +38,9 @@ export default function BranchExamList({ exams, onChanged, readOnly = false, emp
       {error && <div className="p-3"><Alert tone="danger">{error}</Alert></div>}
       {exams.map((e) => {
         const net = resolveBranchExamNet(e)
-        const subject = String(e.topic ?? '').split('-')[0].trim() || 'Genel'
+        const subject = e.subject || String(e.topic ?? '').split('-')[0].trim() || 'Genel'
+        const title = e.topic && e.topic !== subject && !e.topic.startsWith(subject + ' - ')
+          ? subject + ' · ' + e.topic : e.topic || subject
 
         return (
           <div
@@ -53,7 +55,7 @@ export default function BranchExamList({ exams, onChanged, readOnly = false, emp
               />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-semibold text-ink">{e.topic}</p>
+                  <p className="min-w-0 break-words text-sm font-semibold text-ink">{title}</p>
                   {e.exam_type && (
                     <Badge tone="brand" size="sm">
                       {e.exam_type}

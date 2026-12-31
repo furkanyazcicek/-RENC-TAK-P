@@ -40,7 +40,7 @@ import {
 } from '../components/dashboard'
 
 export default function DailyTracking() {
-  const { user } = useAuth()
+  const { user, profile: studentProfile } = useAuth()
   const [params] = useSearchParams()
   const academic = useAcademicActivity()
   const [manualOpen,setManualOpen] = useState(false)
@@ -137,9 +137,9 @@ export default function DailyTracking() {
         dailyLogs,
         librarySubjects,
         libraryTopics,
-        resolveCurriculumExamTypes(mockExams)
+        resolveCurriculumExamTypes(mockExams, studentProfile, branchExams)
       ),
-    [dailyLogs, librarySubjects, libraryTopics, mockExams]
+    [dailyLogs, librarySubjects, libraryTopics, mockExams, studentProfile, branchExams]
   )
 
   const minutesTrend = days.slice(-7).map((d) => d.minutes)

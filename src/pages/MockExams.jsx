@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { isProductCapture, isProductCaptureState } from '../lib/productCapture'
+import { studyProgram } from '../lib/curriculum/studyCatalog'
 import { mockExamRows } from '../lib/insights'
 import MockExamForm from '../components/MockExamForm'
 import AddExamForm from '../components/AddExamForm'
@@ -15,7 +16,7 @@ import { Alert, AppShell, Button, Modal, PageHeader, PageSection, Tabs, useToast
 import { ExamAccordion } from '../components/dashboard'
 
 export default function MockExams() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const navigate = useNavigate()
   const academic = useAcademicActivity()
   const toast = useToast()
@@ -137,7 +138,7 @@ export default function MockExams() {
         title="Branş denemesi sonucu"
         maxWidth="max-w-2xl"
       >
-        <AddExamForm bare onAdded={() => finishRecord('branch')} />
+        <AddExamForm bare defaultProgram={studyProgram(profile, exams, branchExams)} onAdded={() => finishRecord('branch')} />
       </Modal>
     </AppShell>
   )

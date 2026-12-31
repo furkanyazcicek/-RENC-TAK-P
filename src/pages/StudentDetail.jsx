@@ -9,6 +9,7 @@ import { ActivityStrip } from '../components/dashboard'
 import TopicBarChart from '../components/TopicBarChart'
 import TrendLineChart from '../components/TrendLineChart'
 import MyQuestionsList from '../components/MyQuestionsList'
+import { studyProgram } from '../lib/curriculum/studyCatalog'
 import AddExamForm from '../components/AddExamForm'
 import DailyLogsList from '../components/DailyLogsList'
 import MockExamList from '../components/MockExamList'
@@ -319,7 +320,7 @@ export default function StudentDetail() {
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6 items-start">
-          <AddExamForm studentId={studentId} onAdded={load} />
+          <AddExamForm studentId={studentId} defaultProgram={studyProgram(studentProfile, mockExams, exams)} onAdded={load} />
           <div className="card p-5">
             <h3 className="font-display font-bold text-lg text-ink mb-2">Ders Bazlı Net Grafiği</h3>
             <BranchExamNetChart exams={exams} />

@@ -1,7 +1,8 @@
 // daily_logs.topic alanı "Ders - Konu" biçiminde girilmişse (örn. "Matematik - Türev"),
 // bu yardımcılar dersi ve konuyu ayırıp gruplu istatistikler üretir.
 // Biçime uymayan (tek kelimelik) konular da sorunsuz çalışır; ders adı "Genel" sayılır.
-import { calcNet } from './examHelpers'
+import { calcNet } from './examHelpers.js'
+import { examProgram, studyCatalog, studyProgram, studySubject } from './curriculum/studyCatalog.js'
 import { splitSubjectTopic } from './subjectSplit.js'
 
 // Dakikayı okunaklı bir metne çevirir: 45 -> "45 Dk", 90 -> "1 Saat 30 Dk"
@@ -50,10 +51,14 @@ export function normalizeTopicLabel(topicStr) {
 export function resolveTopicLabel(topicStr, options) {
   const normalized = normalizeTopicLabel(topicStr)
   if (!normalized) return ''
-  const canonical = (options ?? []).find(
-    (o) => o.toLocaleLowerCase('tr-TR') === normalized.toLocaleLowerCase('tr-TR')
+  const lower = normalized.toLocaleLowerCase('tr-TR')
+  const canonical = (options ?? []).find(o => o.toLocaleLowerCase('tr-TR') === lower)
+  if (canonical) return canonical
+  // Öğrenci açılır listeden seçmeden tam başlığı yazdıysa sınıfını koru.
+  const graded = (options ?? []).filter(o =>
+    o.replace(/ · (?:[5-7]|9|1[01])\. sınıf$/, '').toLocaleLowerCase('tr-TR') === lower
   )
-  return canonical ?? normalized
+  return graded.length === 1 ? graded[0] : normalized
 }
 
 // Ayrıştırma mantığı `subjectSplit.js` içinde tek kaynakta toplandı. Hem bu
@@ -61,69 +66,44 @@ export function resolveTopicLabel(topicStr, options) {
 // (grafikler, tablolar) kırılmasın diye yeniden dışa aktarılıyor.
 export { splitSubjectTopic }
 
-// Öğrencinin en güncel denemesine bakarak hangi müfredat havuzunun (LGS ya da
-// YKS = TYT + AYT) gösterileceğine karar verir. Deneme kaydı yoksa (yeni
-// kullanıcı) varsayılan olarak YKS (TYT + AYT) havuzu gösterilir.
-export function resolveCurriculumExamTypes(mockExams) {
-  const latestType = (mockExams ?? [])[0]?.exam_type
-  if (latestType === 'LGS') return ['LGS']
-  if (latestType === 'KPSS') return ['KPSS']
-  return ['TYT', 'AYT']
+// Profil ve denemelerden aynı programı hem kayıt formu hem analiz için seç.
+export function resolveCurriculumExamTypes(mockExams, profile, branchExams) {
+  const program = studyProgram(profile, mockExams, branchExams)
+  return program === 'YKS' ? ['TYT', 'AYT'] : [program]
 }
 
-// `library_subjects` / `library_topics` tablolarındaki (öğretmen panelinden
-// yönetilen, MEB/ÖSYM müfredatına dayalı) hiyerarşiyi verilen sınav
-// türlerine göre süzüp benzersiz "Ders - Konu" önerilerine dönüştürür.
-export function buildCurriculumTopicOptions(librarySubjects, libraryTopics, examTypes) {
-  const allowedTypes = new Set(examTypes ?? [])
-  const subjectNameById = {}
-  ;(librarySubjects ?? []).forEach((s) => {
-    if (allowedTypes.has(s.exam_type)) subjectNameById[s.id] = s.name
-  })
-
-  const set = new Set()
-  ;(libraryTopics ?? []).forEach((t) => {
-    const subjectName = subjectNameById[t.subject_id]
-    if (!subjectName) return
-    set.add(normalizeTopicLabel(`${subjectName} - ${t.name}`))
-  })
-  return Array.from(set)
+export function buildCurriculumTopicOptions(librarySubjects, libraryTopics, examTypes, logs = []) {
+  const type = examTypes?.[0] || 'YKS'
+  const catalog = studyCatalog(examProgram(type) || type)
+  const options = new Set(catalog.entries.map(entry => entry.label))
+  // Öğretmenin konuları ve kişisel yazımlar önerilebilir. Ölçümü olmayan
+  // özel başlıklar sıralamada müfredat konusu sayılmaz.
+  const subjects = new Map((librarySubjects ?? [])
+    .filter(row => examTypes?.includes(row.exam_type))
+    .map(row => [row.id, studySubject(row.name)]))
+  function include(label) {
+    const normalized = normalizeTopicLabel(label)
+    if (normalized && !catalog.match(normalized)) options.add(normalized)
+  }
+  for (const row of libraryTopics ?? []) {
+    const subject = subjects.get(row.subject_id)
+    if (subject && row.name) include(subject + ' - ' + row.name)
+  }
+  for (const row of logs ?? []) include(row.topic)
+  return [...options]
 }
 
-// Küçük sabit bir yedek öneri listesi — müfredat havuzu (library_subjects/
-// library_topics) herhangi bir nedenle boş dönerse (örn. henüz seed
-// çalıştırılmamışsa) autocomplete tamamen boş kalmasın diye kullanılır.
-const FALLBACK_TOPIC_SUGGESTIONS = [
-  'Matematik - Türev',
-  'Fizik - Vektörler',
-  'Kimya - Mol Kavramı',
-  'Biyoloji - Hücre',
-  'Türkçe - Paragraf',
-]
-
-// Autocomplete için nihai öneri listesi: müfredat havuzu (sınav türüne göre
-// süzülmüş) + öğrencinin daha önce girdiği konular, benzersiz ve alfabetik.
 export function buildTopicOptions(logs, librarySubjects, libraryTopics, examTypes) {
-  const set = new Set()
-
-  buildCurriculumTopicOptions(librarySubjects, libraryTopics, examTypes).forEach((t) => set.add(t))
-
-  ;(logs ?? []).forEach((log) => {
-    const label = normalizeTopicLabel(log.topic)
-    if (label) set.add(label)
-  })
-
-  if (set.size === 0) FALLBACK_TOPIC_SUGGESTIONS.forEach((t) => set.add(t))
-
-  return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr-TR'))
+  return buildCurriculumTopicOptions(librarySubjects, libraryTopics, examTypes, logs)
+    .sort((a, b) => a.localeCompare(b, 'tr-TR'))
 }
 
 // Her benzersiz konu için: kaç kez çalışıldı, toplam doğru/yanlış/boş,
 // başarı yüzdesi ve son çalışılan tarih.
-export function buildTopicStats(logs) {
+export function buildTopicStats(logs, catalog) {
   const map = {}
   ;(logs ?? []).forEach((log) => {
-    const { subject, topic } = splitSubjectTopic(log.topic)
+    const { subject, topic } = catalog?.match(log.topic) ?? splitSubjectTopic(log.topic)
     const key = `${subject} - ${topic}`
     if (!map[key]) {
       map[key] = {
