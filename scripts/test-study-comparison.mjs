@@ -28,6 +28,13 @@ const mock = (offset, type, net, subject = 'Matematik') => ({ exam_date: offsetS
 const mockExams = [mock(0, 'TYT', 7.5), mock(-1, 'TYT', 12.5), mock(-7, 'TYT', 3.75), mock(-6, 'AYT', 30), mock(-8, 'AYT', 10), mock(-3, 'TYT', null, 'Kimya'), mock(-2, 'TYT', -1.25, 'Fizik'), mock(-10, 'TYT', 0, 'Fizik')]
 const compare = (days, entries = logs, type = 'TYT') => compareStudyPeriods({ entries, mockExams, today, days, examType: type })
 const row = (comparison, name) => comparison.subjects.find(item => item.subject === name)
+const day = compare(1)
+assert.deepEqual(day.currentDates, { start: today, end: today })
+assert.deepEqual(day.previousDates, { start: '2026-12-20', end: '2026-12-20' })
+assert.equal(row(day, 'Matematik').current.minutes, 30)
+assert.equal(row(day, 'Fizik').previous.minutes, 20)
+assert.equal(row(day, 'Kimya'), undefined)
+
 const week = compare(7)
 assert.deepEqual(week.currentDates, {start:'2026-12-15',end:today})
 assert.deepEqual(week.previousDates, {start:'2026-12-08',end:'2026-12-14'})
@@ -51,4 +58,4 @@ assert.equal(combinedWeek.current.solved, totals(combined.filter(item => item.st
 const empty = compareStudyPeriods({entries:[], mockExams:[], today, days:7, examType:'TYT'})
 assert.equal(empty.current.accuracy,null)
 assert.equal(empty.subjects.length,0)
-console.log('Haftalık ve aylık karşılaştırma: tarih sınırları, ders eşleştirme, sıfır/eksik ölçüm, sınav türü, net ve toplam doğrulamaları geçti.')
+console.log('Günlük, haftalık ve aylık karşılaştırma: tarih sınırları, ders eşleştirme, sıfır/eksik ölçüm, sınav türü, net ve toplam doğrulamaları geçti.')

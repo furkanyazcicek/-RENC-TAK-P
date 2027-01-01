@@ -57,7 +57,7 @@ export default function Modal({
       // Odağı diyalogun içinde tut (Tab tuzağı)
       if (e.key !== 'Tab' || !panelRef.current) return
       const focusables = panelRef.current.querySelectorAll(
-        'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+        'a[href], button:not([disabled]), summary, textarea, input, select, [tabindex]:not([tabindex="-1"])'
       )
       if (!focusables.length) return
       const first = focusables[0]

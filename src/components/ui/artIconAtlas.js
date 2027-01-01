@@ -1,5 +1,14 @@
 // ImageGen görselleri, ArtIcon içinde 72 birimlik hücrelerle gösterilir.
 const sheets = [
+  { file: 'ana-sayfa-ust.webp', columns: 3, rows: 1, names: ['home-bell', 'home-moon', 'home-sun'] },
+  { file: 'soru-filtreleri.webp', columns: 3, rows: 3, names: [
+    'filter-suitable', 'filter-unanswered', 'filter-solved',
+    'filter-newest', 'filter-popular', 'filter-friends',
+    'filter-funnel', 'filter-search', 'filter-reset',
+  ] },
+  { file: 'soru-filtreleri-cizgi.webp', columns: 2, rows: 2, names: [
+    'line-filter-close', 'line-filter-down', 'line-filter-check', 'line-filter-apply',
+  ] },
   { file: 'cozumler.webp', columns: 2, rows: 2, names: [
     'solution-discussion', 'solution-best', 'solution-helpful', 'solution-verified',
   ] },

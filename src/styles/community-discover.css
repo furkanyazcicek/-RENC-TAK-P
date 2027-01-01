@@ -114,8 +114,6 @@
 .cd-hybrid-composer .cd-hybrid-note-field > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .cd-hybrid-composer .cd-hybrid-note-field small { color: var(--cd-muted); font-size: 11px; font-weight: 500; }
 .cd-hybrid-composer .cd-upload-summary small { overflow-wrap: anywhere; }
-.community-discover .cd-filter-order-options { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.community-discover .cd-question-filter-fields > label:last-child { grid-column: 1 / -1; }
 .cd-discover-context { padding-top: 0; position: static; }
 .cd-discover-context .cd-context-divider { margin: 18px 0; }
 .cd-discover-context > h2 { margin: 21px 0 5px; }
@@ -285,3 +283,35 @@
 @media (max-width: 327px) {
   .cd-discover-segment button:nth-child(2) { white-space: normal; }
 }
+
+.cd-question-actions { display: grid; color: var(--cd-ink); }
+.community-dialog:has(> .cd-question-actions) { padding-block: 6px 12px; }
+.cd-question-actions button, .cd-hidden-question button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 12px 6px;
+  text-align: left;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 650;
+}
+.cd-question-actions svg { flex: none; }
+.cd-question-actions small, .cd-question-actions label {
+  display: block;
+  color: var(--cd-muted);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.cd-question-actions input { width: 100%; padding: 10px; font-size: 16px; margin-top: 6px; }
+.cd-question-actions button[data-report] { color: var(--cd-danger); border-top: 1px solid var(--cd-line); }
+.cd-question-actions button:disabled { opacity: .5; }
+.cd-question-actions button:focus-visible, .cd-hidden-question button:focus-visible { outline: 2px solid var(--cd-accent); outline-offset: -2px; }
+@media (hover:hover) {
+  .cd-question-actions button:enabled:hover { background: var(--cd-recess); border-radius: 12px; }
+}
+.cd-hidden-question { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 6px 16px; color: var(--cd-muted); font-size: 14px; }
+.cd-hidden-question button { min-height: 44px; color: var(--cd-accent); gap: 6px; font-size: 14px; }

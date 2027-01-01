@@ -1,3 +1,4 @@
+import { linkedQuestion } from './lib/communityQuestionLink'
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
@@ -73,13 +74,15 @@ function FullPageLoader() {
   return <PageLoader />
 }
 
-function ProtectedRoute({ children, allow }) {
+function ProtectedRoute({ children, allow, questionLinks = false }) {
   const { session, role, loading } = useAuth()
   // Geliştirici önizlemeleri (yalnız `npm run dev`) rota korumasını atlar;
   // üretim paketinde her ikisi de sabit `false` olur.
   const preview = isProductCapture() || isLessonPreview()
+  const [params] = useSearchParams()
   if (!preview) {
     if (loading) return <FullPageLoader />
+    if (!session && questionLinks && linkedQuestion(params)) return <Login stayOnPage />
     if (!session) return <Navigate to="/login" replace />
     if (allow && !(Array.isArray(allow) ? allow.includes(role) : role === allow)) {
       return <Navigate to={homePathForRole(role)} replace />
@@ -291,7 +294,7 @@ export default function App() {
       <Route
         path="/anasayfa"
         element={
-          <ProtectedRoute allow="student">
+          <ProtectedRoute allow="student" questionLinks>
             <StudentHome />
           </ProtectedRoute>
         }

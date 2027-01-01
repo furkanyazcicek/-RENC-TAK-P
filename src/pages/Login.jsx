@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabaseClient'
 import AuthLayout, { PasswordField } from '../components/auth/AuthLayout'
 import { Alert, Button, Field, Input } from '../components/ui'
 
-export default function Login() {
+export default function Login({ stayOnPage = false }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -35,7 +35,7 @@ export default function Login() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
-        navigate('/')
+        if (!stayOnPage) navigate('/')
       }
     } catch (cause) {
       if (cause.code === 'invalid_credentials') {

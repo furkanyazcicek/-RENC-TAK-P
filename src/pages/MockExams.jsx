@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FlaskConical, Plus } from '../components/ui/ArtIcon.js'
+import { FileText, Plus } from '../components/ui/ArtIcon.js'
 import { supabase } from '../lib/supabaseClient'
 import { readAllRows } from '../lib/readAllRows'
 import { useAuth } from '../context/AuthContext'
@@ -12,8 +12,10 @@ import { mockExamRows } from '../lib/insights'
 import MockExamForm from '../components/MockExamForm'
 import AddExamForm from '../components/AddExamForm'
 import BranchExamList from '../components/BranchExamList'
-import { Alert, AppShell, Button, Modal, PageHeader, PageSection, Tabs, useToast } from '../components/ui'
-import { ExamAccordion } from '../components/dashboard'
+import { Alert, AppShell, Button, Modal, PageHeader, EmptyState, useToast } from '../components/ui'
+import ExamRecordList from '../components/ExamRecordList'
+import AnalysisIcon from '../components/study/AnalysisIcon'
+import '../styles/exam-records.css'
 
 export default function MockExams() {
   const { user, profile } = useAuth()
@@ -86,28 +88,25 @@ export default function MockExams() {
       loadingLabel="Deneme kayıtların yükleniyor…"
       showPageIntro={false}
     >
-      <div className="flex flex-col gap-5">
-        <PageHeader title="Denemelerim" onBack={() => navigate('/gunluk-takip')} />
-
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Button size="lg" icon={Plus} fullWidth onClick={() => setMockModalOpen(true)}>
-            Genel deneme kaydet
+      <div className="exam-page">
+        <PageHeader className="exam-header" title="Denemelerim" onBack={() => navigate('/gunluk-takip')} action={
+          <Button icon={Plus} aria-label={listTab === 'general' ? 'Genel deneme kaydet' : 'Branş denemesi kaydet'}
+            onClick={() => listTab === 'general' ? setMockModalOpen(true) : setBranchModalOpen(true)}>
+            Ekle
           </Button>
-          <Button size="lg" variant="secondary" icon={FlaskConical} fullWidth onClick={() => setBranchModalOpen(true)}>
-            Branş denemesi kaydet
-          </Button>
+        } />
+        <div className="exam-switch" role="group" aria-label="Deneme türü">
+          {[
+            ['general', 'Genel', 'exams', rows.length],
+            ['branch', 'Branş', 'branch', branchExams.length],
+          ].map(([id, label, icon, count]) => (
+            <button key={id} type="button" aria-pressed={listTab === id} onClick={() => setListTab(id)}>
+              <AnalysisIcon name={icon} size={32} />{label}
+              {!loadError && <span>{count}</span>}
+            </button>
+          ))}
         </div>
-
-        <PageSection title="Deneme kayıtlarım" stackAction action={
-          <Tabs
-            items={[
-              { value: 'general', label: 'Genel', count: loadError ? undefined : rows.length },
-              { value: 'branch', label: 'Branş', count: loadError ? undefined : branchExams.length },
-            ]}
-            value={listTab}
-            onChange={setListTab}
-          />
-        }>
+        <section aria-label="Deneme kayıtlarım">
           {loadError ? (
             <Alert tone="danger">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -116,11 +115,12 @@ export default function MockExams() {
               </div>
             </Alert>
           ) : listTab === 'general' ? (
-            <ExamAccordion rows={rows} onDelete={handleDeleteExam} showAnalysis={false} />
+            rows.length ? <ExamRecordList rows={rows} onDelete={handleDeleteExam} />
+              : <EmptyState icon={FileText} title="Henüz deneme sonucu yok" compact />
           ) : (
             <BranchExamList exams={branchExams} onChanged={load} />
           )}
-        </PageSection>
+        </section>
       </div>
 
       <Modal

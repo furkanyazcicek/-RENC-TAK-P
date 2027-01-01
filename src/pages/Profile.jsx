@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { useContext, useEffect, useState } from 'react'
+import { StudentColorMode } from '../components/ui/studentTheme'
 import { ChevronDown } from 'lucide-react'
-import { Award, Bell, BellOff, BellRing, LogOut } from '../components/ui/ArtIcon.js'
+import { Award, Bell, BellOff, BellRing, HomeIcons, LogOut } from '../components/ui/ArtIcon.js'
 
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -9,7 +10,9 @@ import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { buildAnalyticsCaptureData, isProductCapture } from '../lib/productCapture'
 import { buildStudyAchievements } from '../lib/studyAchievements'
-import StudyBadgeCollection from '../components/study/StudyBadgeCollection'
+import { communityRpc } from '../lib/communityClient'
+import { communityBadges } from '../lib/communityBadges'
+import StudyBadgeCollection, { BadgeDetails } from '../components/study/StudyBadgeCollection'
 import {
   getPushStatus,
   isPushSupported,
@@ -30,7 +33,7 @@ import {
 import ExamProfileFields from '../components/ExamProfileFields'
 import StudentParentLinkPanel from '../components/parent/StudentParentLinkPanel'
 import { AppShell, Alert, Badge, Button, Field, Input, useToast } from '../components/ui'
-import { CountdownRing, DashboardHero, Panel } from '../components/dashboard'
+import { CountdownRing, DashboardHero } from '../components/dashboard'
 
 function SettingsIcon({ name, className, size = 20 }) {
   return (
@@ -53,10 +56,48 @@ function PasswordIcon({ className }) {
   return <SettingsIcon name="password" className={className} />
 }
 
-function SettingsRow({ title, icon, children }) {
-  return <details className="group border-b border-line last:border-b-0">
+function ContributionBadges() {
+  const [badges, setBadges] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    let current = true
+    async function load() {
+      const status = await communityRpc('community_pilot_status')
+      if (!current || status?.status !== 'active' || !status.readEnabled) return []
+      const stats = await communityRpc('community_own_summary')
+      return communityBadges(stats, stats.earnedPoints)
+    }
+    load().then(items => { if (current) setBadges(items) })
+      .catch(() => { if (current) setBadges(false) })
+    return () => { current = false }
+  }, [attempt])
+  if (badges === null) return <p role="status">Katkı rozetleri yükleniyor…</p>
+  if (badges === false) return <Button variant="secondary" onClick={() => { setBadges(null); setAttempt(n => n + 1) }}>Katkı rozetlerini yeniden yükle</Button>
+  if (!badges.length) return null
+  return <section>
+    <h3 className="mb-2 text-sm font-semibold">Katkı rozetlerim</h3>
+    <ul>{badges.map(badge => <BadgeDetails key={badge.id} id={badge.id} title={badge.name} earned={badge.earned} description={badge.requirement}>
+      <p className="text-xs text-ink/70">{badge.progress}</p>
+    </BadgeDetails>)}</ul>
+  </section>
+}
+
+function NightModeSetting() {
+  const [dark, toggleTheme] = useContext(StudentColorMode)
+  return <button type="button" role="switch" aria-checked={dark} onClick={toggleTheme}
+    className="focus-ring flex min-h-16 w-full items-center gap-3 border-b border-line px-4 py-2 text-left">
+    <HomeIcons.Moon size={44} aria-hidden="true" />
+    <strong className="flex-1 text-sm font-semibold text-ink">Gece modu</strong>
+    <span aria-hidden="true" className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 ${dark ? 'bg-brand-500' : 'bg-ink/50'}`}>
+      <span className={`h-5 w-5 rounded-full bg-white motion-safe:transition-transform ${dark ? 'translate-x-5' : ''}`} />
+    </span>
+  </button>
+}
+
+function SettingsRow({ title, icon, children, onToggle, open }) {
+  return <details open={open} onToggle={onToggle} className="group border-b border-line last:border-b-0">
     <summary className="focus-ring flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-2 marker:hidden [&::-webkit-details-marker]:hidden">
-      <SettingsIcon name={icon} size={44} className="h-11 w-11 shrink-0 object-contain" />
+      {icon === 'award' ? <Award size={44} aria-hidden="true" /> : <SettingsIcon name={icon} size={44} className="h-11 w-11 shrink-0 object-contain" />}
       <strong className="min-w-0 flex-1 text-sm font-semibold text-ink">{title}</strong>
       <ChevronDown size={19} className="shrink-0 text-ink/55 transition-transform group-open:rotate-180" aria-hidden="true" />
     </summary>
@@ -103,6 +144,8 @@ export default function Profile() {
   const [savingExam, setSavingExam] = useState(false)
   const [examError, setExamError] = useState('')
 
+  const [params] = useSearchParams()
+  const [showBadges, setShowBadges] = useState(() => params.get('bolum') === 'rozetler')
   const isStudent = role === 'student'
   const [privateLessonAccount, setPrivateLessonAccount] = useState(null)
   const [lessonArchiveAccount, setLessonArchiveAccount] = useState(null)
@@ -308,12 +351,6 @@ export default function Profile() {
         </dl>
       )}
 
-      {isStudent && <Panel title="Çalışma rozetlerim" icon={Award}>
-        {!ownStats ? <p role="status" className="text-sm text-ink/70">Rozetlerin hazırlanıyor…</p> : ownStats.error ? (
-          <div className="space-y-3"><Alert tone="warning">Çalışma rozetlerin yüklenemedi.</Alert><Button variant="secondary" onClick={() => setStatsRefresh(value => value + 1)}>Yeniden dene</Button></div>
-        ) : <StudyBadgeCollection key={studentId} stats={ownStats.achievements} />}
-      </Panel>}
-
       <h2 className="font-display text-lg font-bold text-ink">Hesap ayarları</h2>
       <section className="overflow-hidden rounded-card border border-line bg-surface" aria-label="Hesap ayarları">
       <SettingsRow title="Hesap bilgileri" icon="identity">
@@ -431,6 +468,18 @@ export default function Profile() {
           </form>
         </SettingsRow>
       )}
+
+      {isStudent && <NightModeSetting />}
+
+      {isStudent && <SettingsRow title="Rozetlerim" icon="award" open={showBadges} onToggle={event => setShowBadges(event.currentTarget.open)}>
+        {showBadges && <>
+          <h3 className="text-sm font-semibold">Çalışma rozetlerim</h3>
+          {!ownStats ? <p role="status">Rozetlerin hazırlanıyor…</p> : ownStats.error ? (
+            <div className="space-y-3"><Alert tone="warning">Çalışma rozetlerin yüklenemedi.</Alert><Button variant="secondary" onClick={() => setStatsRefresh(value => value + 1)}>Yeniden dene</Button></div>
+          ) : <StudyBadgeCollection key={studentId} stats={ownStats.achievements} />}
+          <ContributionBadges key={studentId} />
+        </>}
+      </SettingsRow>}
 
       {isStudent && (
         <SettingsRow title="Topluluk" icon="community">

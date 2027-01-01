@@ -772,37 +772,12 @@ button.cd-author-identity:hover strong { color: var(--cd-accent); }
 }
 .community-design :is(.cd-primary,.cd-secondary,.cd-action,.cd-icon,.study-clock-primary):not(:disabled):active { opacity: .78; }
 
-/* Compact question-filter popover, anchored on desktop and floating on phones. */
-.cd-question-filter { position: fixed; inset: auto; left: var(--cd-filter-left, 12px); top: var(--cd-filter-top, 12px); width: min(350px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; margin: 0; overflow: auto; overscroll-behavior: contain; border-radius: var(--cd-radius); border: 1px solid var(--cd-line); color: var(--cd-ink); background: color-mix(in srgb,var(--cd-surface) 89%,transparent); backdrop-filter: blur(22px) saturate(140%); box-shadow: var(--cd-shadow); }
-.cd-question-filter::backdrop { background: rgb(24 36 60 / .13); backdrop-filter: blur(1px); }
-.community-design[data-theme='dark'] .cd-question-filter::backdrop { background: rgb(0 0 0 / .35); }
-.cd-question-filter-form { display: grid; gap: 11px; padding: 13px 14px 14px; }
-.cd-question-filter-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cd-question-filter-header > div { display: flex; align-items: center; gap: 8px; }
-.cd-question-filter-header > div > :is(svg,.art-icon) { color: var(--cd-accent); flex: none; }
-.cd-question-filter-header h2 { font-size: 17px; font-weight: 760; letter-spacing: -.035em; }
-.cd-question-filter-close { width: 40px; height: 40px; background: var(--cd-surface); border: 1px solid var(--cd-line); }
-.cd-question-filter-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 10px; }
-.cd-question-filter-fields label, .cd-question-filter-order { display: grid; gap: 4px; min-width: 0; font-size: 11px; color: var(--cd-muted); font-weight: 650; }
+/* Soru paylaşımında kullanılan seçim alanları. */
 .cd-filter-select { position: relative; display: block; min-width: 0; }
 .cd-filter-select select { appearance: none; width: 100%; min-height: 44px; min-width: 0; padding: 9px 25px 9px 10px; border-radius: 11px; border: 1px solid var(--cd-line); color: var(--cd-ink); background: color-mix(in srgb,var(--cd-recess) 77%,transparent); box-shadow: var(--cd-shadow); font-size: 13px; font-weight: 630; text-overflow: ellipsis; }
 .cd-filter-select :is(svg,.art-icon) { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--cd-muted); }
 .cd-filter-select select:disabled { opacity: .65; }
-.cd-filter-order-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; border: 1px solid var(--cd-line); border-radius: 11px; padding: 3px; background: color-mix(in srgb,var(--cd-recess) 85%,transparent); }
-.cd-filter-order-options button { min-width: 0; min-height: 40px; padding: 6px 3px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 11px; font-weight: 650; line-height: 1.18; color: var(--cd-muted); }
-.cd-filter-order-options button[aria-pressed='true'] { color: var(--cd-accent-strong); background: var(--cd-surface); border-color: var(--cd-line); box-shadow: var(--cd-shadow); font-weight: 740; }
-.cd-question-filter-footer { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: center; border-top: 1px solid var(--cd-line); padding-top: 10px; }
-.cd-question-filter-footer .cd-text-button { padding-inline: 7px; }
-.cd-question-filter-footer .cd-primary { min-height: 44px; padding: 8px 12px; border-radius: 12px; justify-content: space-between; }
-@media(max-width:760px) {
-  .cd-question-filter { inset: auto 0 max(12px,env(safe-area-inset-bottom)); margin: 0 auto; width: min(360px,calc(100vw - 20px)); border-radius: var(--cd-radius); }
-  .cd-question-filter::backdrop { background: rgb(24 36 60 / .20); backdrop-filter: blur(2px); }
-  .cd-question-filter-form { gap: 10px; padding: 13px; }
-  .cd-question-filter-form .cd-sheet-grip { margin-bottom: 0; }
-  .cd-filter-select select { font-size: 14px; }
-}
-@media(max-width:340px) { .cd-filter-order-options { gap: 2px; } .cd-filter-order-options button { font-size: 10px; padding-inline: 2px; } .cd-question-filter-fields { gap: 6px; } .cd-question-filter-form { padding: 11px; } }
-@media(prefers-reduced-transparency:reduce) { .cd-question-filter { background: var(--cd-surface); backdrop-filter: none; }.cd-question-filter::backdrop { backdrop-filter: none; } }
+@media(max-width:760px) { .cd-filter-select select { font-size: 14px; } }
 
 /* Soru paylaşımı */
 .cd-composer-page .cd-page-title {

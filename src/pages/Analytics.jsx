@@ -357,6 +357,7 @@ export default function Analytics({ initialTab = 'study' }) {
     <AppShell title="Analiz" showPageIntro={false} width="narrow">
       <AnalysisView data={{ dailyLogs, mockExams, branchExams }}
         initialTab={initialTab}
+        reloadExams={loadData}
         actions={
           <div className="analysis-actions">
             <Link to="/analiz?gorunum=ayrintili" aria-label="Ayrıntılı analiz">

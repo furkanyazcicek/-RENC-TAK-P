@@ -1,10 +1,24 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Award, CheckCircle2, ChevronRight, Experience, MessageSquareText, QuestionPoint, Trophy, X } from '../../components/ui/ArtIcon.js'
-import { POINT_LEVELS, POINT_RANK_PERIODS, pointLevel } from '../../lib/communityPoints'
+import { LEVEL_TITLES, POINT_LEVELS, POINT_RANK_PERIODS, pointLevel } from '../../lib/communityPoints'
 import useSheetDismiss from '../../components/ui/useSheetDismiss'
 import '../../styles/community-points.css'
 
 const num = value => Number(value ?? 0).toLocaleString('tr-TR')
+
+const compactPoints = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 })
+const pointText = value => value == null ? '—' : value >= 10000 ? compactPoints.format(value) : num(value)
+
+export function AccountPoints({ summary, onRank }) {
+  const { xp, pointBalance } = summary.data || {}
+  const label = summary.data ? `${num(xp)} tecrübe, ${num(pointBalance)} kullanılabilir soru puanı`
+    : summary.error ? 'Puanlar yüklenemedi' : 'Puanlar yükleniyor'
+  return <button className="cd-account-points" type="button" aria-haspopup="dialog" onClick={onRank}
+    title={label} aria-label={label + '. Puanlar ve sıralama'}>
+    <span><Experience size={21} aria-hidden="true"/>{pointText(xp)}</span>
+    <span><QuestionPoint size={21} aria-hidden="true"/>{pointText(pointBalance)}</span>
+  </button>
+}
 
 export function PointsDialog({ onClose, children }) {
   const ref = useRef(null)
@@ -40,18 +54,18 @@ function LevelProgress({ total, level }) {
         <span className="cd-level-medallion" aria-hidden="true">{level.number}</span>
         <div><h2>Seviye {level.number}</h2><small>{level.name}</small></div>
         <div className="cd-level-total">
-          <strong>{num(total)}<span> soru puanı</span></strong>
-          <small>Toplam kazanılan</small>
+          <strong>{num(total)}<span> TP</span></strong>
+          <small>Tecrübe puanı</small>
         </div>
       </div>
       {level.next ? <>
-        <div className="cd-discover-xp-progress" role="progressbar" aria-label={level.next.name + ' seviyesine ilerleme'}
+        <div className="cd-discover-xp-progress" role="progressbar" aria-label={level.next.number + '. seviyeye ilerleme'}
           aria-valuenow={total} aria-valuemin={level.minimum} aria-valuemax={level.next.minimum}
-          aria-valuetext={num(level.next.minimum - total) + ' soru puanı kaldı'}>
+          aria-valuetext={num(level.next.minimum - total) + ' TP kaldı'}>
           <span style={{ width: level.progress + '%' }} />
         </div>
         <div className="cd-discover-xp-meta">
-          <span>{level.next.name}</span><span>{num(level.next.minimum - total)} soru puanı kaldı</span>
+          <span>Seviye {level.next.number}{level.next.name !== level.name && ` · ${level.next.name}`}</span><span>{num(level.next.minimum - total)} TP kaldı</span>
         </div>
       </> : <p className="cd-point-level-max">En üst seviyedesin.</p>}
     </>
@@ -60,27 +74,38 @@ function LevelProgress({ total, level }) {
 
 function PointLevels({ level }) {
   return (
-    <section className="cd-point-level-list" aria-label="Soru puanı seviyeleri">
-      <p>Seviyeni kazandığın toplam soru puanı belirler. Ödül verdiğinde seviyen düşmez.</p>
-      <ol>
-        {POINT_LEVELS.map(item => (
-          <li key={item.number} aria-current={item.number === level.number ? 'step' : undefined}>
-            <span className="cd-level-medallion" aria-hidden="true">{item.number}</span>
-            <div><strong>{item.name}</strong><small>Seviye {item.number}{item.number === level.number && ' · Mevcut seviyen'}</small></div>
-            <b>{num(item.minimum)}+ soru puanı</b>
-            {item.number <= level.number && <CheckCircle2 size={18} aria-label="Ulaştın" />}
-          </li>
-        ))}
-      </ol>
+    <section className="cd-point-level-list" aria-label="Tecrübe seviyeleri">
+      <p>Seviyeni tecrübe puanın (TP) belirler. Her 10 seviyede bir yeni unvan kazanırsın.</p>
+      {LEVEL_TITLES.map((title, index) => {
+        const levels = POINT_LEVELS.slice(index * 10, index * 10 + 10)
+        const first = levels[0]
+        const current = level.name === title
+        return <details key={title} name="community-levels" data-current={current || undefined}>
+          <summary>
+            <span><strong>{title}</strong><small>Seviye {first.number}–{levels.at(-1).number}{current && ' · Şu an buradasın'}</small></span>
+            <b>{num(first.minimum)} TP</b><ChevronRight size={16} aria-hidden="true" />
+          </summary>
+          <ol start={first.number}>
+            {levels.map(item => (
+              <li key={item.number} aria-current={item.number === level.number ? 'step' : undefined}>
+                <span>Seviye {item.number}</span>
+                <b>{num(item.minimum)} TP</b>
+                {item.number <= level.number && <CheckCircle2 size={17} aria-label="Ulaştın" />}
+              </li>
+            ))}
+          </ol>
+        </details>
+      })}
     </section>
   )
 }
 
-function RankingRows({ rows, onProfile, onOwnProfile, Avatar }) {
+function RankingRows({ rows, ownXp, onProfile, onOwnProfile, Avatar }) {
   return (
     <ol>
       {rows.map(person => {
-        const memberLevel = person.level ?? pointLevel(person.total)
+        const xp = person.own ? ownXp : person.xp
+        const memberLevel = xp == null ? null : pointLevel(xp)
         return (
           <li key={person.id ?? person.username} data-own={person.own || undefined}>
             <button type="button" onClick={() => person.own ? onOwnProfile() : onProfile(person.id ?? person.username)}>
@@ -88,7 +113,7 @@ function RankingRows({ rows, onProfile, onOwnProfile, Avatar }) {
               {Avatar ? <Avatar person={person} /> : <span className="cd-avatar" aria-hidden="true">{person.username.slice(0, 2).toUpperCase()}</span>}
               <span className="cd-discover-leader-name">
                 <strong>{person.own ? 'Sen' : '@' + person.username}</strong>
-                <small>Seviye {memberLevel.number} · {memberLevel.name}</small>
+                {memberLevel && <small>Seviye {memberLevel.number} · {memberLevel.name}</small>}
               </span>
               <b>{num(person.points)}<span className="sr-only"> soru puanı</span></b>
             </button>
@@ -139,12 +164,12 @@ function Ranking({ board, period, onPeriod, onSeeAll, full, ...profiles }) {
 
 export default function CommunityPoints({ summary, full = false, ...ranking }) {
   const [showLevels, setShowLevels] = useState(false)
-  const total = Number(summary.earnedPoints ?? 0)
+  const total = Number(summary.xp ?? 0)
   const level = pointLevel(total)
   const badges = (
-    <button type="button" className="cd-text-button cd-discover-badge-link" onClick={ranking.onOwnProfile}>
+    <button type="button" className="cd-text-button cd-discover-badge-link" onClick={ranking.onBadges || ranking.onOwnProfile}>
       <Experience size={full ? 24 : 20} />
-      <span className="cd-experience"><strong>{num(summary.xp)} tecrübe</strong> Rozetlerim</span>
+      <span className="cd-experience">Rozetlerim</span>
       <ChevronRight size={15} aria-hidden="true" />
     </button>
   )
@@ -160,7 +185,7 @@ export default function CommunityPoints({ summary, full = false, ...ranking }) {
         <LevelProgress total={total} level={level} />
         {badges}
       </section>
-      <Ranking {...ranking} />
+      <Ranking ownXp={total} {...ranking} />
     </div>
   )
 
@@ -184,7 +209,7 @@ export default function CommunityPoints({ summary, full = false, ...ranking }) {
           <button type="button" aria-pressed={!showLevels} onClick={() => setShowLevels(false)}><Trophy size={22} />Sıralama</button>
           <button type="button" aria-pressed={showLevels} onClick={() => setShowLevels(true)}><Award size={22} />Seviyeler</button>
         </div>
-        {showLevels ? <PointLevels level={level} /> : <Ranking {...ranking} full />}
+        {showLevels ? <PointLevels level={level} /> : <Ranking ownXp={total} {...ranking} full />}
       </div>
     </div>
   )

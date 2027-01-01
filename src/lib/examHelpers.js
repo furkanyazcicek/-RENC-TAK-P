@@ -5,6 +5,14 @@ export const SUBJECT_PRESETS = {
   KPSS: ['Türkçe', 'Matematik', 'Tarih', 'Coğrafya', 'Vatandaşlık', 'Güncel Bilgiler'],
 }
 
+export function branchSubjects(catalog, type = '') {
+  if (type === 'TYT') return [...SUBJECT_PRESETS.TYT, 'Geometri', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'Coğrafya', 'Felsefe', 'Din Kültürü']
+  if (type === 'AYT') return catalog.subjects.filter(name => !['Türkçe', 'İngilizce'].includes(name))
+  if (catalog.program === 'KPSS') return [...catalog.subjects, 'Güncel Bilgiler']
+  if (catalog.program === 'YKS') return [...catalog.subjects, 'Sosyal Bilimler', 'Fen Bilimleri']
+  return [...catalog.subjects]
+}
+
 // Sorunlu Sorular'da öğrencinin "Ders" seçebilmesi için ortak liste.
 // Konu (topic) serbest metin — sabit bir listeye bağlı değil.
 export const COMMON_SUBJECTS = [

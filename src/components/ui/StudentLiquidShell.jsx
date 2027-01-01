@@ -5,14 +5,14 @@ import { ChartNoAxesCombined, ChevronRight, House, Layers3, MessageCircle, Moon,
 import { useColorMode } from '../../hooks/useColorMode'
 import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/cn'
-import { STUDENT_NAV } from '../../lib/navigation'
 import Navbar from '../Navbar'
 import AccountNotificationCenter from '../notifications/TeacherNotificationCenter'
-import Modal from './Modal'
+import QuestionSearchDialog from './QuestionSearchDialog'
 import MobileGlassDock from './MobileGlassDock'
 import { communityRpc, socialRead } from '../../lib/communityClient'
 import Logo from './Logo'
-import { sidebarGlyphFor } from './SidebarGlyphs'
+import HomeWordmark from './HomeWordmark'
+import { StudentColorMode } from './studentTheme'
 import '../../styles/community-design.css'
 import '../../styles/student-liquid.css'
 import '../../styles/community-reader.css'
@@ -43,8 +43,7 @@ function Navigation({ active, mobile = false }) {
   )
 }
 
-function ThemeButton({ dark, onClick }) {
-  const Icon = dark ? Sun : Moon
+function ThemeButton({ dark, onClick, icon: Icon }) {
   return <button type="button" className="cd-icon liquid-theme-button" onClick={onClick}
     aria-label={dark ? 'Açık temaya geç' : 'Koyu temaya geç'}><Icon size={20} aria-hidden="true" /></button>
 }
@@ -54,11 +53,13 @@ const shortcuts = [
   { to:'/gunluk-takip/denemeler', label:'Denemelerim', Icon:Target },
 ]
 
-function SocialTopbar({ dark, onTheme, title }) {
+function SocialTopbar({ themeIcon: ThemeIcon, onTheme, title, homeFeed }) {
   const navigate = useNavigate()
   const {user}=useAuth()
   const location=useLocation()
-  const [open, setOpen] = useState(false)
+  const [searchAnchor, setSearchAnchor] = useState(null)
+  const openSearch = event => setSearchAnchor(event.currentTarget)
+  const closeSearch = () => setSearchAnchor(null)
   const [query, setQuery] = useState('')
   const [socialCounts,setSocialCounts]=useState(null)
   useEffect(()=>{
@@ -77,47 +78,35 @@ function SocialTopbar({ dark, onTheme, title }) {
     return()=>{current=false;clearInterval(interval)}
   },[user?.id,location.key])
   const counts=socialCounts?.account===user?.id?socialCounts:null
-  function submit(event) {
-    event.preventDefault()
-    setOpen(false)
+  function submit() {
+    closeSearch()
     navigate('/anasayfa?' + new URLSearchParams({ ara: query.trim() }))
   }
-  return <header className="cd-topbar">
-    <div className="cd-topbar-inner">
-    <Link className="cd-brand cd-brand-mobile" to="/anasayfa" aria-label="DRKOÇ ana sayfa"><Logo variant="community" /></Link>
-    {title ? <span className="cd-top-title">{title}</span> : (
-      <button className="liquid-header-search" type="button" onClick={() => setOpen(true)}>
-        <Search size={18} aria-hidden="true" />
-        {COMMUNITY_CONNECTIONS ? 'Soru veya öğrenci ara' : 'Soru ara'}
-      </button>
-    )}
-    <div className="cd-top-buttons">
-      <button className="cd-icon" type="button" aria-label="Temayı değiştir" onClick={onTheme}>{dark ? <Sun size={23} strokeWidth={1.7} /> : <Moon size={23} strokeWidth={1.7} />}</button>
-      <button className="cd-icon liquid-search-icon" type="button" aria-label={COMMUNITY_CONNECTIONS ? 'Soru veya öğrenci ara' : 'Soru ara'} onClick={() => setOpen(true)}><Search size={23} strokeWidth={1.7} /></button>
-      {COMMUNITY_CONNECTIONS && <Link className="cd-icon" to="/anasayfa?bolum=mesajlar" aria-label={counts?.unread?`Mesajlar (${counts.unread} okunmamış)`:'Mesajlar'}><MessageCircle size={23} strokeWidth={1.7} />{counts?.unread>0&&<b className="cd-icon-badge" aria-hidden="true">{counts.unread}</b>}</Link>}
-      <AccountNotificationCenter className="cd-icon" socialRequests={counts?.requests||0}/>
-    </div>
-    </div>
-    <Modal community open={open} onClose={() => setOpen(false)} title="Ara">
-      <form className="cd-form community-inline-form" onSubmit={submit}>
-        <label>Ders, konu veya soru<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Örneğin fonksiyonlar" maxLength={80} /></label>
-        <button className="cd-primary" type="submit"><Search size={19} />Soru ara</button>
-      </form>
-      {COMMUNITY_CONNECTIONS && <Link className="cd-secondary cd-social-directory-link" onClick={() => setOpen(false)} to={'/anasayfa?' + new URLSearchParams({bolum:'arkadaslar',ara:query.trim()})}><UsersRound size={19} />Kullanıcı adı ile öğrenci bul <ChevronRight size={18} /></Link>}
-      <div className="liquid-sidebar-links">
-        {STUDENT_NAV.map(({ to, label, Icon }) => {
-          const Glyph = sidebarGlyphFor(to, null, Icon)
-          return (
-            <Link key={to} to={to} className="cd-context-row" onClick={() => setOpen(false)}>
-              <Glyph size={18} aria-hidden="true" />
-              <span>{label}</span>
-              <ChevronRight size={15} aria-hidden="true" />
-            </Link>
-          )
-        })}
+  return <>
+    <header className="cd-topbar" data-home-bar={homeFeed || undefined}>
+      <div className="cd-topbar-inner">
+        {homeFeed ? <HomeWordmark /> : <>
+          <Link className="cd-brand cd-brand-mobile" to="/anasayfa" aria-label="DRKOÇ ana sayfa"><Logo variant="community" /></Link>
+          {title ? <span className="cd-top-title">{title}</span> : (
+            <button className="liquid-header-search" type="button" aria-haspopup="dialog" onClick={openSearch}>
+              <Search size={18} aria-hidden="true" />
+              {COMMUNITY_CONNECTIONS ? 'Soru veya öğrenci ara' : 'Soru ara'}
+            </button>
+          )}
+          <div className="cd-top-buttons">
+            <button className="cd-icon" type="button" aria-label="Temayı değiştir" onClick={onTheme}><ThemeIcon size={23} strokeWidth={1.7} /></button>
+            <button className="cd-icon liquid-search-icon" type="button" aria-label={COMMUNITY_CONNECTIONS ? 'Soru veya öğrenci ara' : 'Soru ara'} aria-haspopup="dialog" onClick={openSearch}>
+              <Search size={23} strokeWidth={1.7} />
+            </button>
+            {COMMUNITY_CONNECTIONS && <Link className="cd-icon" to="/anasayfa?bolum=mesajlar" aria-label={counts?.unread?`Mesajlar (${counts.unread} okunmamış)`:'Mesajlar'}><MessageCircle size={23} strokeWidth={1.7} />{counts?.unread>0&&<b className="cd-icon-badge" aria-hidden="true">{counts.unread}</b>}</Link>}
+            <AccountNotificationCenter className="cd-icon" socialRequests={counts?.requests||0} />
+          </div>
+        </>}
       </div>
-    </Modal>
-  </header>
+    </header>
+    {searchAnchor && <QuestionSearchDialog anchor={searchAnchor} query={query} onChange={setQuery}
+      onSearch={submit} onClose={closeSearch} />}
+  </>
 }
 
 export default function StudentLiquidShell({ title, subtitle, headerAction, width, showPageIntro, className, contextContent, children }) {
@@ -128,7 +117,10 @@ export default function StudentLiquidShell({ title, subtitle, headerAction, widt
   const profileView = isCommunity && ['profil','arkadaslar','mesajlar','kayitli','paylasimlar'].includes(params.get('bolum'))
   const active = isCommunity && (params.get('paylas') === '1' || params.get('bolum')==='paylas') ? 2 : profileView ? 4 : NAV.findIndex(item => item.matches.some(prefix => matchesPath(pathname, prefix)))
   const socialChrome = width === 'narrow'
-  const [dark, toggleTheme] = useColorMode()
+  const colorMode = useColorMode()
+  const [dark, toggleTheme] = colorMode
+  const homeFeed = isCommunity && active === 0
+  const ThemeIcon = dark ? Sun : Moon
 
   return (
     <div className={cn('community-design student-theme student-panel-shell student-liquid-shell', socialChrome && 'student-social-shell', isCommunity && socialChrome && 'community-discover')} data-theme={dark ? 'dark' : 'light'}>
@@ -143,15 +135,15 @@ export default function StudentLiquidShell({ title, subtitle, headerAction, widt
           </div>
           <div className="cd-side-footer liquid-side-footer">
             <Link to="/profil" className="liquid-account-link"><UserRound size={19} /><span>{profile?.full_name || 'Profilim'}</span></Link>
-            <ThemeButton dark={dark} onClick={toggleTheme} />
+            {!homeFeed && <ThemeButton icon={ThemeIcon} dark={dark} onClick={toggleTheme} />}
           </div>
         </aside>
         <div className="cd-main liquid-main">
-          {socialChrome ? <SocialTopbar title={isCommunity ? title : null} dark={dark} onTheme={toggleTheme} /> : <Navbar title={title} subtitle={subtitle} action={headerAction} compact
-            appearanceAction={<ThemeButton dark={dark} onClick={toggleTheme} />} />}
+          {socialChrome ? <SocialTopbar title={isCommunity ? title : null} homeFeed={homeFeed} themeIcon={ThemeIcon} onTheme={toggleTheme} /> : <Navbar title={title} subtitle={subtitle} action={headerAction} compact
+            appearanceAction={<ThemeButton icon={ThemeIcon} dark={dark} onClick={toggleTheme} />} />}
           <main className={cn('cd-content student-panel-main liquid-content', width === 'narrow' && 'liquid-content--narrow', className)}>
             {showPageIntro && <div className="cd-page-title"><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></div>}
-            {children}
+            <StudentColorMode.Provider value={colorMode}>{children}</StudentColorMode.Provider>
           </main>
         </div>
         {socialChrome && <aside className="cd-context" aria-label="Soru puanları ve çalışma kısayolları">

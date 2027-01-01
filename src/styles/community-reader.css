@@ -562,3 +562,25 @@
   .community-design .cd-work-list { margin-bottom: 6px; }
   .community-design .study-clock { gap: 9px; padding-block: 12px; }
 }
+
+.cd-home-wordmark { margin-inline: auto; }
+.community-discover .cd-topbar[data-home-bar] {
+  position: relative;
+  background: var(--cd-surface);
+  border-bottom: 0;
+}
+.community-discover [data-home-bar] + .cd-content:is([data-home-feed], :has([data-home-feed])) { padding-top: 0; }
+@media (max-width: 760px) {
+  .community-discover .cd-main:has(> [data-home-bar]):has([data-home-feed]) { padding-top: 0; }
+  .community-discover .cd-topbar[data-home-bar] { padding-inline: 0; padding-top: var(--safe-area-inset-top); }
+  .community-discover [data-home-bar] .cd-topbar-inner {
+    --logo-lift: min(10px, var(--safe-area-inset-top));
+    min-height: calc(60px - var(--logo-lift));
+    padding-bottom: var(--logo-lift);
+  }
+}
+@media (max-width: 360px) {
+  .cd-discover-search-row .cd-discover-search > .art-icon { display: none; }
+  .cd-discover-search-row .cd-account-points { gap: 5px; font-size: 12px; padding-inline: 0; }
+  .cd-discover-search-row .cd-account-points .art-icon { width: 18px; height: 18px; }
+}

@@ -35,7 +35,7 @@ function relativeTime(value) {
   return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
 }
 
-export default function AccountNotificationCenter({ privateArea = false, className, socialRequests = 0 } = {}) {
+export default function AccountNotificationCenter({ privateArea = false, className, socialRequests = 0, triggerIcon } = {}) {
   const { role } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -92,7 +92,7 @@ export default function AccountNotificationCenter({ privateArea = false, classNa
         aria-label={socialRequests ? `Bildirimler, ${unreadCount+socialRequests} yeni` : unreadCount ? `Bildirimler, ${unreadCount} okunmamış` : 'Bildirimler'}
         className={className || 'focus-ring relative grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-ink/62 shadow-xs transition-colors hover:bg-surface-muted hover:text-ink'}
       >
-        <Bell className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
+        {triggerIcon ?? <Bell className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />}
         <UnreadBadge count={unreadCount+socialRequests} className="-right-1 -top-1" />
       </button>
 

@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict'
+import { schoolTopics } from '../src/lib/communitySchoolTopics.js'
+import { POINT_LEVELS, pointLevel } from '../src/lib/communityPoints.js'
 import { randomUUID } from 'node:crypto'
 import { createCommunityFixture } from './community-ui-fixture-db.mjs'
+
+assert.equal(POINT_LEVELS.length, 50)
+for (const [index, level] of POINT_LEVELS.entries()) {
+  const current = pointLevel(level.minimum)
+  assert.equal(current.number, index + 1)
+  assert.equal(current.name, ['Katılımcı','Asistan','Doktor','Doçent','Profesör'][Math.floor(index / 10)])
+  assert.equal(current.progress, index === 49 ? 100 : 0)
+  if (index) assert.equal(pointLevel(level.minimum - 1).number, index)
+  if (current.next) assert.equal(current.next.minimum - level.minimum, 100 + 20 * index)
+}
+assert.equal(pointLevel(50).progress, 50)
+assert.equal(pointLevel(28420).next, null)
+assert.equal(pointLevel(999999).number, 50)
 
 const [asker, solver, other, teacher] = Array.from({length:4},randomUUID)
 const profiles = [asker,solver,other,teacher].map(id=>({id,role:id===teacher?'teacher':'student',full_name:'Yerel öğrenci'}))
@@ -19,7 +34,10 @@ try {
     await privacy(actor,alias)
     assert.equal((await summary(actor)).pointBalance,60)
   }
-  const topicId=(await call(asker,'catalog'))[0].id
+  const catalog=await call(asker,'catalog')
+  const byId=new Map(catalog.map(item=>[item.id,item]))
+  for (const topic of schoolTopics()) assert.deepEqual(byId.get(topic.id),topic)
+  const topicId=catalog.find(item=>item.context==='TYT').id
   const payload={topicId,question:'Bir denklem nasıl çözülür?',anonymous:false,reward:50}
   const request=randomUUID()
   const q=await write(asker,'create_question',payload,request)
@@ -48,6 +66,8 @@ try {
   assert.equal(detail.rewardAwarded,true)
   assert.equal(detail.solutions.find(s=>s.id===first.id).rewardEarned,50)
   assert.equal((await board(asker)).leaders[0].username,'cozen')
+  assert.equal((await board(asker)).leaders[0].xp,18)
+  assert.equal((await board(solver)).own.xp,(await summary(solver)).xp)
   assert.equal((await board(asker,'monthly')).leaders[0].points,50)
   assert.equal((await call(asker,'member_history',{p_alias:'cozen'})).solutions[0].solution.rewardEarned,50)
   assert.equal((await call(solver,'own_solutions'))[0].reward_earned,50)
@@ -72,6 +92,7 @@ try {
   assert.equal((await summary(solver)).earnedPoints,70)
   assert.equal((await board(other)).leaders.length,0)
   assert.equal((await board(solver)).own.points,70)
+  assert.equal((await board(solver)).own.xp,3)
   // Only named questions by accepted friends appear in the friends filter.
   await call(asker,'social_write',{p_action:'request',p_request:randomUUID(),p_payload:{username:'diger'}})
   await call(other,'social_write',{p_action:'accept',p_request:randomUUID(),p_payload:{username:'soran'}})
@@ -84,6 +105,18 @@ try {
   assert.equal((await board(solver)).own,null)
   assert.equal((await board(solver,'monthly')).own.points,20)
   assert.equal((await summary(solver)).earnedPoints,70)
+  const schoolTopic=catalog.find(item=>item.context==='7. sınıf' && item.subject==='Fen Bilimleri')
+  const schoolPost=await write(solver,'create_question',{...payload,topicId:schoolTopic.id,grade:6,reward:5})
+  const schoolFeed=await call(asker,'feed',{p_topic:'context:7. sınıf'})
+  assert.deepEqual(schoolFeed.map(row=>row.id),[schoolPost.id])
+  assert.equal((await call(asker,'feed',{p_topic:schoolTopic.id}))[0].id,schoolPost.id)
+  const examFeed=await call(asker,'feed',{p_topic:'context:'+catalog.find(row=>row.id===topicId).context})
+  assert.ok(examFeed.some(row=>row.id===q3.id))
+  assert.ok(!examFeed.some(row=>row.id===schoolPost.id))
+  const gradeFeed=await call(asker,'feed',{p_grade:7})
+  assert.equal(gradeFeed.find(row=>row.id===schoolPost.id).context,'7. sınıf')
+  assert.equal((await call(solver,'pilot_status')).grade,11)
+  assert.equal((await call(other,'read',{p_kind:'detail',p_id:q3.id})).grade,11)
   // Metin + fotoğraf sorusu, görsel hazır olmadan yayımlanamaz.
   const hybridPayload={...payload,question:'Ekli şekildeki ifadeyi nasıl sadeleştiririm?',caption:'İlk adımda takıldım.',reward:10,hasMedia:true}
   const hybridRequest=randomUUID()

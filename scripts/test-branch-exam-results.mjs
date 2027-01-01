@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { formatBranchExamResult, resolveBranchExamNet } from '../src/lib/examHelpers.js'
+import { studyCatalog } from '../src/lib/curriculum/studyCatalog.js'
+import { branchSubjects, formatBranchExamResult, resolveBranchExamNet } from '../src/lib/examHelpers.js'
 
 const noAnswers = { correct: 0, incorrect: 0, empty: 0, net: 0 }
 assert.equal(resolveBranchExamNet(noAnswers), null)
@@ -13,3 +14,12 @@ assert.equal(resolveBranchExamNet({ correct: 10, incorrect: 3, empty: 2, exam_ty
 assert.equal(formatBranchExamResult({ correct: null, incorrect: null, empty: null, score: 65 }), '%65 (eski kayıt)')
 
 console.log('Branş denemesi sonuç ayrımı doğrulandı.')
+
+const yks = studyCatalog('YKS')
+assert.ok(branchSubjects(yks).includes('Fizik'))
+assert.ok(branchSubjects(yks, 'TYT').includes('Fen Bilimleri'))
+assert.ok(!branchSubjects(yks, 'TYT').includes('Edebiyat'))
+assert.ok(branchSubjects(yks, 'AYT').includes('Edebiyat'))
+assert.ok(!branchSubjects(yks, 'AYT').includes('Türkçe'))
+assert.ok(branchSubjects(studyCatalog('KPSS')).includes('Güncel Bilgiler'))
+assert.deepEqual(branchSubjects(studyCatalog('LGS')), studyCatalog('LGS').subjects)

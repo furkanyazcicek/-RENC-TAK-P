@@ -1,4 +1,4 @@
-import { POINT_RANK_PERIODS, pointLevel } from './communityPoints'
+import { POINT_RANK_PERIODS } from './communityPoints'
 export { POINT_LEVELS, POINT_RANK_PERIODS, pointLevel } from './communityPoints'
 const DAY = 24 * 60 * 60 * 1000
 const STARTED_AT = Date.now()
@@ -59,6 +59,6 @@ export function rankPointMembers(members, totals, period) {
   let rank = 0
   return ordered.map((person, index) => {
     if (index === 0 || ordered[index - 1].points !== person.points) rank = index + 1
-    return { ...person, rank, level: pointLevel(totals[person.id]?.total || 0) }
+    return { ...person, rank, xp: person.stats?.xp }
   })
 }

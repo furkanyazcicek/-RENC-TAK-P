@@ -1,11 +1,18 @@
+import QuestionTopicFields from './QuestionTopicFields'
+import { schoolTopics } from '../../lib/communitySchoolTopics'
+import { listCurriculumTopics } from '../../lib/learning/curriculumIdentity'
+import QuestionActions, { HiddenQuestion, useHiddenQuestions } from './QuestionActions'
 import { COMMUNITY_CONNECTIONS } from '../../lib/communityFeatures'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Bell, Bookmark, Camera, ChartNoAxesCombined, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, Heart, Home, ImagePlus, Layers3, MessageCircle, Moon, NotebookPen, Plus, Search, ShieldCheck, UsersRound, SlidersHorizontal, Sun, UserRound, X } from 'lucide-react'
-import { QuestionPoint } from '../../components/ui/ArtIcon.js'
-import CommunityPoints, { PointsDialog } from './CommunityPoints'
+import { ArrowLeft, ArrowRight, Bell, Bookmark, Camera, ChartNoAxesCombined, Check, CheckCircle2, ChevronDown, ChevronRight, CircleHelp, Clock3, Ellipsis, Flag, Heart, Home, ImagePlus, Layers3, MessageCircle, Moon, NotebookPen, Plus, Search, ShieldCheck, UsersRound, Sun, UserRound, X } from 'lucide-react'
+import { QuestionFilterIcons, QuestionPoint } from '../../components/ui/ArtIcon.js'
+import HomeWordmark from '../../components/ui/HomeWordmark'
+import CommunityPoints, { AccountPoints, PointsDialog } from './CommunityPoints'
 import useSheetDismiss from '../../components/ui/useSheetDismiss'
 import CommunitySubjectRail from './CommunitySubjectRail'
+import QuestionFilterDialog, { QuestionLevelFilter, QuestionFilterSelect } from './QuestionFilterDialog'
+import QuestionSearchDialog from '../../components/ui/QuestionSearchDialog'
 import Logo from '../../components/ui/Logo'
 import '../../styles/community-design.css'
 import '../../styles/community-discover.css'
@@ -37,7 +44,7 @@ const SUBJECTS = {
   Türkçe: ['Paragraf', 'Dil Bilgisi'],
 }
 const FILTERS = ['Bana uygun', 'Cevap bekleyen', 'Çözülmüş', 'En yeni', 'Popüler', ...(COMMUNITY_CONNECTIONS ? ['Arkadaşlarım'] : [])]
-const CLASS_LEVELS = ['5. sınıf', '6. sınıf', '7. sınıf', '8. sınıf', '9. sınıf', '10. sınıf', '11. sınıf', '12. sınıf', 'Mezun']
+const CLASS_LEVELS = ['5. sınıf', '6. sınıf', '7. sınıf', '8. sınıf', '9. sınıf', '10. sınıf', '11. sınıf', '12. sınıf', 'LGS', 'TYT', 'AYT', 'KPSS']
 
 const INITIAL_QUESTION_POINTS = 75
 const DEFAULT_FEED_FILTERS = { subject: 'Tümü', topic: 'Tümü', grade: 'Tümü', filter: FILTERS[0] }
@@ -60,7 +67,7 @@ const INITIAL_POSTS = [
     ],
   },
   {
-    id: 'hareket', author: 'fizikkalem', authorKey: 'c', grade: '11. sınıf', reward: 20, subject: 'Fizik', topic: 'Hareket', time: '36 dk önce',
+    id: 'hareket', context: 'AYT', author: 'fizikkalem', authorKey: 'c', grade: '11. sınıf', reward: 20, subject: 'Fizik', topic: 'Hareket', time: '36 dk önce',
     question: 'Durgun hâlde başlayan bir cismin ivmesi 3 m/s². 4 saniye sonraki hızı ve aldığı yol kaçtır?',
     caption: 'Hızını buldum ama yol için hangi bağıntıyı kullanmalıyım?', likes: 11, status: 'published', solutions: [],
   },
@@ -78,7 +85,7 @@ const INITIAL_POSTS = [
     ],
   },
   {
-    id: 'paragraf', author: 'paragrafnotu', authorKey: 'f', grade: '11. sınıf', reward: 10, subject: 'Türkçe', topic: 'Paragraf', time: 'Dün',
+    id: 'paragraf', context: 'TYT', author: 'paragrafnotu', authorKey: 'f', grade: '11. sınıf', reward: 10, subject: 'Türkçe', topic: 'Paragraf', time: 'Dün',
     question: 'Bir paragrafta ana düşünce ile yardımcı düşünceyi pratikte nasıl ayırt edebilirim?', caption: 'İki seçenek arasında çok kalıyorum.', likes: 5, status: 'published', solutions: [],
   },
   {
@@ -116,10 +123,14 @@ function QuestionReward({ post }) {
   return <span className="cd-question-reward" data-awarded={awarded || undefined} aria-label={label} title={label}><Icon size={15} aria-hidden="true" />{awarded ? '' : '+'}{post.reward} soru puanı</span>
 }
 
-function ContributionOverview({ posts, social, pointBalance, pointStats, period, ...props }) {
+function previewXp(posts, social) {
   const solutions = posts.filter(post => post.status === 'published' && !social.blocked.includes(post.authorKey))
     .flatMap(post => visibleSolutions(post, social.blocked))
-  const xp = solutions.filter(solution => solution.own).reduce((total, solution) => total + solutionXp(solution), 0)
+  return solutions.filter(solution => solution.own).reduce((total, solution) => total + solutionXp(solution), 0)
+}
+
+function ContributionOverview({ posts, social, pointBalance, pointStats, period, ...props }) {
+  const xp = previewXp(posts, social)
   const members = PREVIEW_MEMBERS.filter(person => person.visibility === 'community' && !social.blocked.includes(person.id))
   const leaders = rankPointMembers([...members, { id: 'me', username: social.username, subject: 'Matematik' }], pointStats, period)
     .map(person => ({ ...person, own: person.id === 'me' }))
@@ -190,7 +201,7 @@ function Post({ post, blocked, onLike, onSave, onOpen, onMenu, onZoom, username,
       {!detail && <IconButton icon={Ellipsis} label="Soru seçenekleri" onClick={() => onMenu(post.id)} />}
     </div>
     <div className="cd-topic-row">
-      {detail ? <span className="cd-topic-link">{post.subject} · {post.topic} · {post.grade}</span>
+      {detail ? <span className="cd-topic-link">{post.subject} · {post.topic} · {post.context || post.grade}</span>
         : <button className="cd-topic-link" onClick={() => onOpen(post.id)}>{post.subject}<span> · </span>{post.topic}</button>}
       {post.own && post.status !== 'published' && <StateTag post={post} blocked={blocked} />}
     </div>
@@ -216,7 +227,7 @@ function filterFeedPosts(posts, blocked, { filter, subject, topic, grade, search
   if (filter === 'Arkadaşlarım') result = result.filter(post => !post.anonymous && friendIds.includes(post.authorKey))
   if (subject !== 'Tümü') result = result.filter(post => post.subject === subject)
   if (topic !== 'Tümü') result = result.filter(post => post.topic === topic)
-  if (grade !== 'Tümü') result = result.filter(post => post.grade === grade)
+  if (grade !== 'Tümü') result = result.filter(post => (post.context || post.grade) === grade)
   if (search.trim()) {
     const query = search.toLocaleLowerCase('tr')
     result = result.filter(post => [post.subject, post.topic, post.question, post.caption].some(value => String(value || '').toLocaleLowerCase('tr').includes(query)))
@@ -226,56 +237,19 @@ function filterFeedPosts(posts, blocked, { filter, subject, topic, grade, search
   return result
 }
 
-function GlassSelect({ label, value, options, allLabel, onChange, disabled = false }) {
-  return <label>{label}<span className="cd-filter-select">
-    <select disabled={disabled} value={value} onChange={event => onChange(event.target.value)}>
-      {allLabel && <option value="Tümü">{allLabel}</option>}
-      {options.map(option => <option key={option} value={option}>{option}</option>)}
-    </select>
-    <ChevronDown size={16} aria-hidden="true" />
-  </span></label>
-}
 
 function FeedFilterPanel({ anchor, initial, posts, blocked, search, friendIds, onApply, onClose }) {
-  const dialogRef = useRef(null)
-  useSheetDismiss(dialogRef, onClose)
   const [draft, setDraft] = useState(initial)
   const subjects = [...new Set([...Object.keys(SUBJECTS), draft.subject])].filter(value => value !== 'Tümü')
   const topics = [...new Set([...(SUBJECTS[draft.subject] || []), draft.topic])].filter(value => value !== 'Tümü')
   const count = filterFeedPosts(posts, blocked, { ...draft, search, friendIds }).length
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current
-    dialog.showModal()
-    const position = () => {
-      if (!anchor || window.innerWidth <= 760) return
-      const box = anchor.getBoundingClientRect()
-      const width = dialog.offsetWidth
-      const height = dialog.offsetHeight
-      const left = Math.max(12, Math.min(window.innerWidth - width - 12, box.right - width))
-      const below = box.bottom + 8
-      const top = below + height <= window.innerHeight - 12 ? below : Math.max(12, box.top - height - 8)
-      dialog.style.setProperty('--cd-filter-left', `${left}px`)
-      dialog.style.setProperty('--cd-filter-top', `${top}px`)
-    }
-    position()
-    window.addEventListener('resize', position)
-    return () => { window.removeEventListener('resize', position); dialog.close() }
-  }, [anchor])
-
-  return <dialog ref={dialogRef} className="cd-question-filter" aria-label="Soruları filtrele" onCancel={event => { event.preventDefault(); onClose() }} onClick={event => { if (event.target === event.currentTarget) onClose() }}>
-    <form className="cd-question-filter-form" onSubmit={event => { event.preventDefault(); onApply(draft) }}>
-      <span data-sheet-grip className="cd-sheet-grip" aria-hidden="true" />
-      <header className="cd-question-filter-header"><div><SlidersHorizontal size={19} strokeWidth={1.9} /><h2>Soruları filtrele</h2></div><button type="button" className="cd-icon cd-question-filter-close" aria-label="Kapat" onClick={onClose}><X size={21} /></button></header>
-      <div className="cd-question-filter-fields">
-        <GlassSelect label="Ders" value={draft.subject} options={subjects} allLabel="Tüm dersler" onChange={subject => setDraft(current => ({ ...current, subject, topic: 'Tümü' }))} />
-        <GlassSelect label="Konu" value={draft.topic} options={topics} allLabel="Tüm konular" disabled={draft.subject === 'Tümü'} onChange={topic => setDraft(current => ({ ...current, topic }))} />
-        <GlassSelect label="Sınıf seviyesi" value={draft.grade} options={CLASS_LEVELS} allLabel="Tüm sınıflar" onChange={grade => setDraft(current => ({ ...current, grade }))} />
-      </div>
-      <div className="cd-question-filter-order"><span>Sıralama</span><div className="cd-filter-order-options" role="group" aria-label="Sıralama">{FILTERS.map(value => <button type="button" key={value} aria-pressed={draft.filter === value} onClick={() => setDraft(current => ({ ...current, filter: value }))}>{value}</button>)}</div></div>
-      <footer className="cd-question-filter-footer"><button type="button" className="cd-text-button" onClick={() => setDraft(DEFAULT_FEED_FILTERS)}>Sıfırla</button><button type="submit" className="cd-primary"><span aria-live="polite">{count} soruyu göster</span><ArrowRight size={17} /></button></footer>
-    </form>
-  </dialog>
+  return <QuestionFilterDialog anchor={anchor} sortOptions={FILTERS.map(value => [value, value])} sort={draft.filter}
+    onSort={filter => setDraft(current => ({ ...current, filter }))} onReset={() => setDraft(DEFAULT_FEED_FILTERS)}
+    onApply={() => onApply(draft)} onClose={onClose} count={count}>
+    <QuestionLevelFilter levels={CLASS_LEVELS} value={draft.grade === 'Tümü' ? '' : draft.grade} onChange={grade => setDraft(current => ({ ...current, grade: grade || 'Tümü', topic: 'Tümü', subject: 'Tümü' }))} />
+    <QuestionFilterSelect label="Ders" value={draft.subject} options={[["Tümü", "Tüm dersler"], ...subjects.map(value => [value, value])]} onChange={subject => setDraft(current => ({ ...current, subject, topic: 'Tümü' }))} />
+    <QuestionFilterSelect label="Konu" value={draft.topic} options={[["Tümü", "Tüm konular"], ...topics.map(value => [value, value])]} disabled={draft.subject === 'Tümü'} onChange={topic => setDraft(current => ({ ...current, topic }))} />
+  </QuestionFilterDialog>
 }
 
 function Sheet({ title, onClose, children, wide = false }) {
@@ -349,10 +323,12 @@ function Composer({ onPublish, onClose, solution = false, pointBalance = 0, fiel
   const [image, setImage] = useState(null)
   const [text, setText] = useState('')
   const [caption, setCaption] = useState('')
-  const [grade, setGrade] = useState('11. sınıf')
+  const [selection, setSelection] = useState(null)
+  const catalog = useMemo(() => solution ? [] : [
+    ...schoolTopics(),
+    ...listCurriculumTopics().map(row => ({ id: row.id, context: row.examType, subject: row.subject, topic: row.displayName })),
+  ], [solution])
   const [rewardPoints, setRewardPoints] = useState(pointBalance >= 10 ? 10 : 5)
-  const [subject, setSubject] = useState('Matematik')
-  const [topic, setTopic] = useState(SUBJECTS.Matematik[0])
   const [anonymous, setAnonymous] = useState(true)
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
@@ -365,7 +341,10 @@ function Composer({ onPublish, onClose, solution = false, pointBalance = 0, fiel
     if (!solution && rewardPoints > pointBalance) {
       setError('Bu ödül için yeterli soru puanın yok.'); return
     }
-    onPublish({ image, question: text.trim(), caption: caption.trim(), grade, subject, topic, reward: rewardPoints, anonymous })
+    if (!solution && !selection) return
+    onPublish({ image, question: text.trim(), caption: caption.trim(), anonymous, reward: rewardPoints,
+      subject: selection?.subject, topic: selection?.topic, context: selection?.context,
+      grade: selection?.context.endsWith('. sınıf') ? selection.context : '11. sınıf' })
   }
   if (solution) return <SolutionEditor field={field} text={text} setText={setText} anonymous={anonymous} setAnonymous={setAnonymous}
     onSubmit={submit} onClose={onClose} ready={!reading && (text.trim() || image)} error={error}>
@@ -378,21 +357,15 @@ function Composer({ onPublish, onClose, solution = false, pointBalance = 0, fiel
     <PhotoInput image={image} setImage={setImage} setError={setError} reading={reading} setReading={setReading} />
     <label className="cd-hybrid-note-field"><span>Nerede takıldın? <small>İsteğe bağlı</small></span><textarea value={caption} onChange={event => setCaption(event.target.value)} placeholder="Anlamakta zorlandığın adımı anlat…" rows={2} maxLength={500} /></label>
     {error && <p className="cd-error" role="alert">{error}</p>}
-    <fieldset className="cd-composer-details">
-      <legend>Soru bilgileri</legend>
-      <div className="cd-composer-detail-grid">
-        <GlassSelect label="Ders" value={subject} options={Object.keys(SUBJECTS)} onChange={value => { setSubject(value); setTopic(SUBJECTS[value][0]) }} />
-        <GlassSelect label="Konu" value={topic} options={SUBJECTS[subject]} onChange={setTopic} />
-        <GlassSelect label="Sınıf" value={grade} options={CLASS_LEVELS} onChange={setGrade} />
+    <QuestionTopicFields catalog={catalog} grade={11} onChange={setSelection}>
         <label>Ödül (soru puanı)<span className="cd-filter-select"><select value={rewardPoints} onChange={event => { setRewardPoints(Number(event.target.value)); setError('') }}>{QUESTION_REWARDS.map(points => <option key={points} value={points} disabled={points > pointBalance}>{points}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label>
-      </div>
-    </fieldset>
+    </QuestionTopicFields>
     <div className="cd-point-reservation"><span className="cd-context-icon"><QuestionPoint size={23} /></span><div><strong>{pointBalance} soru puanın var</strong><small>{pointBalance >= rewardPoints ? `Ödül ayrılınca ${pointBalance - rewardPoints} soru puanın kalacak.` : 'Ödül için en az 5 soru puanı gerekir.'}</small></div><span className="cd-point-cost">−{rewardPoints} soru puanı</span></div>
     <p className="cd-point-hint">Ödül, başka bir öğrencinin ilk yayımlanan çözümüne verilir. Ödül verilmeden sorunu geri çekersen ayırdığın soru puanı iade edilir.</p>
     <label className="cd-toggle-row"><span><strong>Anonim paylaş</strong><small>Kullanıcı adın gizlenir.</small></span><input type="checkbox" checked={anonymous} onChange={event => setAnonymous(event.target.checked)} /><span className="cd-switch" aria-hidden="true" /></label>
     <footer className="cd-composer-footer">
       <p className="cd-form-hint"><ShieldCheck size={17} /> Görsel ve metinde kişisel bilgi bulunmasın.</p>
-      <button className="cd-primary cd-submit" type="submit" disabled={reading || rewardPoints > pointBalance}>Paylaş <ArrowRight size={18} /></button>
+      <button className="cd-primary cd-submit" type="submit" disabled={reading || !selection || rewardPoints > pointBalance}>Paylaş <ArrowRight size={18} /></button>
     </footer>
   </form>
 }
@@ -523,6 +496,7 @@ export default function CommunityDesignPreview() {
   const [notebookItems, setNotebookItems] = useState([])
   const [sheet, setSheet] = useState(null)
   const filterAnchor = useRef(null)
+  const searchAnchor = useRef(null)
   const [toast, setToast] = useState('')
   const [reportReason, setReportReason] = useState('')
   const [menuPost, setMenuPost] = useState(null)
@@ -536,11 +510,12 @@ export default function CommunityDesignPreview() {
   const pointBalance = questionPointBalance(posts)
   const pointStats = useMemo(() => previewPointStats(posts), [posts])
   const authorLevels = Object.fromEntries([
-    ...PREVIEW_MEMBERS.filter(person => canSeeAchievements(social, person)).map(person => [person.id, pointLevel(pointStats[person.id]?.total || 0)]),
-    ['me', pointLevel(pointStats.me?.total || 0)],
+    ...PREVIEW_MEMBERS.filter(person => canSeeAchievements(social, person)).map(person => [person.id, pointLevel(person.stats?.xp)]),
+    ['me', pointLevel(previewXp(posts, social))],
   ])
   const saved = posts.filter(post => post.saved && post.status === 'published' && !blocked.includes(post.authorKey))
-  const visible = useMemo(() => filterFeedPosts(posts, blocked, { filter, subject, topic, grade: gradeFilter, search, friendIds }), [posts, filter, subject, topic, gradeFilter, search, blocked, friendIds])
+  const visibility = useHiddenQuestions('preview')
+  const visible = useMemo(() => filterFeedPosts(posts, blocked, { filter, subject, topic, grade: gradeFilter, search, friendIds }).filter(post => !visibility.hidden.has(post.id) || visibility.last === post.id), [posts, filter, subject, topic, gradeFilter, search, blocked, friendIds, visibility.hidden, visibility.last])
   const activeFilterCount = [subject, topic, gradeFilter].filter(value => value !== 'Tümü').length
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer) }, [toast])
   useEffect(() => {
@@ -663,6 +638,7 @@ export default function CommunityDesignPreview() {
     closeSheet(); setToast('İçerik inceleme için gizlendi.')
   }
   const menuActor = menuSolutionTarget || menuTarget
+  const ThemeIcon = dark ? Sun : Moon
   const activeNav = ['uye','arkadaslar','mesajlar'].includes(screen) ? 'profil' : screen === 'cozumler' ? 'akis' : screen
   const renderNav = () => <>{NAV.map(({ id, name, Icon }) => <button key={id} type="button" className={`cd-nav-item ${id === 'paylas' ? 'cd-nav-plus' : ''}`} aria-label={name} aria-current={activeNav === id ? 'page' : undefined} onClick={() => go(id)}><span><Icon size={24} strokeWidth={activeNav === id ? 2.4 : 1.8} /></span><small>{name}</small></button>)}</>
   return <div className="community-design community-discover" data-theme={dark ? 'dark' : 'light'}>
@@ -673,40 +649,37 @@ export default function CommunityDesignPreview() {
         <div className="cd-side-footer"><span className="cd-demo-tag">Yerel önizleme</span></div>
       </aside>
       <div className="cd-main">
-        <header className="cd-topbar">
+        <header className="cd-topbar" data-home-bar={screen === 'akis' || undefined}>
           <div className="cd-topbar-inner">
-            <button className="cd-brand cd-brand-mobile" aria-label="DRKOÇ ana sayfa" onClick={() => go('akis')}><Logo variant="community" /></button>
-            <span className="cd-top-title">Öğrenme topluluğu</span>
-            <div className="cd-top-buttons">
-              <IconButton icon={dark ? Sun : Moon} label="Temayı değiştir" onClick={toggleTheme} />
-              <IconButton icon={Search} label={COMMUNITY_CONNECTIONS ? 'Soru veya öğrenci ara' : 'Soru ara'} onClick={() => setSheet('search')} />
-              {COMMUNITY_CONNECTIONS && <IconButton icon={MessageCircle} label={unread ? `Mesajlar (${unread} okunmamış)` : 'Mesajlar'} badge={unread} onClick={() => go('mesajlar')} />}
-              <IconButton icon={Bell} label="Bildirimler" badge={incomingRequests} onClick={() => setSheet('notifications')} />
-            </div>
+            {screen === 'akis' ? <HomeWordmark /> : <>
+              <button className="cd-brand cd-brand-mobile" aria-label="DRKOÇ ana sayfa" onClick={() => go('akis')}><Logo variant="community" /></button>
+              <span className="cd-top-title">Öğrenme topluluğu</span>
+              <div className="cd-top-buttons">
+                <IconButton icon={ThemeIcon} label="Temayı değiştir" onClick={toggleTheme} />
+                <IconButton icon={Search} label={COMMUNITY_CONNECTIONS ? 'Soru veya öğrenci ara' : 'Soru ara'} onClick={event => { searchAnchor.current = event.currentTarget; setSheet('search') }} />
+                {COMMUNITY_CONNECTIONS && <IconButton icon={MessageCircle} label={unread ? `Mesajlar (${unread} okunmamış)` : 'Mesajlar'} badge={unread} onClick={() => go('mesajlar')} />}
+                <IconButton icon={Bell} label="Bildirimler" badge={incomingRequests} onClick={() => setSheet('notifications')} />
+              </div>
+            </>}
           </div>
         </header>
         <main className="cd-content" key={screen} data-home-feed={screen === 'akis' || undefined}>
           {screen === 'akis' && <>
-            <div className="cd-feed-intro cd-discover-intro">
-              <h1>Sorular</h1>
-              <button className="cd-level cd-discover-rank-trigger" type="button" aria-haspopup="dialog" aria-label={`${pointBalance} soru puanı ve sıralama`} onClick={() => setSheet('contributions')}>
-                <QuestionPoint size={20} />{pointBalance} soru puanı
-              </button>
-            </div>
+            <h1 className="sr-only">Sorular</h1>
             <div className="cd-discover-search-row">
-              <label className="cd-discover-search"><Search size={20} aria-hidden="true" /><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Soru ara" aria-label="Topluluk sorularında ara" maxLength={80} /></label>
-              <button type="button" className="cd-primary cd-discover-ask" onClick={() => go('paylas')}><Plus size={20} />Soru sor</button>
+              <label className="cd-discover-search"><QuestionFilterIcons.Search size={23} /><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Soru ara" aria-label="Topluluk sorularında ara" maxLength={80} /></label>
+              <AccountPoints summary={{ data: { xp: previewXp(posts, social), pointBalance } }} onRank={() => setSheet('contributions')} />
             </div>
             <CommunitySubjectRail
               subjects={Object.keys(SUBJECTS)}
               value={subject === 'Tümü' ? '' : subject}
               onChange={next => { setSubject(next || 'Tümü'); setTopic('Tümü') }}
             />
-            <div className="cd-feed-controls cd-discover-controls"><div className="cd-segment cd-discover-segment" role="group" aria-label="Akış sıralaması">{FILTERS.map(value => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>)}</div><IconButton icon={SlidersHorizontal} label="Soru filtreleri" className="cd-filter-button" badge={activeFilterCount} onClick={openFilterPanel} /></div>
+            <div className="cd-feed-controls cd-discover-controls"><div className="cd-segment cd-discover-segment" role="group" aria-label="Akış sıralaması">{FILTERS.map(value => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}</button>)}</div><IconButton icon={QuestionFilterIcons.Funnel} label="Soru filtreleri" className="cd-filter-button" badge={activeFilterCount} expanded={sheet === 'filters'} onClick={openFilterPanel} /></div>
             {topic !== 'Tümü' && <div className="cd-active-filter" aria-label="Etkin filtreler">
               {topic !== 'Tümü' && <button onClick={() => setTopic('Tümü')} aria-label="Konu filtresini kaldır">{topic}<X size={14} /></button>}
             </div>}
-            <div className="cd-feed">{visible.length ? visible.map(post => <Post key={post.id} post={post} blocked={blocked} onLike={like} onSave={save} onOpen={open} onMenu={chooseMenu} onZoom={zoom} username={social.username} onProfile={openProfile} />) : <Empty title="Uygun soru yok" action="Filtreyi temizle" onAction={clearFilters} />}</div>
+            <div className="cd-feed">{visible.length ? visible.map(post => post.id === visibility.last ? <HiddenQuestion key={post.id} onUndo={visibility.undo} /> : <Post key={post.id} post={post} blocked={blocked} onLike={like} onSave={save} onOpen={open} onMenu={chooseMenu} onZoom={zoom} username={social.username} onProfile={openProfile} />) : <Empty title="Uygun soru yok" action="Filtreyi temizle" onAction={clearFilters} />}</div>
           </>}
           {screen === 'paylas' && <section className="cd-composer-page"><PageTitle title="Soru paylaş" back={() => go('akis')} /><Composer pointBalance={pointBalance} onPublish={addQuestion} /></section>}
           {screen === 'cozumler' && selected && (selected.own || selected.status === 'published' && !blocked.includes(selected.authorKey)) &&
@@ -754,10 +727,19 @@ export default function CommunityDesignPreview() {
     {sheet === 'study-discard' && <Sheet title="Kronometre sıfırlansın mı?" onClose={closeSheet}><p className="cd-study-confirm">Henüz kaydedilmeyen süre silinecek.</p><div className="study-record-actions"><button type="button" className="cd-secondary" onClick={closeSheet}>Vazgeç</button><button type="button" className="cd-primary" onClick={() => { stopwatch.reset(stopwatch.session?.id); closeSheet() }}>Sıfırla</button></div></Sheet>}
     {sheet === 'filters' && <FeedFilterPanel anchor={filterAnchor.current} initial={{ subject, topic, grade: gradeFilter, filter }} posts={posts} blocked={blocked} search={search} friendIds={friendIds} onApply={applyFilterPanel} onClose={closeSheet} />}
     {sheet === 'contributions' && <PointsDialog onClose={closeSheet}><ContributionOverview posts={posts} social={social} pointBalance={pointBalance} pointStats={pointStats} period={rankingPeriod} onPeriod={setRankingPeriod} onProfile={openProfile} onOwnProfile={() => go('profil')} full /></PointsDialog>}
-    {sheet === 'search' && <Sheet title="Ara" onClose={closeSheet}><form className="cd-form" onSubmit={event => { event.preventDefault(); go('akis') }}><label>Ders, konu veya soru<input value={search} onChange={event => setSearch(event.target.value)} placeholder="Örneğin fonksiyonlar" autoFocus /></label><button className="cd-primary" type="submit"><Search size={19} />Soru ara</button></form>{COMMUNITY_CONNECTIONS && <button className="cd-social-directory-link cd-secondary" onClick={() => openDirectory()}><UsersRound size={19} />Kullanıcı adı ile öğrenci bul <ChevronRight size={18} /></button>}</Sheet>}
+    {sheet === 'search' && <QuestionSearchDialog anchor={searchAnchor.current} query={search} onChange={setSearch}
+      onSearch={() => go('akis')} onClose={closeSheet} onDirectory={() => openDirectory()}
+      onShortcut={to => go(({ '/anasayfa': 'akis', '/analiz': 'analiz' })[to] ?? 'calismalar')} />}
     {sheet === 'notifications' && <Sheet title="Bildirimler" onClose={closeSheet}>{incomingRequests > 0 && <div className="cd-notification"><span className="cd-context-icon"><UsersRound size={20} /></span><div><strong>{incomingRequests} arkadaşlık isteği</strong><p>İsteklerini incele.</p></div><button className="cd-text-button" onClick={() => openDirectory('requests')}>Gör</button></div>}<div className="cd-notification"><span className="cd-context-icon"><MessageCircle size={20} /></span><div><strong>Soruna bir çözüm önerildi</strong><p>Matematik · Denklemler</p></div><button className="cd-text-button" onClick={() => { closeSheet(); open('benim') }}>Gör</button></div></Sheet>}
-    {sheet === 'menu' && menuTarget && <Sheet title={menuSolutionTarget ? 'Çözüm seçenekleri' : 'Soru seçenekleri'} onClose={closeSheet}>{!menuSolutionTarget && <button className="cd-menu-row" onClick={() => { save(menuTarget.id); closeSheet() }}><Bookmark size={21} />{menuTarget.saved ? 'Kaydı kaldır' : 'Soruyu kaydet'}</button>}{!menuActor.own && <button className="cd-menu-row" onClick={() => { setReportReason(''); setSheet('report') }}><Flag size={21} />İçeriği bildir</button>}{menuActor.own && !menuSolutionTarget && <button className="cd-menu-row" onClick={() => withdrawQuestion(menuTarget)}><X size={21} />Paylaşımı geri çek</button>}</Sheet>}
-    {sheet === 'report' && menuTarget && <Sheet title="İçeriği bildir" onClose={closeSheet}><form className="cd-form" onSubmit={reportContent}><label>Bildirim nedeni<select value={reportReason} required onChange={event => setReportReason(event.target.value)}><option value="">Neden seç</option>{['Kişisel bilgi','Uygunsuz içerik','Zorbalık','Spam','Telif','Yanlış akademik içerik'].map(value => <option key={value}>{value}</option>)}</select></label><button type="submit" className="cd-primary">Bildirimi gönder</button></form></Sheet>}
+    {sheet === 'menu' && menuTarget && <Sheet title={menuSolutionTarget ? 'Çözüm seçenekleri' : 'Soru seçenekleri'} onClose={closeSheet}>
+      {menuSolutionTarget ? !menuActor.own && <button className="cd-menu-row" onClick={() => { setReportReason(''); setSheet('report') }}><Flag size={21} />İçeriği bildir</button>
+        : <QuestionActions preview post={menuTarget}
+            onSave={() => { save(menuTarget.id); closeSheet() }}
+            onCopied={() => { closeSheet(); setToast('Bağlantı kopyalandı.') }}
+            onHide={() => { visibility.hide(menuTarget.id); closeSheet() }}
+            onReport={() => { setReportReason(''); setSheet('report') }} />}
+    </Sheet>}
+    {sheet === 'report' && menuTarget && <Sheet title={menuSolutionTarget ? "Çözümü bildir" : "Soruyu bildir"} onClose={closeSheet}><form className="cd-form" onSubmit={reportContent}><label>Bildirim nedeni<select value={reportReason} required onChange={event => setReportReason(event.target.value)}><option value="">Neden seç</option>{['Kişisel bilgi','Uygunsuz içerik','Zorbalık','Spam','Telif','Yanlış akademik içerik'].map(value => <option key={value}>{value}</option>)}</select></label><button type="submit" className="cd-primary">Bildirimi gönder</button></form></Sheet>}
     {sheet === 'message-report' && messageReportId && <Sheet title="Mesajı bildir" onClose={closeSheet}><form className="cd-form" onSubmit={event => { event.preventDefault(); if (!reportReason) return; setSocial(current => reportPreviewMessage(current, messageReportId, reportReason)); closeSheet(); setToast('Mesaj bildirimin kaydedildi.') }}><label>Bildirim nedeni<select value={reportReason} required onChange={event => setReportReason(event.target.value)}><option value="">Neden seç</option>{[['abuse','Zorbalık veya uygunsuz içerik'],['privacy','Kişisel bilgi'],['spam','Spam'],['safety','Güvenlik']].map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label><button type="submit" className="cd-primary">Bildirimi gönder</button></form></Sheet>}
     {sheet === 'image' && zoomPost && <Sheet title="Soru görseli" wide onClose={closeSheet}><img className="cd-zoom-image" src={zoomPost.image} alt={zoomPost.question || 'Soru görseli'} /></Sheet>}
   </div>

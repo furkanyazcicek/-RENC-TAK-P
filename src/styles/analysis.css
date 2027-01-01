@@ -549,3 +549,7 @@
   .analysis-detail .panel-sheet-header h3 { font-size: 16px; }
   .analysis-detail .analysis-streak { gap: 4px; font-size: 12px; }
 }
+
+.analysis-branch-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.analysis-branch-controls .cd-branch-select { flex: 1 1 165px; min-width: 0; }
+.analysis-branch-controls .cd-text-button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; white-space: nowrap; }

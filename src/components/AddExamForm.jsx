@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import useAcademicActivity from '../hooks/useAcademicActivity'
 import { academicStatusMessage } from '../lib/learning/academicActivity/client'
 import { examProgram, studyCatalog, studyProgram } from '../lib/curriculum/studyCatalog'
-import { COMMON_SUBJECTS, calcNet } from '../lib/examHelpers'
+import { branchSubjects, calcNet } from '../lib/examHelpers'
 import { toKey } from '../lib/insights'
 import { Alert, Button, Card, CardBody, CardHeader, Field, Input, Select } from './ui'
 
@@ -22,16 +22,18 @@ function todayStr() {
  * `bare` verilirse kendi kart çerçevesini çizmez — Modal içinde açıldığında
  * kart içinde kart görüntüsü oluşmasın diye bu kullanılır.
  */
-export default function AddExamForm({ studentId, onAdded, bare = false, defaultProgram }) {
+export default function AddExamForm({ studentId, onAdded, bare = false, defaultProgram, initialSubject = '' }) {
   const { user, profile } = useAuth()
   const academic = useAcademicActivity()
   const targetStudentId = studentId ?? user?.id
 
-  const [subject, setSubject] = useState('')
+  const [subject, setSubject] = useState(initialSubject)
   const [examType, setExamType] = useState('')
   const [topic, setTopic] = useState('')
-  const catalog = studyCatalog(examProgram(examType) || defaultProgram || studyProgram(studentId ? null : profile))
-  const subjects = [...new Set([...catalog.subjects, ...COMMON_SUBJECTS])]
+  const program = defaultProgram || studyProgram(studentId ? null : profile)
+  const catalog = studyCatalog(examProgram(examType) || program)
+  const subjects = branchSubjects(catalog, examType)
+  if (!examType && initialSubject && !subjects.includes(initialSubject)) subjects.push(initialSubject)
   const topics = catalog.entries.filter(entry => entry.subject === subject)
   const [examDate, setExamDate] = useState(todayStr)
   const [correct, setCorrect] = useState('')
@@ -93,7 +95,7 @@ export default function AddExamForm({ studentId, onAdded, bare = false, defaultP
       setEmpty('')
       setDurationMinutes('')
       setFeedback({ tone: 'success', text: `Branş denemesi kaydedildi (${net} net).` })
-      onAdded?.()
+      onAdded?.(subject)
     }
   }
 
@@ -113,9 +115,15 @@ export default function AddExamForm({ studentId, onAdded, bare = false, defaultP
           )}
         </Field>
 
-        <Field label="Sınav Türü" hint="İsteğe bağlı">
+        <Field label="Sınav Türü">
           {({ id }) => (
-            <Select id={id} value={examType} onChange={(e) => { setExamType(e.target.value); setTopic('') }}>
+            <Select id={id} value={examType} onChange={e => {
+              const type = e.target.value
+              const next = studyCatalog(examProgram(type) || program)
+              if (!branchSubjects(next, type).includes(subject)) setSubject('')
+              setExamType(type)
+              setTopic('')
+            }}>
               <option value="">Seçilmedi</option>
               <option value="LGS">LGS</option>
               <option value="TYT">TYT</option>
@@ -140,9 +148,9 @@ export default function AddExamForm({ studentId, onAdded, bare = false, defaultP
       </div>
 
       {topics.length > 0 && (
-        <Field label="Konu (isteğe bağlı)" hint={catalog.title + ' · Yalnızca denemenin tamamı tek konudansa seç.'}>
-          {({ id, describedBy }) => (
-            <Select id={id} aria-describedby={describedBy} value={topic} onChange={event => setTopic(event.target.value)}>
+        <Field label="Konu (isteğe bağlı)">
+          {({ id }) => (
+            <Select id={id} value={topic} onChange={event => setTopic(event.target.value)}>
               <option value="">Genel branş denemesi</option>
               {topics.map(entry => <option key={entry.key} value={entry.topic}>{entry.topic}</option>)}
             </Select>
@@ -189,14 +197,10 @@ export default function AddExamForm({ studentId, onAdded, bare = false, defaultP
         </Field>
       </div>
 
-      <Field
-        label="Süre (dakika)"
-        hint="İsteğe bağlı — boş bırakırsan soru sayısından tahmin edilir. Bu süre günlük çalışma toplamına eklenir."
-      >
-        {({ id, describedBy }) => (
+      <Field label="Süre (dakika)">
+        {({ id }) => (
           <Input
             id={id}
-            aria-describedby={describedBy}
             type="number"
             min="0"
             max="1440"
@@ -213,11 +217,6 @@ export default function AddExamForm({ studentId, onAdded, bare = false, defaultP
           <p className="text-2xs font-bold uppercase tracking-wider text-ink/55">Hesaplanan Net</p>
           <p className="font-display text-2xl font-bold tabular text-ink leading-none">
             {previewNet != null ? previewNet.toLocaleString('tr-TR') : '—'}
-          </p>
-          <p className="mt-1 text-xs text-ink/55">
-            {examType === 'LGS'
-              ? '3 yanlış 1 doğruyu götürür'
-              : '4 yanlış 1 doğruyu götürür (tür seçilmezse varsayılan)'}
           </p>
         </div>
         <Button type="submit" loading={saving} icon={Save}>

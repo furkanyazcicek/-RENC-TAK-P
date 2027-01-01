@@ -7,23 +7,34 @@ import { Button, Modal, ProgressBar } from '../ui'
 const BAR_TONES = { easy: 'aqua', medium: 'brand', hard: 'accent' }
 const number = value => value.toLocaleString('tr-TR')
 
-function BadgeRow({ badge, stats, earned, showProgress = true, showLevel = false, compact = false }) {
-  const value = Math.min(badge.target, Math.max(0, stats[badge.metric] ?? 0))
-  return <li className="flex min-w-0 items-start gap-3 border-t border-line py-3">
-    <AchievementMark badgeId={badge.id} earned={earned} />
-    <div className="min-w-0 flex-1">
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <strong className="text-sm font-semibold leading-snug text-ink">{badge.title}</strong>
-        {earned && <span className="text-2xs font-semibold text-ink/70">Kazanıldı</span>}
-        {showLevel && <span className="text-2xs font-medium text-ink/65">{STUDY_BADGE_LEVELS.find(level => level.id === badge.difficulty).label}</span>}
+export function BadgeDetails({ id, title, earned, description, level, children }) {
+  return <li className="min-w-0 border-t border-line">
+    <details className="group/badge">
+      <summary className="focus-ring flex min-h-16 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
+        <AchievementMark badgeId={id} earned={earned} />
+        <span className="min-w-0 flex-1">
+          <strong className="block text-sm font-semibold leading-snug text-ink">{title}</strong>
+          <span className="text-xs text-ink/70">{earned ? 'Kazanıldı' : 'Devam ediyor'}{level && ' · ' + level}</span>
+        </span>
+        <ChevronRight size={17} className="shrink-0 group-open/badge:rotate-90" aria-hidden="true" />
+      </summary>
+      <div className="space-y-2 pb-4">
+        <p className="text-sm text-ink">{description}</p>
+        {children}
       </div>
-      {!compact && <p className="mt-1 text-xs leading-relaxed text-ink/70">{badge.description}</p>}
-      {showProgress && !earned && <div className="mt-2 flex items-center gap-2">
-        <ProgressBar value={value} max={badge.target} tone={BAR_TONES[badge.difficulty]} size="sm" ariaLabel={`${badge.title} ilerlemesi`} className="min-w-0 flex-1" />
-        <span className="shrink-0 text-2xs font-medium tabular-nums text-ink/70">{number(value)} / {number(badge.target)} {STUDY_BADGE_METRICS[badge.metric].unit}</span>
-      </div>}
-    </div>
+    </details>
   </li>
+}
+
+function BadgeRow({ badge, stats, earned, showProgress, showLevel }) {
+  const value = Math.min(badge.target, Math.max(0, stats[badge.metric] ?? 0))
+  return <BadgeDetails id={badge.id} title={badge.title} description={badge.description} earned={earned}
+    level={showLevel && STUDY_BADGE_LEVELS.find(level => level.id === badge.difficulty).label}>
+    {showProgress && <div className="flex items-center gap-2">
+      <ProgressBar value={value} max={badge.target} tone={BAR_TONES[badge.difficulty]} size="sm" ariaLabel={badge.title + ' ilerlemesi'} className="min-w-0 flex-1" />
+      <span className="shrink-0 text-xs font-medium tabular-nums text-ink/70">{number(value)} / {number(badge.target)} {STUDY_BADGE_METRICS[badge.metric].unit}</span>
+    </div>}
+  </BadgeDetails>
 }
 
 export default function StudyBadgeCollection({ stats, own = true }) {
@@ -65,7 +76,7 @@ export default function StudyBadgeCollection({ stats, own = true }) {
     {preview.length > 0 ? <div>
       <h4 className="mb-2 text-xs font-semibold text-ink/70">{next.length ? 'Sıradaki hedefler' : 'Kazanılan rozetler'}</h4>
       <ul className="grid gap-x-5 @min-[36rem]:grid-cols-2">
-        {preview.map(badge => <BadgeRow key={badge.id} badge={badge} stats={stats} earned={earnedIds.has(badge.id)} showProgress={own} showLevel compact />)}
+        {preview.map(badge => <BadgeRow key={badge.id} badge={badge} stats={stats} earned={earnedIds.has(badge.id)} showProgress={own} showLevel />)}
       </ul>
     </div> : <p className="text-sm text-ink/70">Henüz kazanılmış çalışma rozeti yok.</p>}
     <Modal open={open} onClose={close} title="Çalışma rozetleri" maxWidth="max-w-3xl" description={own ? undefined : `${earned.length} kazanılmış rozet`}>

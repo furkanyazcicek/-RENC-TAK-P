@@ -257,6 +257,32 @@ export const Pointer = artwork('line-hand')
 export const Presentation = artwork('line-presentation')
 export const Printer = artwork('printer')
 export const QuestionPoint = artwork('question-point', APP_MARK_SRC)
+export const SearchShortcutIcons = {
+  Home: artwork('search-home', APP_MARK_SRC),
+  Study: artwork('@analysis/calendar'),
+  Analysis: artwork('@analysis/trend'),
+  Notebook: artwork('@analysis/study'),
+}
+export const HomeIcons = {
+  Bell: artwork('home-bell'),
+  Moon: artwork('home-moon'),
+  Sun: artwork('home-sun'),
+}
+export const QuestionFilterIcons = {
+  Suitable: artwork('filter-suitable'),
+  Unanswered: artwork('filter-unanswered'),
+  Solved: artwork('filter-solved'),
+  Newest: artwork('filter-newest'),
+  Popular: artwork('filter-popular'),
+  Friends: artwork('filter-friends'),
+  Funnel: artwork('filter-funnel'),
+  Search: artwork('filter-search'),
+  Reset: artwork('filter-reset'),
+  Close: artwork('line-filter-close'),
+  Down: artwork('line-filter-down'),
+  Check: artwork('line-filter-check'),
+  Apply: artwork('line-filter-apply'),
+}
 export const SolutionWrite = artwork('solution-write')
 export const SolutionCamera = artwork('solution-camera')
 export const SolutionGallery = artwork('solution-gallery')
